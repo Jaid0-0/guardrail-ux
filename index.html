@@ -54,8 +54,8 @@
       position: sticky;
       top: 0;
       z-index: 60;
-      background: rgba(11, 13, 17, 0.94);
-      backdrop-filter: blur(14px);
+      background: rgba(11, 13, 17, 0.92);
+      backdrop-filter: blur(16px);
       border-bottom: 1px solid var(--obsidian-line);
       padding: 14px 32px;
       display: flex;
@@ -67,19 +67,34 @@
     .logo {
       display: flex;
       align-items: center;
-      gap: 10px;
+      gap: 11px;
       font-family: "Space Grotesk", sans-serif;
       font-weight: 700;
-      font-size: 1.18rem;
+      font-size: 1.22rem;
+      letter-spacing: -0.03em;
       color: #fff;
       cursor: pointer;
+      user-select: none;
     }
-    .logo-mark {
-      width: 30px; height: 30px;
-      border-radius: 8px;
-      background: var(--orange);
-      display: flex; align-items: center; justify-content: center;
-      color: #fff;
+    .logo-emblem {
+      width: 34px;
+      height: 34px;
+      border-radius: 10px;
+      background: linear-gradient(145deg, #191e29 0%, #0f1218 100%);
+      border: 1px solid rgba(255, 255, 255, 0.14);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      box-shadow: 0 6px 16px rgba(0, 0, 0, 0.4);
+      transition: transform 0.2s ease, border-color 0.2s ease;
+    }
+    .logo:hover .logo-emblem {
+      transform: translateY(-1px);
+      border-color: rgba(240, 78, 35, 0.5);
+    }
+    .logo-ux {
+      color: var(--orange);
+      font-weight: 700;
     }
 
     .stepper { display: flex; align-items: center; gap: 6px; }
@@ -154,27 +169,47 @@
     }
 
     /* ========================================== */
-    /* HERO SECTION (OBSIDIAN + FLOWY GRAPH)      */
+    /* HERO SECTION + FREE-ROAMING LIGHT ORB      */
     /* ========================================== */
     .hero-band {
       background:
-        radial-gradient(#222734 1px, transparent 1px),
+        radial-gradient(#232836 1px, transparent 1px),
         var(--obsidian);
       background-size: 24px 24px, 100% 100%;
       color: #fff;
-      padding: 64px 24px 104px;
+      padding: 72px 24px 112px;
       position: relative;
       overflow: hidden;
     }
+    .hero-light-orb {
+      position: absolute;
+      width: 560px;
+      height: 560px;
+      border-radius: 50%;
+      background: radial-gradient(
+        circle,
+        rgba(240, 78, 35, 0.22) 0%,
+        rgba(16, 185, 129, 0.12) 38%,
+        rgba(240, 78, 35, 0.04) 58%,
+        transparent 74%
+      );
+      pointer-events: none;
+      transform: translate(-50%, -50%);
+      transition: left 0.18s cubic-bezier(0.22, 1, 0.36, 1), top 0.18s cubic-bezier(0.22, 1, 0.36, 1);
+      z-index: 1;
+      filter: blur(8px);
+    }
     .hero-inner {
+      position: relative;
+      z-index: 2;
       max-width: 1140px;
       margin: 0 auto;
       display: grid;
-      grid-template-columns: 0.96fr 1.04fr;
-      gap: 44px;
+      grid-template-columns: 1.02fr 0.98fr;
+      gap: 56px;
       align-items: center;
     }
-    @media (max-width: 940px) { .hero-inner { grid-template-columns: 1fr; } }
+    @media (max-width: 940px) { .hero-inner { grid-template-columns: 1fr; gap: 40px; } }
 
     .eyebrow {
       display: inline-flex;
@@ -190,8 +225,8 @@
       margin-bottom: 18px;
     }
     .hero-title {
-      font-size: 2.95rem;
-      line-height: 1.08;
+      font-size: 3rem;
+      line-height: 1.07;
       margin: 0 0 18px;
       color: #f9f8f6;
     }
@@ -199,7 +234,7 @@
       font-size: 1.02rem;
       line-height: 1.65;
       color: #a3aab9;
-      margin: 0 0 28px;
+      margin: 0 0 30px;
     }
     .hero-actions { display: flex; gap: 12px; flex-wrap: wrap; }
     .btn-ghost-dark {
@@ -209,132 +244,141 @@
     }
     .btn-ghost-dark:hover { background: rgba(255, 255, 255, 0.12); }
 
-    /* Interactive Flowy Graph Stage */
-    .flow-canvas-box {
-      position: relative;
-      background: rgba(18, 21, 29, 0.88);
-      border: 1px solid rgba(255, 255, 255, 0.12);
-      border-radius: 20px;
-      padding: 20px;
-      box-shadow: 0 28px 60px rgba(0, 0, 0, 0.55);
-      backdrop-filter: blur(12px);
-      overflow: hidden;
+    /* ========================================== */
+    /* AIRY INTERACTIVE SPLIT-LENS CARD (HERO)    */
+    /* ========================================== */
+    .lens-showcase {
+      width: 100%;
+      max-width: 470px;
+      margin-left: auto;
     }
-    .flow-glow {
-      position: absolute;
-      width: 280px;
-      height: 280px;
-      border-radius: 50%;
-      background: radial-gradient(circle, rgba(240, 78, 35, 0.18) 0%, rgba(16, 185, 129, 0.08) 45%, transparent 70%);
-      pointer-events: none;
-      transform: translate(-50%, -50%);
-      transition: left 0.12s ease-out, top 0.12s ease-out;
-    }
-    .flow-scenario-tabs {
-      position: relative;
-      z-index: 2;
+    @media (max-width: 940px) { .lens-showcase { margin: 0 auto; } }
+
+    .lens-header-bar {
       display: flex;
-      gap: 6px;
-      margin-bottom: 16px;
-      flex-wrap: wrap;
-    }
-    .scenario-pill {
-      background: rgba(255, 255, 255, 0.05);
-      border: 1px solid rgba(255, 255, 255, 0.1);
+      justify-content: space-between;
+      align-items: center;
+      margin-bottom: 12px;
+      font-size: 0.74rem;
       color: #9ca3af;
-      padding: 5px 11px;
-      border-radius: 999px;
-      font-size: 0.72rem;
-      font-weight: 600;
-      cursor: pointer;
-      transition: all 0.18s ease;
     }
-    .scenario-pill:hover { color: #fff; border-color: rgba(255, 255, 255, 0.25); }
-    .scenario-pill.active {
-      background: var(--orange);
-      border-color: var(--orange);
-      color: #fff;
+    .lens-stage {
+      position: relative;
+      height: 278px;
+      border-radius: 20px;
+      overflow: hidden;
+      border: 1px solid rgba(255, 255, 255, 0.14);
+      box-shadow: 0 28px 60px rgba(0, 0, 0, 0.55);
+      cursor: ew-resize;
+      user-select: none;
+      background: #141821;
     }
 
-    .node-graph-wrap {
-      position: relative;
-      z-index: 2;
-      height: 224px;
-      width: 100%;
-    }
-    .node-svg {
+    /* Base Layer: Agent 1 Auditor View (Clean, Minimal) */
+    .lens-layer {
       position: absolute;
       inset: 0;
-      width: 100%;
-      height: 100%;
-      pointer-events: none;
+      padding: 26px;
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
     }
-    .stream-line {
-      fill: none;
-      stroke-width: 2;
-      stroke-linecap: round;
-      transition: stroke 0.25s ease, stroke-width 0.25s ease;
+    .lens-auditor-bg {
+      background: linear-gradient(160deg, #161b24 0%, #10141b 100%);
     }
-    .stream-dash {
-      fill: none;
-      stroke-width: 2.2;
-      stroke-dasharray: 6 10;
-      animation: flowDash 1.4s linear infinite;
-    }
-    @keyframes flowDash {
-      to { stroke-dashoffset: -32; }
+    /* Overlay Layer: Agent 2 Risk Skeptic View (Clipped by slider %) */
+    .lens-skeptic-bg {
+      background: linear-gradient(160deg, #1d1516 0%, #131116 100%);
+      clip-path: inset(0 0 0 48%);
     }
 
-    .graph-node {
-      position: absolute;
-      background: #171b25;
-      border: 1px solid rgba(255, 255, 255, 0.14);
-      border-radius: 12px;
-      padding: 10px 13px;
-      width: 148px;
-      cursor: pointer;
-      transition: transform 0.2s ease, border-color 0.2s ease, box-shadow 0.2s ease;
-      box-shadow: 0 10px 24px rgba(0, 0, 0, 0.35);
+    .mock-ui-card {
+      background: #f9f8f6;
+      color: var(--ink);
+      border-radius: 14px;
+      padding: 18px 20px;
+      box-shadow: 0 12px 28px rgba(0, 0, 0, 0.35);
     }
-    .graph-node:hover {
-      transform: translateY(-2px);
-      border-color: rgba(255, 255, 255, 0.35);
+    .mock-ui-row {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-bottom: 14px;
     }
-    .graph-node.selected-green {
-      border-color: var(--green);
-      box-shadow: 0 0 0 2px rgba(16, 185, 129, 0.25), 0 12px 26px rgba(0, 0, 0, 0.45);
+    .mock-btn-pair {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 10px;
+      position: relative;
     }
-    .graph-node.selected-orange {
-      border-color: var(--orange);
-      box-shadow: 0 0 0 2px rgba(240, 78, 35, 0.25), 0 12px 26px rgba(0, 0, 0, 0.45);
+    .mock-btn {
+      background: var(--obsidian);
+      color: #fff;
+      text-align: center;
+      padding: 10px;
+      border-radius: 9px;
+      font-size: 0.8rem;
+      font-weight: 600;
     }
-    .node-tag {
-      font-family: "JetBrains Mono", monospace;
-      font-size: 0.62rem;
-      font-weight: 700;
+    .mock-btn-danger-ring {
+      outline: 2.5px solid var(--orange);
+      outline-offset: 3px;
+      border-radius: 11px;
+    }
+
+    .lens-badge-row {
       display: flex;
       align-items: center;
       justify-content: space-between;
-      margin-bottom: 4px;
+      gap: 10px;
     }
-    .node-title {
-      font-size: 0.78rem;
+    .lens-pill {
+      display: inline-flex;
+      align-items: center;
+      gap: 7px;
+      padding: 6px 12px;
+      border-radius: 999px;
+      font-size: 0.75rem;
       font-weight: 600;
-      color: #f3f4f6;
-      line-height: 1.25;
+    }
+    .lens-pill.green {
+      background: rgba(16, 185, 129, 0.14);
+      border: 1px solid rgba(16, 185, 129, 0.4);
+      color: #6ee7b7;
+    }
+    .lens-pill.orange {
+      background: rgba(240, 78, 35, 0.18);
+      border: 1px solid rgba(240, 78, 35, 0.5);
+      color: #ff9478;
     }
 
-    .flow-telemetry {
-      position: relative;
-      z-index: 2;
-      margin-top: 12px;
-      background: rgba(11, 13, 17, 0.75);
-      border: 1px solid rgba(255, 255, 255, 0.09);
-      border-radius: 12px;
-      padding: 12px 14px;
-      font-size: 0.78rem;
-      line-height: 1.5;
-      color: #d1d5db;
+    /* Draggable / Hover-Glide Divider Line */
+    .lens-divider {
+      position: absolute;
+      top: 0;
+      bottom: 0;
+      left: 48%;
+      width: 2px;
+      background: linear-gradient(180deg, var(--green) 0%, #ffffff 50%, var(--orange) 100%);
+      box-shadow: 0 0 16px rgba(255, 255, 255, 0.5);
+      pointer-events: none;
+      z-index: 10;
+    }
+    .lens-handle {
+      position: absolute;
+      top: 50%;
+      left: 50%;
+      transform: translate(-50%, -50%);
+      width: 34px;
+      height: 34px;
+      border-radius: 50%;
+      background: var(--obsidian);
+      border: 2px solid #fff;
+      color: #fff;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      box-shadow: 0 4px 14px rgba(0, 0, 0, 0.6);
     }
 
     /* FLOATING FLOW CONNECTOR STRIP */
@@ -780,15 +824,20 @@
 </head>
 <body>
 
-  <!-- Top Navigation -->
+  <!-- Top Navigation with Custom Dual-Lens VerityUX Logo -->
   <nav class="topbar">
     <div class="logo" onclick="goToStep(0)">
-      <div class="logo-mark">
-        <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round">
-          <polyline points="4 6 12 19 20 6"></polyline>
+      <div class="logo-emblem" aria-hidden="true">
+        <svg width="20" height="20" viewBox="0 0 24 24" fill="none">
+          <!-- Left Perspective Stroke (White) -->
+          <path d="M4.5 5.5L12 19.5" stroke="#ffffff" stroke-width="2.6" stroke-linecap="round"/>
+          <!-- Right Skeptic Perspective Stroke (Vermilion Orange) -->
+          <path d="M19.5 5.5L12 19.5" stroke="#f04e23" stroke-width="2.6" stroke-linecap="round"/>
+          <!-- Inner Verification Cross-Beam (Emerald Green) -->
+          <path d="M8.5 11.5L15.5 11.5" stroke="#10b981" stroke-width="2.2" stroke-linecap="round"/>
         </svg>
       </div>
-      VerityUX
+      <span>Verity<span class="logo-ux">UX</span></span>
     </div>
 
     <div class="stepper">
@@ -804,10 +853,13 @@
   </nav>
 
   <!-- ========================================== -->
-  <!-- PAGE 0: LANDING WITH INTERACTIVE FLOW      -->
+  <!-- PAGE 0: LANDING WITH FREE-ROAMING ORB      -->
   <!-- ========================================== -->
   <section id="step-0" class="page active">
-    <div class="hero-band">
+    <div class="hero-band" id="heroBand" onmousemove="moveHeroOrb(event)">
+      <!-- Free-roaming ambient light orb across entire top hero section -->
+      <div class="hero-light-orb" id="heroLightOrb" style="left:65%; top:45%;"></div>
+
       <div class="hero-inner">
         <div>
           <div class="eyebrow">Nielsen 10 Heuristics &middot; Dual-Agent Review</div>
@@ -823,73 +875,77 @@
           </div>
         </div>
 
-        <!-- Interactive Flowy Node Graph (Replaces Tilted 3D Card) -->
-        <div class="flow-canvas-box" id="flowCanvasBox" onmousemove="moveFlowGlow(event)">
-          <div class="flow-glow" id="flowGlow" style="left:50%; top:50%;"></div>
-
-          <div class="flow-scenario-tabs">
-            <button class="scenario-pill active" id="scen-0" onclick="selectFlowScenario(0)">H5: Button Trap</button>
-            <button class="scenario-pill" id="scen-1" onclick="selectFlowScenario(1)">H1: Status Contrast</button>
-            <button class="scenario-pill" id="scen-2" onclick="selectFlowScenario(2)">H3: Undo Control</button>
+        <!-- Clean, Spacious Interactive Dual-Lens Reveal Card -->
+        <div class="lens-showcase">
+          <div class="lens-header-bar">
+            <span class="mono" style="color:#6ee7b7;">&larr; UX AUDITOR</span>
+            <span>Slide across card to compare</span>
+            <span class="mono" style="color:#ff9478;">RISK SKEPTIC &rarr;</span>
           </div>
 
-          <div class="node-graph-wrap">
-            <!-- Smooth Flowing Bezier SVG Streams -->
-            <svg class="node-svg" viewBox="0 0 480 224" preserveAspectRatio="none">
-              <!-- Input to Agent 1 (Green) -->
-              <path d="M 135 112 C 175 112, 165 46, 205 46" class="stream-line" stroke="rgba(16, 185, 129, 0.35)" />
-              <path d="M 135 112 C 175 112, 165 46, 205 46" class="stream-dash" stroke="#10b981" />
-
-              <!-- Input to Agent 2 (Orange) -->
-              <path d="M 135 112 C 175 112, 165 176, 205 176" class="stream-line" stroke="rgba(240, 78, 35, 0.35)" />
-              <path d="M 135 112 C 175 112, 165 176, 205 176" class="stream-dash" stroke="#f04e23" />
-
-              <!-- Agent 1 to Sign-Off -->
-              <path d="M 353 46 C 385 46, 378 112, 412 112" class="stream-line" stroke="rgba(16, 185, 129, 0.3)" />
-
-              <!-- Agent 2 to Sign-Off -->
-              <path d="M 353 176 C 385 176, 378 112, 412 112" class="stream-line" stroke="rgba(240, 78, 35, 0.45)" />
-              <path d="M 353 176 C 385 176, 378 112, 412 112" class="stream-dash" stroke="#f04e23" />
-            </svg>
-
-            <!-- Left Node: Input -->
-            <div class="graph-node" style="left:0; top:82px; width:136px;" onclick="selectFlowNode('input')">
-              <div class="node-tag" style="color:#9ca3af;">
-                <span>INPUT</span>
-                <span>FIGMA</span>
+          <div class="lens-stage" id="lensStage" onmousemove="slideLens(event)" ontouchmove="slideLensTouch(event)">
+            <!-- Layer 1: UX Auditor View (Emerald) -->
+            <div class="lens-layer lens-auditor-bg">
+              <div class="lens-badge-row">
+                <span class="lens-pill green">Agent 1 &middot; H8 Grid &amp; Spacing Pass</span>
+                <span class="mono" style="font-size:0.7rem; color:#6ee7b7;">44px targets</span>
               </div>
-              <div class="node-title" id="nodeInputTitle">Refill Modal UI</div>
+
+              <div class="mock-ui-card">
+                <div class="mock-ui-row">
+                  <div>
+                    <strong style="font-size:0.95rem; display:block;">Confirm Refill Order</strong>
+                    <span style="font-size:0.76rem; color:var(--ink-soft);">Metformin 500mg &middot; 90-day supply</span>
+                  </div>
+                  <span class="mono" style="font-size:0.7rem; color:var(--green-dark); background:var(--green-soft); padding:3px 8px; border-radius:6px;">Aligned</span>
+                </div>
+                <div class="mock-btn-pair">
+                  <div class="mock-btn">Cancel Refill</div>
+                  <div class="mock-btn">Confirm Order</div>
+                </div>
+              </div>
+
+              <div style="font-size:0.78rem; color:#9ca3af;">
+                Clean spacing and symmetric button alignment pass standard visual checks.
+              </div>
             </div>
 
-            <!-- Top Center Node: Agent 1 -->
-            <div class="graph-node" id="nodeAgent1" style="left:42%; top:14px;" onclick="selectFlowNode('agent1')">
-              <div class="node-tag" style="color:#10b981;">
-                <span>AGENT 1</span>
-                <span>AUDITOR</span>
+            <!-- Layer 2: Risk Skeptic View (Vermilion Orange) -->
+            <div class="lens-layer lens-skeptic-bg" id="lensSkepticLayer">
+              <div class="lens-badge-row">
+                <span class="lens-pill orange">Agent 2 &middot; H5 Error Prevention Flag</span>
+                <span class="mono" style="font-size:0.7rem; color:#ff9478;">Escalated</span>
               </div>
-              <div class="node-title" id="nodeAgent1Title">Grid &amp; Spacing Pass</div>
+
+              <div class="mock-ui-card">
+                <div class="mock-ui-row">
+                  <div>
+                    <strong style="font-size:0.95rem; display:block;">Confirm Refill Order</strong>
+                    <span style="font-size:0.76rem; color:var(--ink-soft);">Metformin 500mg &middot; 90-day supply</span>
+                  </div>
+                  <span class="mono" style="font-size:0.7rem; color:var(--orange); background:var(--orange-soft); padding:3px 8px; border-radius:6px;">High Risk</span>
+                </div>
+                <div class="mock-btn-pair mock-btn-danger-ring">
+                  <div class="mock-btn">Cancel Refill</div>
+                  <div class="mock-btn">Confirm Order</div>
+                </div>
+              </div>
+
+              <div style="font-size:0.78rem; color:#ff9478; font-weight:500;">
+                Identical dark buttons placed side by side create high accidental-cancel risk.
+              </div>
             </div>
 
-            <!-- Bottom Center Node: Agent 2 -->
-            <div class="graph-node selected-orange" id="nodeAgent2" style="left:42%; top:144px;" onclick="selectFlowNode('agent2')">
-              <div class="node-tag" style="color:#ff9478;">
-                <span>AGENT 2</span>
-                <span>SKEPTIC</span>
+            <!-- Interactive Vertical Divider -->
+            <div class="lens-divider" id="lensDivider">
+              <div class="lens-handle">
+                <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5">
+                  <polyline points="8 6 2 12 8 18"></polyline>
+                  <polyline points="16 6 22 12 16 18"></polyline>
+                </svg>
               </div>
-              <div class="node-title" id="nodeAgent2Title">H5 Trap Flagged</div>
-            </div>
-
-            <!-- Right Node: Sign-Off -->
-            <div class="graph-node" style="right:0; top:82px; width:118px; padding:10px;" onclick="selectFlowNode('signoff')">
-              <div class="node-tag" style="color:#ff9478;">
-                <span>GATE</span>
-                <span>HUMAN</span>
-              </div>
-              <div class="node-title">Review Fix</div>
             </div>
           </div>
-
-          <div class="flow-telemetry" id="flowTelemetryBox"></div>
         </div>
       </div>
     </div>
@@ -1214,74 +1270,33 @@
       else sessionStorage.removeItem("verityux_figma_token");
     }
 
-    /* Interactive Flowy Hero Canvas */
-    const FLOW_SCENARIOS = [
-      {
-        inputTitle: "Refill Modal UI",
-        agent1Title: "Grid & Spacing Pass",
-        agent2Title: "H5 Trap Flagged",
-        agent1Note: "Agent 1 (Auditor): Both buttons align cleanly on an 8px grid and meet 44px touch target guidelines.",
-        agent2Note: "Agent 2 (Skeptic): Disputed under H5 Error Prevention. 'Stop Medication' and 'Request Refill' use identical button weights side by side, risking accidental cancellation.",
-        signoffNote: "Gate Status: Escalated to human designer. Approve secondary outlined styling for 'Stop Medication'."
-      },
-      {
-        inputTitle: "Status Header Bar",
-        agent1Title: "H1 Contrast Warning",
-        agent2Title: "Confirmed Risk",
-        agent1Note: "Agent 1 (Auditor): Timestamp subtitle uses #9ca3af on white (2.5:1 ratio), failing WCAG AA contrast under H1 Visibility.",
-        agent2Note: "Agent 2 (Skeptic): Agreed. Low-contrast sync timestamps can cause clinicians or patients to act on stale data.",
-        signoffNote: "Gate Status: Both agents agree. Darken timestamp text to #4e5360."
-      },
-      {
-        inputTitle: "IV Rate Adjustment",
-        agent1Title: "H3 Undo Check",
-        agent2Title: "H3 Escape Missing",
-        agent1Note: "Agent 1 (Auditor): Numeric input field accepts decimal dosage values cleanly with clear unit labels.",
-        agent2Note: "Agent 2 (Skeptic): Disputed under H3 User Control and Freedom. Submitting the new rate lacks a 5-second undo or revert action.",
-        signoffNote: "Gate Status: Escalated to human designer. Add an explicit Cancel and Undo toast."
-      }
-    ];
-
-    let activeFlowScenario = 0;
-    let activeFlowNode = "agent2";
-
-    function moveFlowGlow(e) {
-      const box = document.getElementById("flowCanvasBox");
-      const glow = document.getElementById("flowGlow");
-      const rect = box.getBoundingClientRect();
-      glow.style.left = (e.clientX - rect.left) + "px";
-      glow.style.top = (e.clientY - rect.top) + "px";
+    /* Free-Roaming Hero Light Orb */
+    function moveHeroOrb(e) {
+      const band = document.getElementById("heroBand");
+      const orb = document.getElementById("heroLightOrb");
+      const rect = band.getBoundingClientRect();
+      orb.style.left = (e.clientX - rect.left) + "px";
+      orb.style.top = (e.clientY - rect.top) + "px";
     }
 
-    function selectFlowScenario(idx) {
-      activeFlowScenario = idx;
-      for (let i = 0; i < 3; i++) {
-        document.getElementById("scen-" + i).classList.toggle("active", i === idx);
-      }
-      const sc = FLOW_SCENARIOS[idx];
-      document.getElementById("nodeInputTitle").textContent = sc.inputTitle;
-      document.getElementById("nodeAgent1Title").textContent = sc.agent1Title;
-      document.getElementById("nodeAgent2Title").textContent = sc.agent2Title;
-      renderFlowTelemetry();
+    /* Interactive Split-Lens Slider */
+    function updateLensPercent(pct) {
+      const clamped = Math.max(8, Math.min(92, pct));
+      document.getElementById("lensSkepticLayer").style.clipPath = `inset(0 0 0 ${clamped}%)`;
+      document.getElementById("lensDivider").style.left = clamped + "%";
     }
-
-    function selectFlowNode(nodeKey) {
-      activeFlowNode = nodeKey;
-      document.getElementById("nodeAgent1").classList.toggle("selected-green", nodeKey === "agent1");
-      document.getElementById("nodeAgent2").classList.toggle("selected-orange", nodeKey === "agent2");
-      renderFlowTelemetry();
+    function slideLens(e) {
+      const stage = document.getElementById("lensStage");
+      const rect = stage.getBoundingClientRect();
+      const pct = ((e.clientX - rect.left) / rect.width) * 100;
+      updateLensPercent(pct);
     }
-
-    function renderFlowTelemetry() {
-      const sc = FLOW_SCENARIOS[activeFlowScenario];
-      const box = document.getElementById("flowTelemetryBox");
-      if (activeFlowNode === "agent1") {
-        box.innerHTML = `<span style="color:#10b981; font-weight:600;">${sc.agent1Note}</span>`;
-      } else if (activeFlowNode === "signoff") {
-        box.innerHTML = `<span style="color:#f3f4f6; font-weight:600;">${sc.signoffNote}</span>`;
-      } else {
-        box.innerHTML = `<span style="color:#ff9478; font-weight:600;">${sc.agent2Note}</span>`;
-      }
+    function slideLensTouch(e) {
+      if (!e.touches || !e.touches.length) return;
+      const stage = document.getElementById("lensStage");
+      const rect = stage.getBoundingClientRect();
+      const pct = ((e.touches[0].clientX - rect.left) / rect.width) * 100;
+      updateLensPercent(pct);
     }
 
     /* Section 2 Showcase Data */
@@ -1611,7 +1626,6 @@
               headers: { "X-Figma-Token": figmaToken }
             });
             const imgJson = await imgRes.json();
-            const apiKey = sessionStorage.getItem("verityux_api_key");
             const figmaScreens = [];
 
             for (let i = 0; i < frames.length; i++) {
@@ -1648,7 +1662,6 @@
         }
       }
 
-      // Clean multi-frame Figma URL evaluation when no Figma token is provided
       setTimeout(() => {
         state.screens = [
           {
@@ -1927,7 +1940,6 @@ Each item MUST have:
       const currentScreen = state.screens[state.activeScreenIdx] || state.screens[0];
       const allFindings = state.screens.flatMap(s => s.findings);
 
-      // Screen switcher tabs
       document.getElementById("screenTabs").innerHTML = state.screens.map((s, idx) => `
         <button class="screen-tab ${idx === state.activeScreenIdx ? "active" : ""}" onclick="selectScreen(${idx})">
           ${s.name}
@@ -2124,7 +2136,6 @@ Each item MUST have:
       a.click();
     }
 
-    selectFlowScenario(0);
     selectShowcaseSpot(0);
     renderAll();
   </script>
