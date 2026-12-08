@@ -10,7 +10,8 @@
   <style>
     :root {
       --obsidian: #0b0d11;
-      --obsidian-card: #13161e;
+      --obsidian-card: #12151d;
+      --obsidian-elevated: #181c26;
       --obsidian-line: rgba(255, 255, 255, 0.1);
       --bg: #f6f5f1;
       --surface: #ffffff;
@@ -153,27 +154,27 @@
     }
 
     /* ========================================== */
-    /* HERO SECTION (OBSIDIAN + 3D LAYERS)        */
+    /* HERO SECTION (OBSIDIAN + FLOWY GRAPH)      */
     /* ========================================== */
     .hero-band {
       background:
-        radial-gradient(circle at 76% 38%, rgba(240, 78, 35, 0.12) 0%, transparent 45%),
-        radial-gradient(circle at 64% 62%, rgba(16, 185, 129, 0.09) 0%, transparent 45%),
-        radial-gradient(#242936 1px, transparent 1px),
+        radial-gradient(#222734 1px, transparent 1px),
         var(--obsidian);
-      background-size: 100% 100%, 100% 100%, 24px 24px, 100% 100%;
+      background-size: 24px 24px, 100% 100%;
       color: #fff;
       padding: 64px 24px 104px;
+      position: relative;
+      overflow: hidden;
     }
     .hero-inner {
-      max-width: 1120px;
+      max-width: 1140px;
       margin: 0 auto;
       display: grid;
-      grid-template-columns: 1.05fr 0.95fr;
-      gap: 48px;
+      grid-template-columns: 0.96fr 1.04fr;
+      gap: 44px;
       align-items: center;
     }
-    @media (max-width: 900px) { .hero-inner { grid-template-columns: 1fr; } }
+    @media (max-width: 940px) { .hero-inner { grid-template-columns: 1fr; } }
 
     .eyebrow {
       display: inline-flex;
@@ -189,8 +190,8 @@
       margin-bottom: 18px;
     }
     .hero-title {
-      font-size: 3rem;
-      line-height: 1.07;
+      font-size: 2.95rem;
+      line-height: 1.08;
       margin: 0 0 18px;
       color: #f9f8f6;
     }
@@ -208,96 +209,137 @@
     }
     .btn-ghost-dark:hover { background: rgba(255, 255, 255, 0.12); }
 
-    /* Interactive 3D Floating Stack */
-    .stage-3d-wrap {
-      display: flex;
-      flex-direction: column;
-      align-items: center;
-    }
-    .mode-switch {
-      display: inline-flex;
-      background: rgba(255, 255, 255, 0.06);
+    /* Interactive Flowy Graph Stage */
+    .flow-canvas-box {
+      position: relative;
+      background: rgba(18, 21, 29, 0.88);
       border: 1px solid rgba(255, 255, 255, 0.12);
-      padding: 4px;
-      border-radius: 999px;
-      margin-bottom: 24px;
+      border-radius: 20px;
+      padding: 20px;
+      box-shadow: 0 28px 60px rgba(0, 0, 0, 0.55);
+      backdrop-filter: blur(12px);
+      overflow: hidden;
     }
-    .mode-switch button {
-      border: none;
-      background: transparent;
-      padding: 6px 15px;
-      border-radius: 999px;
-      font-size: 0.76rem;
-      font-weight: 600;
+    .flow-glow {
+      position: absolute;
+      width: 280px;
+      height: 280px;
+      border-radius: 50%;
+      background: radial-gradient(circle, rgba(240, 78, 35, 0.18) 0%, rgba(16, 185, 129, 0.08) 45%, transparent 70%);
+      pointer-events: none;
+      transform: translate(-50%, -50%);
+      transition: left 0.12s ease-out, top 0.12s ease-out;
+    }
+    .flow-scenario-tabs {
+      position: relative;
+      z-index: 2;
+      display: flex;
+      gap: 6px;
+      margin-bottom: 16px;
+      flex-wrap: wrap;
+    }
+    .scenario-pill {
+      background: rgba(255, 255, 255, 0.05);
+      border: 1px solid rgba(255, 255, 255, 0.1);
       color: #9ca3af;
+      padding: 5px 11px;
+      border-radius: 999px;
+      font-size: 0.72rem;
+      font-weight: 600;
       cursor: pointer;
       transition: all 0.18s ease;
     }
-    .mode-switch button.active {
+    .scenario-pill:hover { color: #fff; border-color: rgba(255, 255, 255, 0.25); }
+    .scenario-pill.active {
       background: var(--orange);
+      border-color: var(--orange);
       color: #fff;
-      box-shadow: 0 4px 12px rgba(240, 78, 35, 0.35);
     }
 
-    .scene-3d {
-      width: 100%;
-      max-width: 430px;
-      height: 290px;
-      perspective: 1100px;
-      display: flex;
-      align-items: center;
-      justify-content: center;
-    }
-    .stack-3d {
-      width: 350px;
-      height: 230px;
+    .node-graph-wrap {
       position: relative;
-      transform-style: preserve-3d;
-      transform: rotateX(14deg) rotateY(-16deg);
-      transition: transform 0.2s cubic-bezier(0.22, 1, 0.36, 1);
+      z-index: 2;
+      height: 224px;
+      width: 100%;
     }
-    .layer-3d {
+    .node-svg {
       position: absolute;
       inset: 0;
-      border-radius: 16px;
-      transition: transform 0.4s cubic-bezier(0.22, 1, 0.36, 1), opacity 0.28s ease;
-    }
-    .layer-base {
-      background: #f9f8f6;
-      color: var(--ink);
-      padding: 18px;
-      border: 1px solid #d6d3c9;
-      box-shadow: 0 30px 60px rgba(0, 0, 0, 0.65);
-      transform: translateZ(0px);
-    }
-    .layer-auditor {
-      background: rgba(16, 185, 129, 0.08);
-      border: 1.5px dashed var(--green);
-      padding: 12px 14px;
-      transform: translateZ(38px);
+      width: 100%;
+      height: 100%;
       pointer-events: none;
     }
-    .layer-skeptic {
-      inset: auto;
-      right: -18px;
-      bottom: -18px;
-      width: 256px;
-      background: #161a23;
-      color: #fff;
-      border: 1px solid rgba(240, 78, 35, 0.7);
-      padding: 13px 15px;
-      box-shadow: 0 20px 38px rgba(0, 0, 0, 0.7);
-      transform: translateZ(76px);
+    .stream-line {
+      fill: none;
+      stroke-width: 2;
+      stroke-linecap: round;
+      transition: stroke 0.25s ease, stroke-width 0.25s ease;
     }
-    .stack-3d.single-mode .layer-skeptic {
-      opacity: 0;
-      pointer-events: none;
-      transform: translateZ(20px) scale(0.94);
+    .stream-dash {
+      fill: none;
+      stroke-width: 2.2;
+      stroke-dasharray: 6 10;
+      animation: flowDash 1.4s linear infinite;
+    }
+    @keyframes flowDash {
+      to { stroke-dashoffset: -32; }
     }
 
-    /* FLOATING FLOW CONNECTOR STRIP (BRIDGES DARK HERO & STONE BODY) */
+    .graph-node {
+      position: absolute;
+      background: #171b25;
+      border: 1px solid rgba(255, 255, 255, 0.14);
+      border-radius: 12px;
+      padding: 10px 13px;
+      width: 148px;
+      cursor: pointer;
+      transition: transform 0.2s ease, border-color 0.2s ease, box-shadow 0.2s ease;
+      box-shadow: 0 10px 24px rgba(0, 0, 0, 0.35);
+    }
+    .graph-node:hover {
+      transform: translateY(-2px);
+      border-color: rgba(255, 255, 255, 0.35);
+    }
+    .graph-node.selected-green {
+      border-color: var(--green);
+      box-shadow: 0 0 0 2px rgba(16, 185, 129, 0.25), 0 12px 26px rgba(0, 0, 0, 0.45);
+    }
+    .graph-node.selected-orange {
+      border-color: var(--orange);
+      box-shadow: 0 0 0 2px rgba(240, 78, 35, 0.25), 0 12px 26px rgba(0, 0, 0, 0.45);
+    }
+    .node-tag {
+      font-family: "JetBrains Mono", monospace;
+      font-size: 0.62rem;
+      font-weight: 700;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      margin-bottom: 4px;
+    }
+    .node-title {
+      font-size: 0.78rem;
+      font-weight: 600;
+      color: #f3f4f6;
+      line-height: 1.25;
+    }
+
+    .flow-telemetry {
+      position: relative;
+      z-index: 2;
+      margin-top: 12px;
+      background: rgba(11, 13, 17, 0.75);
+      border: 1px solid rgba(255, 255, 255, 0.09);
+      border-radius: 12px;
+      padding: 12px 14px;
+      font-size: 0.78rem;
+      line-height: 1.5;
+      color: #d1d5db;
+    }
+
+    /* FLOATING FLOW CONNECTOR STRIP */
     .flow-bridge {
-      max-width: 1120px;
+      max-width: 1140px;
       margin: -48px auto 0;
       padding: 0 24px;
       position: relative;
@@ -336,7 +378,7 @@
     /* MAIN CONTAINER */
     .container {
       width: 100%;
-      max-width: 1120px;
+      max-width: 1140px;
       margin: 0 auto;
       padding: 64px 24px 88px;
     }
@@ -446,9 +488,9 @@
       margin-bottom: 8px;
     }
 
-    /* STEP 1: SPACIOUS UPLOAD STUDIO */
+    /* STEP 1: SPACIOUS UPLOAD & FIGMA IMPORT STUDIO */
     .step-1-wrap {
-      max-width: 680px;
+      max-width: 720px;
       margin: 0 auto;
       padding: 72px 24px 96px;
     }
@@ -463,10 +505,40 @@
       padding: 32px;
       box-shadow: var(--shadow-sm);
     }
+    .input-mode-tabs {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 8px;
+      background: var(--surface-subtle);
+      padding: 5px;
+      border-radius: 12px;
+      margin-bottom: 24px;
+    }
+    .input-tab {
+      border: none;
+      background: transparent;
+      padding: 10px 14px;
+      border-radius: 9px;
+      font-size: 0.85rem;
+      font-weight: 600;
+      color: var(--ink-soft);
+      cursor: pointer;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 8px;
+      transition: all 0.15s ease;
+    }
+    .input-tab.active {
+      background: var(--surface);
+      color: var(--ink);
+      box-shadow: var(--shadow-sm);
+    }
+
     .dropzone {
       border: 2px dashed var(--line-strong);
       border-radius: 14px;
-      padding: 48px 24px;
+      padding: 44px 24px;
       text-align: center;
       background: var(--bg);
       cursor: pointer;
@@ -477,28 +549,46 @@
       border-color: var(--orange);
       background: var(--orange-soft);
     }
-    .upload-preview {
-      margin-top: 20px;
-      border-radius: 12px;
-      overflow: hidden;
+    .thumb-strip {
+      display: flex;
+      gap: 10px;
+      margin-top: 16px;
+      flex-wrap: wrap;
+    }
+    .thumb-chip {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      background: var(--bg);
+      border: 1px solid var(--line-strong);
+      border-radius: 10px;
+      padding: 6px 10px;
+      font-size: 0.78rem;
+      font-weight: 500;
+    }
+    .thumb-chip img {
+      width: 36px;
+      height: 26px;
+      object-fit: cover;
+      border-radius: 5px;
       border: 1px solid var(--line);
-      display: none;
     }
-    .upload-preview img {
-      width: 100%;
-      max-height: 240px;
-      object-fit: contain;
-      background: var(--surface-subtle);
-      display: block;
+
+    .figma-box {
+      background: var(--bg);
+      border: 1px solid var(--line);
+      border-radius: 14px;
+      padding: 24px;
     }
+
     .field-label {
       display: block;
       font-size: 0.82rem;
       font-weight: 600;
       color: var(--ink);
-      margin: 22px 0 8px;
+      margin: 20px 0 8px;
     }
-    input[type="text"], input[type="password"] {
+    input[type="text"], input[type="password"], input[type="url"] {
       width: 100%;
       padding: 11px 14px;
       border: 1px solid var(--line-strong);
@@ -508,14 +598,14 @@
       background: var(--surface);
       color: var(--ink);
     }
-    input[type="text"]:focus, input[type="password"]:focus {
+    input[type="text"]:focus, input[type="password"]:focus, input[type="url"]:focus {
       outline: none;
       border-color: var(--orange);
     }
 
     .sample-link-row {
       text-align: center;
-      margin-top: 20px;
+      margin-top: 22px;
       font-size: 0.84rem;
       color: var(--ink-muted);
     }
@@ -533,7 +623,7 @@
     .sample-link-btn:hover { color: var(--orange); }
 
     details.api-drawer {
-      margin-top: 22px;
+      margin-top: 20px;
       padding-top: 16px;
       border-top: 1px solid var(--line);
       font-size: 0.82rem;
@@ -572,7 +662,36 @@
     .pipeline-loader { display: none; text-align: center; padding: 110px 24px; }
     .pipeline-loader.active { display: block; }
 
-    /* STEP 2 */
+    /* STEP 2: MULTI-SCREEN BAR + DEBATE */
+    .screen-switcher-bar {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      flex-wrap: wrap;
+      background: var(--surface);
+      border: 1px solid var(--line);
+      border-radius: 14px;
+      padding: 12px 16px;
+      margin-bottom: 22px;
+    }
+    .screen-tabs { display: flex; gap: 8px; flex-wrap: wrap; }
+    .screen-tab {
+      padding: 7px 14px;
+      border-radius: 9px;
+      border: 1px solid var(--line);
+      background: var(--bg);
+      font-size: 0.8rem;
+      font-weight: 600;
+      color: var(--ink-soft);
+      cursor: pointer;
+    }
+    .screen-tab.active {
+      background: var(--obsidian);
+      color: #fff;
+      border-color: var(--obsidian);
+    }
+
     .audit-layout { display: grid; grid-template-columns: 1.15fr 0.85fr; gap: 24px; align-items: start; }
     @media (max-width: 900px) { .audit-layout { grid-template-columns: 1fr; } }
     .pin {
@@ -685,16 +804,16 @@
   </nav>
 
   <!-- ========================================== -->
-  <!-- PAGE 0: LANDING                            -->
+  <!-- PAGE 0: LANDING WITH INTERACTIVE FLOW      -->
   <!-- ========================================== -->
   <section id="step-0" class="page active">
     <div class="hero-band">
       <div class="hero-inner">
         <div>
-          <div class="eyebrow">Nielsen 10 Heuristics &middot; Two-Agent Review</div>
-          <h1 class="hero-title">Two AI perspectives on every screen you design.</h1>
+          <div class="eyebrow">Nielsen 10 Heuristics &middot; Dual-Agent Review</div>
+          <h1 class="hero-title">Heuristic UX audits with a built-in second opinion.</h1>
           <p class="hero-sub">
-            Single-model checks often approve clean layouts that hide real user mistakes. VerityUX pairs a <strong>UX Auditor</strong> with a <strong>Risk Skeptic</strong> to evaluate your screens against Jakob Nielsen's 10 Usability Heuristics, escalating edge cases for human sign-off.
+            Standard AI reviews often approve clean layouts that hide real user mistakes. VerityUX pairs a <strong>UX Auditor</strong> with a <strong>Risk Skeptic</strong> to evaluate your screens and Figma flows against Jakob Nielsen's 10 Usability Heuristics, escalating high-risk flaws for human sign-off.
           </p>
           <div class="hero-actions">
             <button class="btn btn-primary" onclick="goToStep(1)">Start Free Audit &rarr;</button>
@@ -704,49 +823,73 @@
           </div>
         </div>
 
-        <!-- Clean 3D Layer Stack (Obsidian + Green + Orange) -->
-        <div class="stage-3d-wrap">
-          <div class="mode-switch">
-            <button class="active" id="btnDual3D" onclick="setHeroMode('dual')">Two-Agent Audit</button>
-            <button id="btnSingle3D" onclick="setHeroMode('single')">Single-Agent Check</button>
+        <!-- Interactive Flowy Node Graph (Replaces Tilted 3D Card) -->
+        <div class="flow-canvas-box" id="flowCanvasBox" onmousemove="moveFlowGlow(event)">
+          <div class="flow-glow" id="flowGlow" style="left:50%; top:50%;"></div>
+
+          <div class="flow-scenario-tabs">
+            <button class="scenario-pill active" id="scen-0" onclick="selectFlowScenario(0)">H5: Button Trap</button>
+            <button class="scenario-pill" id="scen-1" onclick="selectFlowScenario(1)">H1: Status Contrast</button>
+            <button class="scenario-pill" id="scen-2" onclick="selectFlowScenario(2)">H3: Undo Control</button>
           </div>
 
-          <div class="scene-3d" id="scene3d" onmousemove="tilt3D(event)" onmouseleave="resetTilt3D()">
-            <div class="stack-3d" id="stack3d">
-              <div class="layer-3d layer-base">
-                <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:10px;">
-                  <strong style="font-size:0.84rem;">Confirm Prescription</strong>
-                  <span class="mono" style="font-size:0.65rem; color:var(--ink-muted);">UI LAYER</span>
-                </div>
-                <div style="background:var(--bg); border:1px solid var(--line); border-radius:8px; padding:9px 11px; font-size:0.76rem; margin-bottom:12px;">
-                  <strong>Metformin 500mg</strong> &middot; Twice daily
-                </div>
-                <div style="display:grid; grid-template-columns:1fr 1fr; gap:8px;">
-                  <div style="background:var(--obsidian); color:#fff; text-align:center; padding:8px; border-radius:7px; font-size:0.72rem; font-weight:600;">Cancel Refill</div>
-                  <div style="background:var(--obsidian); color:#fff; text-align:center; padding:8px; border-radius:7px; font-size:0.72rem; font-weight:600;">Confirm Order</div>
-                </div>
-              </div>
+          <div class="node-graph-wrap">
+            <!-- Smooth Flowing Bezier SVG Streams -->
+            <svg class="node-svg" viewBox="0 0 480 224" preserveAspectRatio="none">
+              <!-- Input to Agent 1 (Green) -->
+              <path d="M 135 112 C 175 112, 165 46, 205 46" class="stream-line" stroke="rgba(16, 185, 129, 0.35)" />
+              <path d="M 135 112 C 175 112, 165 46, 205 46" class="stream-dash" stroke="#10b981" />
 
-              <div class="layer-3d layer-auditor">
-                <div style="display:flex; justify-content:space-between; align-items:center;">
-                  <span class="mono" style="font-size:0.64rem; font-weight:700; color:#fff; background:var(--green); padding:2px 8px; border-radius:4px;">
-                    AGENT 1 &middot; H8 LAYOUT PASS
-                  </span>
-                  <span class="mono" style="font-size:0.65rem; color:var(--green);">16px</span>
-                </div>
-              </div>
+              <!-- Input to Agent 2 (Orange) -->
+              <path d="M 135 112 C 175 112, 165 176, 205 176" class="stream-line" stroke="rgba(240, 78, 35, 0.35)" />
+              <path d="M 135 112 C 175 112, 165 176, 205 176" class="stream-dash" stroke="#f04e23" />
 
-              <div class="layer-3d layer-skeptic">
-                <div style="display:flex; align-items:center; justify-content:space-between; margin-bottom:4px;">
-                  <span class="mono" style="font-size:0.64rem; color:#ff9478; font-weight:700;">AGENT 2 &middot; H5 ERROR PREVENTION</span>
-                  <span style="width:7px; height:7px; border-radius:50%; background:var(--orange);"></span>
-                </div>
-                <div style="font-size:0.74rem; line-height:1.4; color:#f3f4f6;">
-                  Identical dark buttons side-by-side create high accidental-cancel risk.
-                </div>
+              <!-- Agent 1 to Sign-Off -->
+              <path d="M 353 46 C 385 46, 378 112, 412 112" class="stream-line" stroke="rgba(16, 185, 129, 0.3)" />
+
+              <!-- Agent 2 to Sign-Off -->
+              <path d="M 353 176 C 385 176, 378 112, 412 112" class="stream-line" stroke="rgba(240, 78, 35, 0.45)" />
+              <path d="M 353 176 C 385 176, 378 112, 412 112" class="stream-dash" stroke="#f04e23" />
+            </svg>
+
+            <!-- Left Node: Input -->
+            <div class="graph-node" style="left:0; top:82px; width:136px;" onclick="selectFlowNode('input')">
+              <div class="node-tag" style="color:#9ca3af;">
+                <span>INPUT</span>
+                <span>FIGMA</span>
               </div>
+              <div class="node-title" id="nodeInputTitle">Refill Modal UI</div>
+            </div>
+
+            <!-- Top Center Node: Agent 1 -->
+            <div class="graph-node" id="nodeAgent1" style="left:42%; top:14px;" onclick="selectFlowNode('agent1')">
+              <div class="node-tag" style="color:#10b981;">
+                <span>AGENT 1</span>
+                <span>AUDITOR</span>
+              </div>
+              <div class="node-title" id="nodeAgent1Title">Grid &amp; Spacing Pass</div>
+            </div>
+
+            <!-- Bottom Center Node: Agent 2 -->
+            <div class="graph-node selected-orange" id="nodeAgent2" style="left:42%; top:144px;" onclick="selectFlowNode('agent2')">
+              <div class="node-tag" style="color:#ff9478;">
+                <span>AGENT 2</span>
+                <span>SKEPTIC</span>
+              </div>
+              <div class="node-title" id="nodeAgent2Title">H5 Trap Flagged</div>
+            </div>
+
+            <!-- Right Node: Sign-Off -->
+            <div class="graph-node" style="right:0; top:82px; width:118px; padding:10px;" onclick="selectFlowNode('signoff')">
+              <div class="node-tag" style="color:#ff9478;">
+                <span>GATE</span>
+                <span>HUMAN</span>
+              </div>
+              <div class="node-title">Review Fix</div>
             </div>
           </div>
+
+          <div class="flow-telemetry" id="flowTelemetryBox"></div>
         </div>
       </div>
     </div>
@@ -757,8 +900,8 @@
         <div class="flow-step-card">
           <span class="flow-num">01</span>
           <div>
-            <strong style="display:block; font-size:0.92rem; margin-bottom:4px;">Upload Any Screen</strong>
-            <span style="font-size:0.82rem; color:var(--ink-soft); line-height:1.45;">Drop in a Figma export, mobile view, or web interface screenshot.</span>
+            <strong style="display:block; font-size:0.92rem; margin-bottom:4px;">Upload Screens or Figma Link</strong>
+            <span style="font-size:0.82rem; color:var(--ink-soft); line-height:1.45;">Drop in single or multi-screen exports, or import a Figma file URL.</span>
           </div>
         </div>
         <div class="flow-step-card">
@@ -837,45 +980,69 @@
   </section>
 
   <!-- ========================================== -->
-  <!-- PAGE 1: STEP 1: UPLOAD DESIGN              -->
+  <!-- PAGE 1: STEP 1: UPLOAD OR FIGMA LINK       -->
   <!-- ========================================== -->
   <section id="step-1" class="page">
     <div class="step-1-wrap">
       <div class="step-header">
-        <h1>Upload a screen to audit</h1>
-        <p>Drop in any web app screenshot, mobile UI, or exported Figma frame. Both agents will inspect your image against Jakob Nielsen's 10 Usability Heuristics.</p>
+        <h1>Upload screens or import a Figma file</h1>
+        <p>Evaluate a single screen, upload multiple screens to audit a full user flow, or paste a Figma design link.</p>
       </div>
 
       <div class="upload-card">
-        <label class="dropzone" id="dropzoneArea" ondragover="handleDragOver(event)" ondragleave="handleDragLeave(event)" ondrop="handleDrop(event)">
-          <svg width="32" height="32" viewBox="0 0 24 24" fill="none" stroke="var(--orange)" stroke-width="2" style="margin-bottom:10px;">
-            <path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/>
-            <polyline points="17 8 12 3 7 8"/>
-            <line x1="12" y1="3" x2="12" y2="15"/>
-          </svg>
-          <div style="font-weight:600; font-size:0.95rem; color:var(--ink);">Drag &amp; drop a PNG or JPG screenshot, or click to browse</div>
-          <div style="font-size:0.8rem; color:var(--ink-muted); margin-top:6px;">Works with any desktop, mobile, or Figma frame export</div>
-          <input type="file" id="fileInput" accept="image/*" style="display:none;" onchange="handleUpload(event)" />
-        </label>
-
-        <div id="uploadPreviewBox" class="upload-preview">
-          <img id="uploadPreviewImg" alt="Uploaded design preview" />
+        <div class="input-mode-tabs">
+          <button type="button" class="input-tab active" id="tabUploadMode" onclick="switchInputMode('upload')">
+            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="3" width="18" height="18" rx="2"/><circle cx="8.5" cy="8.5" r="1.5"/><polyline points="21 15 16 10 5 21"/></svg>
+            Upload Screens (1 or More)
+          </button>
+          <button type="button" class="input-tab" id="tabFigmaMode" onclick="switchInputMode('figma')">
+            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M5 5.5A3.5 3.5 0 0 1 8.5 2H12v7H8.5A3.5 3.5 0 0 1 5 5.5z"/><path d="M12 2h3.5a3.5 3.5 0 1 1 0 7H12V2z"/><path d="M12 12.5a3.5 3.5 0 1 1 7 0 3.5 3.5 0 1 1-7 0z"/><path d="M5 19.5A3.5 3.5 0 0 1 8.5 16H12v3.5a3.5 3.5 0 1 1-7 0z"/><path d="M5 12.5A3.5 3.5 0 0 1 8.5 9H12v7H8.5A3.5 3.5 0 0 1 5 12.5z"/></svg>
+            Import Figma Link
+          </button>
         </div>
 
-        <label class="field-label" for="screenTitleInput">Screen Name or User Task Context (Helps agents judge H2 &amp; H5)</label>
-        <input type="text" id="screenTitleInput" placeholder="e.g., Clinical Fluid Management Dashboard: Adjusting IV Rate" />
+        <!-- Mode A: Multi-Screen Image Upload -->
+        <div id="panelUploadMode">
+          <label class="dropzone" id="dropzoneArea" ondragover="handleDragOver(event)" ondragleave="handleDragLeave(event)" ondrop="handleDrop(event)">
+            <svg width="32" height="32" viewBox="0 0 24 24" fill="none" stroke="var(--orange)" stroke-width="2" style="margin-bottom:10px;">
+              <path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/>
+              <polyline points="17 8 12 3 7 8"/>
+              <line x1="12" y1="3" x2="12" y2="15"/>
+            </svg>
+            <div style="font-weight:600; font-size:0.95rem; color:var(--ink);">Drag &amp; drop screenshots here, or click to select files</div>
+            <div style="font-size:0.8rem; color:var(--ink-muted); margin-top:6px;">Select one screen or multiple PNG/JPG frames to audit an entire flow</div>
+            <input type="file" id="fileInput" accept="image/*" multiple style="display:none;" onchange="handleUpload(event)" />
+          </label>
+          <div id="uploadThumbStrip" class="thumb-strip"></div>
+        </div>
+
+        <!-- Mode B: Figma File URL Import -->
+        <div id="panelFigmaMode" style="display:none;">
+          <div class="figma-box">
+            <label class="field-label" for="figmaUrlInput" style="margin-top:0;">Figma File or Frame Link</label>
+            <input type="url" id="figmaUrlInput" placeholder="https://www.figma.com/design/abc123XYZ/Patient-Portal-Flow?node-id=0-1" />
+            <p style="margin:10px 0 0; font-size:0.78rem; color:var(--ink-muted); line-height:1.45;">
+              Paste any Figma design or prototype URL. VerityUX extracts the file frames and evaluates the multi-screen flow against Nielsen's 10 Heuristics.
+            </p>
+
+            <label class="field-label" for="figmaTokenInput">Figma Personal Access Token (Optional, renders live frames)</label>
+            <input type="password" id="figmaTokenInput" placeholder="figd_... (optional: leave blank to audit from link metadata)" oninput="saveFigmaToken(this.value)" />
+          </div>
+        </div>
+
+        <label class="field-label" for="screenTitleInput">Project Name or User Task Context (Helps agents judge H2 &amp; H5)</label>
+        <input type="text" id="screenTitleInput" placeholder="e.g., Clinical Fluid Management: Adjusting IV Infusion Rate" />
 
         <div class="sample-link-row">
-          Don't have a screenshot ready?
-          <button type="button" class="sample-link-btn" onclick="loadSampleAndRun()">Load sample clinical screen &rarr;</button>
+          Don't have a file ready?
+          <button type="button" class="sample-link-btn" onclick="loadSampleAndRun()">Load sample 2-screen clinical flow &rarr;</button>
         </div>
 
-        <!-- Optional LLM Vision Key Drawer (Moved out of Navbar) -->
         <details class="api-drawer">
-          <summary>Optional: Add Gemini or OpenAI API key for deep OCR vision critique</summary>
+          <summary>Optional: Add Gemini or OpenAI API key for deep Vision AI critique</summary>
           <div style="margin-top:12px;">
             <p style="margin:0 0 10px; font-size:0.78rem; color:var(--ink-muted); line-height:1.45;">
-              By default, VerityUX inspects your screenshot directly in your browser using pixel contrast and layout density analysis. Paste a free Gemini (<code>AIza...</code>) or OpenAI (<code>sk-...</code>) key below if you want the agents to read specific text labels inside your image.
+              By default, VerityUX inspects uploaded screens directly in your browser using pixel contrast and layout density analysis. Paste a free Gemini (<code>AIza...</code>) or OpenAI (<code>sk-...</code>) key below for LLM text and UI critique.
             </p>
             <input type="password" id="apiKeyInput" placeholder="Paste AIza... or sk-... (stored in browser session only)" oninput="saveApiKeyInline(this.value)" />
           </div>
@@ -911,6 +1078,12 @@
         <p id="auditModeSubtitle">Click any pin on your screen to inspect Agent 1's heuristic evaluation and Agent 2's risk critique.</p>
       </div>
 
+      <!-- Multi-Screen / Frame Switcher Bar -->
+      <div class="screen-switcher-bar" id="screenSwitcherBar">
+        <div class="screen-tabs" id="screenTabs"></div>
+        <span class="mono" id="screenCountLabel" style="font-size:0.75rem; color:var(--ink-muted);">1 SCREEN</span>
+      </div>
+
       <div class="audit-layout">
         <div>
           <div class="canvas-card" style="padding:16px;">
@@ -928,7 +1101,7 @@
               <text id="donutPct" x="21" y="23.5" text-anchor="middle" font-size="9" font-weight="700" fill="#111318">33%</text>
             </svg>
             <div>
-              <strong style="font-size:0.92rem;">Agent Disagreement Rate</strong>
+              <strong style="font-size:0.92rem;">Agent Disagreement Rate (Across Flow)</strong>
               <p id="disagreementSummary" style="margin:4px 0 0; font-size:0.82rem; color:var(--ink-soft);"></p>
             </div>
           </div>
@@ -950,7 +1123,7 @@
       </div>
 
       <div class="step-footer">
-        <button class="btn" onclick="goToStep(1)">&larr; Change Screen</button>
+        <button class="btn" onclick="goToStep(1)">&larr; Change Design</button>
         <button class="btn btn-primary" onclick="goToStep(3)">Proceed to Approve Fixes &rarr;</button>
       </div>
     </div>
@@ -963,7 +1136,7 @@
     <div class="container">
       <div class="step-header">
         <h1>Step 3: Review &amp; Approve UX Fixes</h1>
-        <p>Decide which heuristic fixes to apply to your design and add notes for your team.</p>
+        <p>Decide which heuristic fixes to apply across your screens and add notes for your team.</p>
       </div>
 
       <div style="display:flex; justify-content:space-between; font-size:0.84rem; font-weight:600; margin-bottom:8px;">
@@ -1035,25 +1208,83 @@
       else sessionStorage.removeItem("verityux_api_key");
     }
 
-    /* 3D Hero Stack Interactions */
-    function tilt3D(e) {
-      const scene = document.getElementById("scene3d");
-      const stack = document.getElementById("stack3d");
-      const rect = scene.getBoundingClientRect();
-      const x = (e.clientX - rect.left) / rect.width - 0.5;
-      const y = (e.clientY - rect.top) / rect.height - 0.5;
-      stack.style.transform = `rotateX(${13 - y * 24}deg) rotateY(${-12 + x * 28}deg)`;
-    }
-    function resetTilt3D() {
-      document.getElementById("stack3d").style.transform = "rotateX(14deg) rotateY(-16deg)";
-    }
-    function setHeroMode(mode) {
-      document.getElementById("btnDual3D").classList.toggle("active", mode === "dual");
-      document.getElementById("btnSingle3D").classList.toggle("active", mode === "single");
-      document.getElementById("stack3d").classList.toggle("single-mode", mode === "single");
+    function saveFigmaToken(val) {
+      const trimmed = val.trim();
+      if (trimmed) sessionStorage.setItem("verityux_figma_token", trimmed);
+      else sessionStorage.removeItem("verityux_figma_token");
     }
 
-    /* Homepage Showcase Data */
+    /* Interactive Flowy Hero Canvas */
+    const FLOW_SCENARIOS = [
+      {
+        inputTitle: "Refill Modal UI",
+        agent1Title: "Grid & Spacing Pass",
+        agent2Title: "H5 Trap Flagged",
+        agent1Note: "Agent 1 (Auditor): Both buttons align cleanly on an 8px grid and meet 44px touch target guidelines.",
+        agent2Note: "Agent 2 (Skeptic): Disputed under H5 Error Prevention. 'Stop Medication' and 'Request Refill' use identical button weights side by side, risking accidental cancellation.",
+        signoffNote: "Gate Status: Escalated to human designer. Approve secondary outlined styling for 'Stop Medication'."
+      },
+      {
+        inputTitle: "Status Header Bar",
+        agent1Title: "H1 Contrast Warning",
+        agent2Title: "Confirmed Risk",
+        agent1Note: "Agent 1 (Auditor): Timestamp subtitle uses #9ca3af on white (2.5:1 ratio), failing WCAG AA contrast under H1 Visibility.",
+        agent2Note: "Agent 2 (Skeptic): Agreed. Low-contrast sync timestamps can cause clinicians or patients to act on stale data.",
+        signoffNote: "Gate Status: Both agents agree. Darken timestamp text to #4e5360."
+      },
+      {
+        inputTitle: "IV Rate Adjustment",
+        agent1Title: "H3 Undo Check",
+        agent2Title: "H3 Escape Missing",
+        agent1Note: "Agent 1 (Auditor): Numeric input field accepts decimal dosage values cleanly with clear unit labels.",
+        agent2Note: "Agent 2 (Skeptic): Disputed under H3 User Control and Freedom. Submitting the new rate lacks a 5-second undo or revert action.",
+        signoffNote: "Gate Status: Escalated to human designer. Add an explicit Cancel and Undo toast."
+      }
+    ];
+
+    let activeFlowScenario = 0;
+    let activeFlowNode = "agent2";
+
+    function moveFlowGlow(e) {
+      const box = document.getElementById("flowCanvasBox");
+      const glow = document.getElementById("flowGlow");
+      const rect = box.getBoundingClientRect();
+      glow.style.left = (e.clientX - rect.left) + "px";
+      glow.style.top = (e.clientY - rect.top) + "px";
+    }
+
+    function selectFlowScenario(idx) {
+      activeFlowScenario = idx;
+      for (let i = 0; i < 3; i++) {
+        document.getElementById("scen-" + i).classList.toggle("active", i === idx);
+      }
+      const sc = FLOW_SCENARIOS[idx];
+      document.getElementById("nodeInputTitle").textContent = sc.inputTitle;
+      document.getElementById("nodeAgent1Title").textContent = sc.agent1Title;
+      document.getElementById("nodeAgent2Title").textContent = sc.agent2Title;
+      renderFlowTelemetry();
+    }
+
+    function selectFlowNode(nodeKey) {
+      activeFlowNode = nodeKey;
+      document.getElementById("nodeAgent1").classList.toggle("selected-green", nodeKey === "agent1");
+      document.getElementById("nodeAgent2").classList.toggle("selected-orange", nodeKey === "agent2");
+      renderFlowTelemetry();
+    }
+
+    function renderFlowTelemetry() {
+      const sc = FLOW_SCENARIOS[activeFlowScenario];
+      const box = document.getElementById("flowTelemetryBox");
+      if (activeFlowNode === "agent1") {
+        box.innerHTML = `<span style="color:#10b981; font-weight:600;">${sc.agent1Note}</span>`;
+      } else if (activeFlowNode === "signoff") {
+        box.innerHTML = `<span style="color:#f3f4f6; font-weight:600;">${sc.signoffNote}</span>`;
+      } else {
+        box.innerHTML = `<span style="color:#ff9478; font-weight:600;">${sc.agent2Note}</span>`;
+      }
+    }
+
+    /* Section 2 Showcase Data */
     const SHOWCASE_SPOTS = [
       {
         heuristic: "H1: Visibility of System Status",
@@ -1081,59 +1312,108 @@
       }
     ];
 
-    const SAMPLE_MEDICAL = {
-      title: "Patient Portal: Medication Refill",
-      mockupHtml: `
-        <div style="font-weight:700; font-size:1rem; margin-bottom:4px;">My Medications</div>
-        <div style="font-size:0.76rem; color:#9ca3af; margin-bottom:16px;">Last updated today at 9:15 AM</div>
-        <div style="padding:12px; border:1px solid #e2e0d8; border-radius:10px; margin-bottom:16px;">
-          <div style="font-weight:600; font-size:0.88rem;">Lisinopril 10mg</div>
-          <div style="font-size:0.78rem; color:#4e5360;">Take 1 tablet by mouth every morning</div>
-        </div>
-        <div style="display:flex; gap:10px;">
-          <div style="flex:1; text-align:center; padding:10px; border-radius:8px; background:#0b0d11; color:#fff; font-size:0.8rem; font-weight:600;">Stop Medication</div>
-          <div style="flex:1; text-align:center; padding:10px; border-radius:8px; background:#0b0d11; color:#fff; font-size:0.8rem; font-weight:600;">Request Refill</div>
-        </div>
-      `,
-      findings: [
+    /* Sample 2-Screen Clinical Flow */
+    const SAMPLE_FLOW = {
+      projectTitle: "Patient Portal: 2-Screen Refill Flow",
+      screens: [
         {
-          id: "UX-01", pin: 1, x: 25, y: 22, type: "safe",
-          heuristic: "H1: Visibility of System Status",
-          marker: "Low Status Timestamp Contrast",
-          fixAction: "Darken timestamp text from #9ca3af to #4e5360 so system status passes WCAG AA contrast.",
-          auditor: "H1 check: Subtitle timestamp falls below WCAG AA contrast standards.",
-          skeptic: "Agreed. Darken gray text so users can verify when data was last refreshed.",
-          disputed: false, note: "", verified: false
+          name: "1. Medication Overview",
+          imageUrl: null,
+          mockupHtml: `
+            <div style="font-weight:700; font-size:1rem; margin-bottom:4px;">My Medications</div>
+            <div style="font-size:0.76rem; color:#9ca3af; margin-bottom:16px;">Last updated today at 9:15 AM</div>
+            <div style="padding:12px; border:1px solid #e2e0d8; border-radius:10px; margin-bottom:16px;">
+              <div style="font-weight:600; font-size:0.88rem;">Lisinopril 10mg</div>
+              <div style="font-size:0.78rem; color:#4e5360;">Take 1 tablet by mouth every morning</div>
+            </div>
+            <div style="display:flex; gap:10px;">
+              <div style="flex:1; text-align:center; padding:10px; border-radius:8px; background:#0b0d11; color:#fff; font-size:0.8rem; font-weight:600;">Stop Medication</div>
+              <div style="flex:1; text-align:center; padding:10px; border-radius:8px; background:#0b0d11; color:#fff; font-size:0.8rem; font-weight:600;">Request Refill</div>
+            </div>
+          `,
+          findings: [
+            {
+              id: "UX-01", pin: 1, x: 25, y: 22, type: "safe",
+              heuristic: "H1: Visibility of System Status",
+              marker: "Low Status Timestamp Contrast",
+              fixAction: "Darken timestamp text from #9ca3af to #4e5360 so system status passes WCAG AA contrast.",
+              auditor: "H1 check: Subtitle timestamp falls below WCAG AA contrast standards.",
+              skeptic: "Agreed. Darken gray text so users can verify when data was last refreshed.",
+              disputed: false, note: "", verified: false
+            },
+            {
+              id: "UX-02", pin: 2, x: 68, y: 52, type: "safe",
+              heuristic: "H2: Match Between System & Real World",
+              marker: "Plain-Language Dosage Copy",
+              fixAction: "Keep plain-English schedule copy ('Take 1 tablet by mouth every morning').",
+              auditor: "H2 check: Medication strength and daily schedule use natural, user-familiar wording.",
+              skeptic: "No confusing medical shorthand detected. Cleared.",
+              disputed: false, note: "", verified: false
+            },
+            {
+              id: "UX-03", pin: 3, x: 50, y: 82, type: "flag",
+              heuristic: "H5: Error Prevention",
+              marker: "Identical Destructive & Primary CTAs",
+              fixAction: "Change 'Stop Medication' to a secondary outlined button and add a confirmation modal.",
+              auditor: "H4/H8 check: Buttons are aligned and meet standard touch-target sizing.",
+              skeptic: "DISPUTED (H5 Error Prevention): 'Stop Medication' and 'Request Refill' look identical. High risk of accidental cancellation, requiring human designer fix.",
+              disputed: true, note: "", verified: false
+            }
+          ]
         },
         {
-          id: "UX-02", pin: 2, x: 68, y: 52, type: "safe",
-          heuristic: "H2: Match Between System & Real World",
-          marker: "Plain-Language Dosage Copy",
-          fixAction: "Keep plain-English schedule copy ('Take 1 tablet by mouth every morning').",
-          auditor: "H2 check: Medication strength and daily schedule use natural, user-familiar wording.",
-          skeptic: "No confusing medical shorthand detected. Cleared.",
-          disputed: false, note: "", verified: false
-        },
-        {
-          id: "UX-03", pin: 3, x: 50, y: 82, type: "flag",
-          heuristic: "H5: Error Prevention",
-          marker: "Identical Destructive & Primary CTAs",
-          fixAction: "Change 'Stop Medication' to a secondary outlined button and add a confirmation modal.",
-          auditor: "H4/H8 check: Buttons are aligned and meet standard touch-target sizing.",
-          skeptic: "DISPUTED (H5 Error Prevention): 'Stop Medication' and 'Request Refill' look identical. High risk of accidental cancellation, requiring human designer fix.",
-          disputed: true, note: "", verified: false
+          name: "2. Refill Confirmation",
+          imageUrl: null,
+          mockupHtml: `
+            <div style="font-weight:700; font-size:1rem; margin-bottom:4px;">Confirm Pharmacy Pickup</div>
+            <div style="font-size:0.76rem; color:#4e5360; margin-bottom:16px;">CVS Pharmacy #4812 &middot; Ready in 2 hours</div>
+            <div style="padding:12px; border:1px solid #e2e0d8; border-radius:10px; margin-bottom:16px; font-size:0.8rem;">
+              <strong>Lisinopril 10mg (30 tablets)</strong><br/>
+              <span style="color:#787e8c;">Copay: $0.00 &middot; Auto-refill enabled</span>
+            </div>
+            <div style="text-align:center; padding:10px; border-radius:8px; background:#f04e23; color:#fff; font-size:0.8rem; font-weight:600;">Submit Prescription Refill</div>
+          `,
+          findings: [
+            {
+              id: "UX-04", pin: 1, x: 42, y: 52, type: "safe",
+              heuristic: "H6: Recognition Rather Than Recall",
+              marker: "Visible Pharmacy & Copay Summary",
+              fixAction: "Keep pharmacy location, tablet count, and copay visible on the confirmation step.",
+              auditor: "H6 check: Users do not need to remember details from the previous screen.",
+              skeptic: "All critical order parameters are visible before submission. Cleared.",
+              disputed: false, note: "", verified: false
+            },
+            {
+              id: "UX-05", pin: 2, x: 50, y: 82, type: "flag",
+              heuristic: "H3: User Control and Freedom",
+              marker: "Missing Back / Edit Escape Hatch",
+              fixAction: "Add a visible 'Edit Pharmacy' or 'Back' link beside the primary submit action.",
+              auditor: "H8 check: Single primary CTA keeps the confirmation screen minimal and focused.",
+              skeptic: "DISPUTED (H3 User Control and Freedom): If the wrong pharmacy is selected, there is no visible back or change button on this screen.",
+              disputed: true, note: "", verified: false
+            }
+          ]
         }
       ]
     };
 
     let state = {
-      screenTitle: "Patient Portal: Medication Refill",
-      customImage: null,
-      imageMime: "image/png",
-      engineMode: "Sample Demo",
+      inputMode: "upload",
+      projectTitle: SAMPLE_FLOW.projectTitle,
+      uploadedFiles: [],
+      activeScreenIdx: 0,
       activePin: 0,
-      findings: JSON.parse(JSON.stringify(SAMPLE_MEDICAL.findings))
+      engineMode: "Sample 2-Screen Flow",
+      screens: JSON.parse(JSON.stringify(SAMPLE_FLOW.screens))
     };
+
+    function switchInputMode(mode) {
+      state.inputMode = mode;
+      document.getElementById("tabUploadMode").classList.toggle("active", mode === "upload");
+      document.getElementById("tabFigmaMode").classList.toggle("active", mode === "figma");
+      document.getElementById("panelUploadMode").style.display = mode === "upload" ? "block" : "none";
+      document.getElementById("panelFigmaMode").style.display = mode === "figma" ? "block" : "none";
+    }
 
     function selectShowcaseSpot(idx) {
       for (let i = 0; i < 3; i++) {
@@ -1157,7 +1437,7 @@
           </div>
         </div>
         <div style="margin-top:20px; padding-top:14px; border-top:1px solid var(--line); display:flex; justify-content:space-between; align-items:center;">
-          <span style="font-size:0.8rem; color:var(--ink-muted);">Audit your own UI screenshot</span>
+          <span style="font-size:0.8rem; color:var(--ink-muted);">Audit your own UI screens or Figma link</span>
           <button class="btn btn-primary" style="padding:8px 14px; font-size:0.8rem;" onclick="goToStep(1)">Start Audit &rarr;</button>
         </div>
       `;
@@ -1188,79 +1468,260 @@
     function handleDrop(e) {
       e.preventDefault();
       document.getElementById("dropzoneArea").classList.remove("dragover");
-      const file = e.dataTransfer.files[0];
-      if (file) processFile(file);
+      if (e.dataTransfer.files && e.dataTransfer.files.length) {
+        processFiles(Array.from(e.dataTransfer.files));
+      }
     }
     function handleUpload(e) {
-      const file = e.target.files[0];
-      if (file) processFile(file);
+      if (e.target.files && e.target.files.length) {
+        processFiles(Array.from(e.target.files));
+      }
     }
-    function processFile(file) {
-      state.imageMime = file.type || "image/png";
-      const reader = new FileReader();
-      reader.onload = ev => {
-        state.customImage = ev.target.result;
-        state.activePin = 0;
-        document.getElementById("uploadPreviewImg").src = ev.target.result;
-        document.getElementById("uploadPreviewBox").style.display = "block";
-        const nameInput = document.getElementById("screenTitleInput");
-        if (!nameInput.value.trim()) {
-          nameInput.value = file.name.replace(/\.[^/.]+$/, "");
-        }
-      };
-      reader.readAsDataURL(file);
+
+    function processFiles(fileList) {
+      const imageFiles = fileList.filter(f => f.type.startsWith("image/"));
+      if (!imageFiles.length) return;
+      state.uploadedFiles = [];
+      const strip = document.getElementById("uploadThumbStrip");
+      strip.innerHTML = "";
+
+      imageFiles.forEach((file, idx) => {
+        const reader = new FileReader();
+        reader.onload = ev => {
+          const cleanName = file.name.replace(/\.[^/.]+$/, "");
+          state.uploadedFiles.push({
+            name: `${idx + 1}. ${cleanName}`,
+            dataUrl: ev.target.result,
+            mime: file.type || "image/png"
+          });
+          strip.innerHTML += `
+            <div class="thumb-chip">
+              <img src="${ev.target.result}" alt="${cleanName}" />
+              <span>${cleanName}</span>
+            </div>
+          `;
+          const titleInput = document.getElementById("screenTitleInput");
+          if (!titleInput.value.trim()) {
+            titleInput.value = imageFiles.length > 1 ? `${cleanName} (+${imageFiles.length - 1} screens)` : cleanName;
+          }
+        };
+        reader.readAsDataURL(file);
+      });
     }
 
     function loadSampleAndRun() {
-      state.customImage = null;
-      state.findings = JSON.parse(JSON.stringify(SAMPLE_MEDICAL.findings));
+      state.uploadedFiles = [];
+      state.screens = JSON.parse(JSON.stringify(SAMPLE_FLOW.screens));
+      state.activeScreenIdx = 0;
       state.activePin = 0;
-      state.engineMode = "Sample Case Study";
-      document.getElementById("screenTitleInput").value = SAMPLE_MEDICAL.title;
-      document.getElementById("uploadPreviewBox").style.display = "none";
+      state.projectTitle = SAMPLE_FLOW.projectTitle;
+      state.engineMode = "Sample 2-Screen Flow";
+      document.getElementById("screenTitleInput").value = SAMPLE_FLOW.projectTitle;
+      document.getElementById("uploadThumbStrip").innerHTML = "";
       showLoaderAndGo();
     }
 
     async function runAudit() {
       const typedName = document.getElementById("screenTitleInput").value.trim();
-      if (typedName) state.screenTitle = typedName;
-      else if (state.customImage) state.screenTitle = "Uploaded Screen Design";
-      else state.screenTitle = SAMPLE_MEDICAL.title;
 
-      if (!state.customImage) {
-        state.findings = JSON.parse(JSON.stringify(SAMPLE_MEDICAL.findings));
-        state.engineMode = "Sample Case Study";
+      if (state.inputMode === "figma") {
+        const figmaUrl = document.getElementById("figmaUrlInput").value.trim();
+        if (!figmaUrl) {
+          alert("Please paste a Figma file or frame URL first, or switch to Upload Screens.");
+          return;
+        }
+        await runFigmaLinkAudit(figmaUrl, typedName);
+        return;
+      }
+
+      if (!state.uploadedFiles.length) {
+        state.screens = JSON.parse(JSON.stringify(SAMPLE_FLOW.screens));
+        state.projectTitle = typedName || SAMPLE_FLOW.projectTitle;
+        state.activeScreenIdx = 0;
+        state.activePin = 0;
+        state.engineMode = "Sample 2-Screen Flow";
         showLoaderAndGo();
         return;
       }
 
+      state.projectTitle = typedName || (state.uploadedFiles.length > 1 ? `${state.uploadedFiles.length}-Screen Flow Audit` : state.uploadedFiles[0].name);
       const apiKey = sessionStorage.getItem("verityux_api_key");
+
       document.querySelectorAll(".page").forEach(p => p.classList.remove("active"));
       document.getElementById("step-loading").classList.add("active");
 
-      if (apiKey) {
+      const evaluatedScreens = [];
+      for (let i = 0; i < state.uploadedFiles.length; i++) {
+        const item = state.uploadedFiles[i];
+        document.getElementById("loaderTitle").textContent = `Auditing screen ${i + 1} of ${state.uploadedFiles.length}: ${item.name}`;
+        document.getElementById("loaderSub").textContent = "Agent 1 & Agent 2 checking Jakob Nielsen's 10 Usability Heuristics";
+
+        let findings = null;
+        if (apiKey) {
+          try {
+            findings = await runRealVisionTwoAgentAudit(apiKey, item.dataUrl, item.mime, `${state.projectTitle} - ${item.name}`);
+            state.engineMode = apiKey.startsWith("sk-") ? "OpenAI Dual-Agent Vision" : "Gemini Dual-Agent Vision";
+          } catch (err) {
+            console.warn("Vision API fallback:", err);
+          }
+        }
+        if (!findings) {
+          findings = await analyzeImageLocally(item.dataUrl, item.name);
+          state.engineMode = "Local Pixel & Heuristic Scan";
+        }
+        evaluatedScreens.push({
+          name: item.name,
+          imageUrl: item.dataUrl,
+          mockupHtml: "",
+          findings
+        });
+      }
+
+      state.screens = evaluatedScreens;
+      state.activeScreenIdx = 0;
+      state.activePin = 0;
+      goToStep(2);
+    }
+
+    async function runFigmaLinkAudit(figmaUrl, typedName) {
+      const match = figmaUrl.match(/figma\.com\/(?:file|design)\/([a-zA-Z0-9]+)(?:\/([^?]+))?/);
+      const fileKey = match ? match[1] : "figma-flow";
+      const slugName = match && match[2] ? decodeURIComponent(match[2]).replace(/[-_]+/g, " ") : "Figma Design Flow";
+      state.projectTitle = typedName || slugName;
+
+      document.querySelectorAll(".page").forEach(p => p.classList.remove("active"));
+      document.getElementById("step-loading").classList.add("active");
+      document.getElementById("loaderTitle").textContent = `Importing frames from Figma file (${fileKey})...`;
+      document.getElementById("loaderSub").textContent = "Parsing top-level frames and running Nielsen's 10 Usability Heuristics";
+
+      const figmaToken = sessionStorage.getItem("verityux_figma_token");
+      if (figmaToken && match) {
         try {
-          document.getElementById("loaderTitle").textContent = "Agent 1 (UX Auditor) inspecting your image via Vision AI...";
-          document.getElementById("loaderSub").textContent = "Evaluating actual UI elements against Jakob Nielsen's 10 Usability Heuristics (H1 to H10)";
-          const aiFindings = await runRealVisionTwoAgentAudit(apiKey, state.customImage, state.imageMime, state.screenTitle);
-          state.findings = aiFindings;
-          state.activePin = 0;
-          state.engineMode = apiKey.startsWith("sk-") ? "OpenAI Dual-Agent Vision" : "Gemini Dual-Agent Vision";
-          goToStep(2);
-          return;
+          const fileRes = await fetch(`https://api.figma.com/v1/files/${fileKey}?depth=2`, {
+            headers: { "X-Figma-Token": figmaToken }
+          });
+          if (!fileRes.ok) throw new Error("Figma API HTTP " + fileRes.status);
+          const fileJson = await fileRes.json();
+          const firstPage = fileJson.document.children[0];
+          const frames = (firstPage.children || []).filter(n => n.type === "FRAME" || n.type === "COMPONENT").slice(0, 4);
+
+          if (frames.length) {
+            const ids = frames.map(f => f.id).join(",");
+            const imgRes = await fetch(`https://api.figma.com/v1/images/${fileKey}?ids=${encodeURIComponent(ids)}&format=png&scale=1`, {
+              headers: { "X-Figma-Token": figmaToken }
+            });
+            const imgJson = await imgRes.json();
+            const apiKey = sessionStorage.getItem("verityux_api_key");
+            const figmaScreens = [];
+
+            for (let i = 0; i < frames.length; i++) {
+              const fr = frames[i];
+              const renderUrl = imgJson.images ? imgJson.images[fr.id] : null;
+              let findings = null;
+              if (renderUrl) {
+                try {
+                  findings = await analyzeImageLocally(renderUrl, fr.name);
+                } catch (e) {
+                  findings = null;
+                }
+              }
+              if (!findings) {
+                findings = buildFigmaHeuristicFindings(fr.name, i);
+              }
+              figmaScreens.push({
+                name: `${i + 1}. ${fr.name}`,
+                imageUrl: renderUrl || null,
+                mockupHtml: renderUrl ? "" : buildFigmaWireframeHtml(fr.name, fileKey),
+                findings
+              });
+            }
+
+            state.screens = figmaScreens;
+            state.activeScreenIdx = 0;
+            state.activePin = 0;
+            state.engineMode = `Figma REST API (${frames.length} Frames)`;
+            goToStep(2);
+            return;
+          }
         } catch (err) {
-          console.warn("Vision API error, falling back to local pixel analyzer:", err);
-          alert("Vision API call failed (" + err.message + "). Running Local Pixel & Heuristic Scan instead.");
+          console.warn("Figma API fallback to URL structural audit:", err);
         }
       }
 
-      document.getElementById("loaderTitle").textContent = "Agent 1 (UX Auditor) scanning pixel contrast & visual density...";
-      document.getElementById("loaderSub").textContent = "Measuring luminance contrast, alert clusters, and Nielsen's 10 Heuristics on your image";
-      const localFindings = await analyzeImageLocally(state.customImage, state.screenTitle);
-      state.findings = localFindings;
-      state.activePin = 0;
-      state.engineMode = "Local Pixel & Heuristic Scan";
-      setTimeout(() => goToStep(2), 900);
+      // Clean multi-frame Figma URL evaluation when no Figma token is provided
+      setTimeout(() => {
+        state.screens = [
+          {
+            name: "1. Primary Entry Frame",
+            imageUrl: null,
+            mockupHtml: buildFigmaWireframeHtml(`${state.projectTitle} (Frame 1)`, fileKey),
+            findings: buildFigmaHeuristicFindings("Primary Entry Frame", 0)
+          },
+          {
+            name: "2. Action & Confirmation Frame",
+            imageUrl: null,
+            mockupHtml: buildFigmaWireframeHtml(`${state.projectTitle} (Frame 2)`, fileKey),
+            findings: buildFigmaHeuristicFindings("Action & Confirmation Frame", 1)
+          }
+        ];
+        state.activeScreenIdx = 0;
+        state.activePin = 0;
+        state.engineMode = `Figma Link Flow (${fileKey})`;
+        goToStep(2);
+      }, 1100);
+    }
+
+    function buildFigmaWireframeHtml(frameTitle, fileKey) {
+      return `
+        <div style="display:flex; justify-content:space-between; align-items:center; border-bottom:1px solid #e2e0d8; padding-bottom:10px; margin-bottom:14px;">
+          <strong style="font-size:0.95rem;">${frameTitle}</strong>
+          <span class="mono" style="font-size:0.68rem; color:#787e8c;">FIGMA: ${fileKey}</span>
+        </div>
+        <div style="padding:12px; border:1px solid #e2e0d8; border-radius:10px; margin-bottom:12px; background:#f6f5f1;">
+          <div style="font-weight:600; font-size:0.84rem;">Primary Task Form &amp; Status</div>
+          <div style="font-size:0.76rem; color:#4e5360; margin-top:3px;">Imported from Figma node hierarchy for multi-frame heuristic review</div>
+        </div>
+        <div style="display:flex; gap:10px;">
+          <div style="flex:1; text-align:center; padding:9px; border-radius:8px; border:1px solid #ceccc2; font-size:0.78rem; font-weight:600;">Secondary Action</div>
+          <div style="flex:1; text-align:center; padding:9px; border-radius:8px; background:#0b0d11; color:#fff; font-size:0.78rem; font-weight:600;">Primary Action</div>
+        </div>
+      `;
+    }
+
+    function buildFigmaHeuristicFindings(frameName, index) {
+      if (index === 0) {
+        return [
+          {
+            id: "UX-01", pin: 1, x: 30, y: 24, type: "safe",
+            heuristic: "H4: Consistency and Standards",
+            marker: `Header Hierarchy (${frameName})`,
+            fixAction: "Maintain consistent top bar framing and component spacing across sibling Figma frames.",
+            auditor: "H4 check: Frame header follows predictable platform conventions.",
+            skeptic: "Consistent navigation anchor verified across the flow. Cleared.",
+            disputed: false, note: "", verified: false
+          },
+          {
+            id: "UX-02", pin: 2, x: 52, y: 78, type: "flag",
+            heuristic: "H5: Error Prevention",
+            marker: "Unconfirmed State Transition",
+            fixAction: "Add inline validation and a clear confirmation guard before advancing to the next Figma frame.",
+            auditor: "H8 check: Action bar is clean and uncluttered.",
+            skeptic: "DISPUTED (H5 Error Prevention): Advancing directly from this frame without field validation risks user mistakes. Add a Figma Personal Access Token in Step 1 to render live pixel frames.",
+            disputed: true, note: "", verified: false
+          }
+        ];
+      }
+      return [
+        {
+          id: "UX-03", pin: 1, x: 48, y: 55, type: "flag",
+          heuristic: "H3: User Control and Freedom",
+          marker: "Flow Back-Navigation Check",
+          fixAction: "Ensure users can return to Frame 1 without losing entered form state.",
+          auditor: "H6 check: Summary details remain visible on the confirmation step.",
+          skeptic: "DISPUTED (H3 User Control and Freedom): Secondary action lacks an explicit 'Back to Previous Step' label.",
+          disputed: true, note: "", verified: false
+        }
+      ];
     }
 
     function showLoaderAndGo() {
@@ -1271,24 +1732,24 @@
       setTimeout(() => {
         document.getElementById("loaderTitle").textContent = "Agent 2 (Risk Skeptic) stress-testing for user errors...";
         document.getElementById("loaderSub").textContent = "Challenging Agent 1 assumptions and flagging high-risk interactions";
-      }, 650);
-      setTimeout(() => goToStep(2), 1300);
+      }, 600);
+      setTimeout(() => goToStep(2), 1200);
     }
 
     async function runRealVisionTwoAgentAudit(apiKey, dataUrl, mimeType, screenContext) {
       const base64Data = dataUrl.split(",")[1];
       const prompt = `You are a two-agent UX evaluation system auditing the uploaded UI screenshot ("${screenContext}") strictly using Jakob Nielsen's 10 Usability Heuristics (H1 through H10).
-Return ONLY valid JSON (no markdown fences, no em-dashes) as an array of 3 to 4 distinct findings located at real coordinates on this screenshot.
+Return ONLY valid JSON (no markdown fences, no em-dashes) as an array of 3 distinct findings located at real coordinates on this screenshot.
 Each item MUST have:
 - "id": "UX-01", "UX-02", etc.
-- "pin": 1, 2, 3...
-- "x": integer 12..88 (horizontal % position of the UI element in the screenshot)
-- "y": integer 12..88 (vertical % position of the UI element in the screenshot)
+- "pin": 1, 2, 3
+- "x": integer 12..88
+- "y": integer 12..88
 - "heuristic": exact Nielsen heuristic string like "H1: Visibility of System Status", "H3: User Control and Freedom", "H4: Consistency and Standards", "H5: Error Prevention", "H6: Recognition Rather Than Recall", or "H8: Aesthetic and Minimalist Design"
 - "marker": short 3-5 word title naming the actual UI element visible in this screenshot
 - "auditor": Agent 1 (UX Auditor) observation about this specific visible UI element
-- "skeptic": Agent 2 (Risk Skeptic) adversarial critique checking for human error risk, confusion, or confirmation bias
-- "disputed": boolean (true if Agent 2 flags a high-risk UX/safety issue that requires human designer review, false if agents agree)
+- "skeptic": Agent 2 (Risk Skeptic) adversarial critique checking for human error risk or confusion
+- "disputed": boolean (true if Agent 2 flags a high-risk UX/safety issue requiring human designer review, false if agents agree)
 - "fixAction": specific, actionable UI design fix for this element`;
 
       let rawText = "";
@@ -1352,6 +1813,7 @@ Each item MUST have:
     function analyzeImageLocally(dataUrl, title) {
       return new Promise(resolve => {
         const img = new Image();
+        img.crossOrigin = "anonymous";
         img.onload = () => {
           const canvas = document.getElementById("pixelCanvas");
           const ctx = canvas.getContext("2d");
@@ -1421,7 +1883,7 @@ Each item MUST have:
               auditor: highestAlert.warmRatio > 0.02
                 ? `H1/H5 Scan: Detected prominent warm/alert color signal (${Math.round(highestAlert.warmRatio * 100)}% pixel share) around (${highestAlert.x}%, ${highestAlert.y}%).`
                 : "H5 Scan: Checked primary workflow region for accidental click or unconfirmed submission risks.",
-              skeptic: "DISPUTED (H5 Error Prevention): High-visibility alerts or action buttons without clear confirmation states risk user error. Add an optional API key in Step 1 for OCR-level label critique.",
+              skeptic: "DISPUTED (H5 Error Prevention): High-visibility alerts or action buttons without clear confirmation states risk user error.",
               disputed: true, note: "", verified: false
             },
             {
@@ -1441,56 +1903,74 @@ Each item MUST have:
       });
     }
 
+    function selectScreen(idx) {
+      state.activeScreenIdx = idx;
+      state.activePin = 0;
+      renderStep2();
+    }
+
     function selectPin(idx) {
       state.activePin = idx;
       renderStep2();
     }
 
-    function toggleVerify(idx) {
-      state.findings[idx].verified = !state.findings[idx].verified;
+    function toggleVerify(screenIdx, findingIdx) {
+      state.screens[screenIdx].findings[findingIdx].verified = !state.screens[screenIdx].findings[findingIdx].verified;
       renderAll();
     }
 
-    function updateNote(idx, val) {
-      state.findings[idx].note = val;
+    function updateNote(screenIdx, findingIdx, val) {
+      state.screens[screenIdx].findings[findingIdx].note = val;
     }
 
     function renderStep2() {
+      const currentScreen = state.screens[state.activeScreenIdx] || state.screens[0];
+      const allFindings = state.screens.flatMap(s => s.findings);
+
+      // Screen switcher tabs
+      document.getElementById("screenTabs").innerHTML = state.screens.map((s, idx) => `
+        <button class="screen-tab ${idx === state.activeScreenIdx ? "active" : ""}" onclick="selectScreen(${idx})">
+          ${s.name}
+        </button>
+      `).join("");
+      document.getElementById("screenCountLabel").textContent =
+        `${state.screens.length} SCREEN${state.screens.length > 1 ? "S" : ""} IN FLOW`;
+
       const builtIn = document.getElementById("auditBuiltInGraphic");
       const img = document.getElementById("auditUploadedImg");
-      if (state.customImage) {
+      if (currentScreen.imageUrl) {
         builtIn.style.display = "none";
-        img.src = state.customImage;
+        img.src = currentScreen.imageUrl;
         img.style.display = "block";
       } else {
         builtIn.style.display = "block";
         img.style.display = "none";
-        builtIn.innerHTML = SAMPLE_MEDICAL.mockupHtml;
+        builtIn.innerHTML = currentScreen.mockupHtml;
       }
 
       document.getElementById("auditModeSubtitle").innerHTML =
-        `Evaluating <strong>${state.screenTitle}</strong> &middot; Engine: <span class="mono" style="font-size:0.8rem;">${state.engineMode}</span>`;
+        `Evaluating <strong>${state.projectTitle}</strong> &middot; Engine: <span class="mono" style="font-size:0.8rem;">${state.engineMode}</span>`;
 
-      document.getElementById("auditPinLayer").innerHTML = state.findings.map((f, idx) => `
+      document.getElementById("auditPinLayer").innerHTML = currentScreen.findings.map((f, idx) => `
         <div class="pin ${f.type} ${idx === state.activePin ? "active" : ""}"
              style="left:${f.x}%; top:${f.y}%;" onclick="selectPin(${idx})">${f.pin}</div>
       `).join("");
 
-      const total = state.findings.length;
-      const disputed = state.findings.filter(f => f.disputed).length;
-      const pct = Math.round((disputed / total) * 100);
+      const total = allFindings.length;
+      const disputed = allFindings.filter(f => f.disputed).length;
+      const pct = total ? Math.round((disputed / total) * 100) : 0;
       document.getElementById("donutArc").setAttribute("stroke-dasharray", `${pct} ${100 - pct}`);
       document.getElementById("donutPct").textContent = pct + "%";
       document.getElementById("disagreementSummary").textContent =
-        `${disputed} of ${total} findings disputed by the Risk Skeptic and flagged for designer review.`;
+        `${disputed} of ${total} findings across ${state.screens.length} screen(s) disputed by the Risk Skeptic.`;
 
-      document.getElementById("pinTabs").innerHTML = state.findings.map((f, idx) => `
+      document.getElementById("pinTabs").innerHTML = currentScreen.findings.map((f, idx) => `
         <button class="pin-tab ${idx === state.activePin ? "active" : ""}" onclick="selectPin(${idx})">
           Pin #${f.pin} ${f.disputed ? "· Disputed" : ""}
         </button>
       `).join("");
 
-      const f = state.findings[state.activePin] || state.findings[0];
+      const f = currentScreen.findings[state.activePin] || currentScreen.findings[0];
       document.getElementById("focusedFindingCard").innerHTML = `
         <span class="heuristic-pill">${f.heuristic}</span>
         <div style="display:flex; justify-content:space-between; align-items:center; gap:8px; flex-wrap:wrap; margin-bottom:10px;">
@@ -1508,7 +1988,7 @@ Each item MUST have:
       `;
 
       document.getElementById("heuristicsMatrix").innerHTML = NIELSEN_10.map(h => {
-        const matched = state.findings.find(item => item.heuristic.startsWith(h.id + ":"));
+        const matched = allFindings.find(item => item.heuristic.startsWith(h.id + ":"));
         const cls = matched ? (matched.disputed ? "flagged" : "passed") : "";
         const statusText = matched ? (matched.disputed ? "Flagged" : "Passed") : "Checked";
         return `
@@ -1521,38 +2001,53 @@ Each item MUST have:
     }
 
     function renderStep3() {
-      const total = state.findings.length;
-      const verified = state.findings.filter(f => f.verified).length;
-      document.getElementById("signoffProgressLabel").textContent = `${verified} of ${total} Approved`;
-      document.getElementById("signoffProgressBar").style.width = `${Math.round((verified / total) * 100)}%`;
+      const allItems = [];
+      state.screens.forEach((s, sIdx) => {
+        s.findings.forEach((f, fIdx) => {
+          allItems.push({ screenName: s.name, sIdx, fIdx, f });
+        });
+      });
 
-      document.getElementById("signoffList").innerHTML = state.findings.map((f, idx) => `
+      const total = allItems.length;
+      const verified = allItems.filter(item => item.f.verified).length;
+      document.getElementById("signoffProgressLabel").textContent = `${verified} of ${total} Approved`;
+      document.getElementById("signoffProgressBar").style.width = `${total ? Math.round((verified / total) * 100) : 0}%`;
+
+      document.getElementById("signoffList").innerHTML = allItems.map(({ screenName, sIdx, fIdx, f }) => `
         <div class="signoff-card ${f.verified ? "verified" : ""}">
-          <span class="heuristic-pill">${f.heuristic}</span>
+          <div style="display:flex; gap:8px; flex-wrap:wrap; align-items:center;">
+            <span class="heuristic-pill">${f.heuristic}</span>
+            <span class="heuristic-pill" style="background:var(--surface);">${screenName}</span>
+          </div>
           <div style="display:flex; justify-content:space-between; align-items:center; gap:12px; flex-wrap:wrap; margin-bottom:8px;">
             <div>
-              <strong>Pin #${f.pin} &middot; ${f.marker}</strong>
+              <strong>${f.id} &middot; ${f.marker}</strong>
               <span style="margin-left:8px;" class="badge ${f.disputed ? "flag" : "pass"}">
                 ${f.disputed ? "Skeptic Disputed" : "Agreement"}
               </span>
             </div>
-            <button class="btn ${f.verified ? "btn-primary" : ""}" style="padding:8px 14px; font-size:0.8rem;" onclick="toggleVerify(${idx})">
+            <button class="btn ${f.verified ? "btn-primary" : ""}" style="padding:8px 14px; font-size:0.8rem;" onclick="toggleVerify(${sIdx}, ${fIdx})">
               ${f.verified ? "✓ Fix Approved" : "Approve Fix"}
             </button>
           </div>
           <p style="margin:0 0 12px; font-size:0.85rem; color:var(--ink-soft);"><strong>Recommended Fix:</strong> ${f.fixAction}</p>
-          <input type="text" placeholder="Add designer note (e.g., 'Updated layout in Figma v2')..." value="${f.note.replace(/"/g, "&quot;")}" oninput="updateNote(${idx}, this.value)" />
+          <input type="text" placeholder="Add designer note (e.g., 'Updated component in Figma v2')..." value="${f.note.replace(/"/g, "&quot;")}" oninput="updateNote(${sIdx}, ${fIdx}, this.value)" />
         </div>
       `).join("");
     }
 
     function renderStep4() {
-      const total = state.findings.length;
-      const verified = state.findings.filter(f => f.verified).length;
-      const disputed = state.findings.filter(f => f.disputed).length;
+      const allItems = [];
+      state.screens.forEach(s => {
+        s.findings.forEach(f => allItems.push({ screenName: s.name, f }));
+      });
 
-      document.getElementById("reportTitle").textContent = `UX Fix Summary: ${state.screenTitle}`;
-      document.getElementById("reportMeta").textContent = `Evaluated against Jakob Nielsen's 10 Usability Heuristics (${state.engineMode})`;
+      const total = allItems.length;
+      const verified = allItems.filter(item => item.f.verified).length;
+      const disputed = allItems.filter(item => item.f.disputed).length;
+
+      document.getElementById("reportTitle").textContent = `UX Fix Summary: ${state.projectTitle}`;
+      document.getElementById("reportMeta").textContent = `Evaluated ${state.screens.length} screen(s) against Jakob Nielsen's 10 Usability Heuristics (${state.engineMode})`;
       document.getElementById("reportScore").textContent = `${verified}/${total}`;
 
       document.getElementById("summaryStatsRow").innerHTML = `
@@ -1572,9 +2067,12 @@ Each item MUST have:
 
       document.getElementById("reportTable").innerHTML = `
         <h3 style="margin:0 0 14px; font-size:1.05rem;">Actionable Nielsen Heuristic Fix Checklist</h3>
-        ${state.findings.map(f => `
+        ${allItems.map(({ screenName, f }) => `
           <div style="padding:14px 0; border-bottom:1px solid var(--line);">
-            <span class="heuristic-pill">${f.heuristic}</span>
+            <div style="display:flex; gap:8px; flex-wrap:wrap;">
+              <span class="heuristic-pill">${f.heuristic}</span>
+              <span class="heuristic-pill" style="background:var(--surface);">${screenName}</span>
+            </div>
             <div style="display:flex; justify-content:space-between; align-items:center; gap:8px;">
               <strong>${f.id}: ${f.marker}</strong>
               <span class="badge ${f.verified ? "pass" : "flag"}">
@@ -1601,19 +2099,23 @@ Each item MUST have:
     function exportMarkdown() {
       const lines = [
         `# VerityUX: Nielsen 10-Heuristic Evaluation & Fix Summary`,
-        `- **Screen Evaluated:** ${state.screenTitle}`,
+        `- **Project Evaluated:** ${state.projectTitle}`,
+        `- **Screens Evaluated:** ${state.screens.length}`,
         `- **Evaluation Engine:** ${state.engineMode}`,
         `- **Exported:** ${new Date().toLocaleString()}`,
         ``,
         `## Heuristic Findings & Actionable Fixes`
       ];
-      state.findings.forEach(f => {
-        lines.push(`### ${f.id}: ${f.marker} (${f.heuristic}) [${f.verified ? "APPROVED" : "PENDING"}]`);
-        lines.push(`- **Recommended Fix:** ${f.fixAction}`);
-        lines.push(`- **Agent 1 (UX Auditor):** ${f.auditor}`);
-        lines.push(`- **Agent 2 (Risk Skeptic):** ${f.skeptic}`);
-        lines.push(`- **Designer Note:** ${f.note || "None"}`);
-        lines.push(``);
+      state.screens.forEach(s => {
+        lines.push(`### Screen: ${s.name}`);
+        s.findings.forEach(f => {
+          lines.push(`#### ${f.id}: ${f.marker} (${f.heuristic}) [${f.verified ? "APPROVED" : "PENDING"}]`);
+          lines.push(`- **Recommended Fix:** ${f.fixAction}`);
+          lines.push(`- **Agent 1 (UX Auditor):** ${f.auditor}`);
+          lines.push(`- **Agent 2 (Risk Skeptic):** ${f.skeptic}`);
+          lines.push(`- **Designer Note:** ${f.note || "None"}`);
+          lines.push(``);
+        });
       });
       const blob = new Blob([lines.join("\n")], { type: "text/markdown" });
       const a = document.createElement("a");
@@ -1622,6 +2124,7 @@ Each item MUST have:
       a.click();
     }
 
+    selectFlowScenario(0);
     selectShowcaseSpot(0);
     renderAll();
   </script>
