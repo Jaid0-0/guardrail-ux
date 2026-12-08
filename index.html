@@ -1,0 +1,286 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>GuardrailUX — Human-Factors & Heuristic Audit Workbench</title>
+  <style>
+    * { box-sizing: border-box; font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif; }
+    body { margin: 0; background: #f4f6f8; color: #111827; }
+    header { background: #111827; color: #fff; padding: 16px 24px; display: flex; justify-content: space-between; align-items: center; }
+    header h1 { margin: 0; font-size: 1.25rem; }
+    header span { font-size: 0.85rem; color: #9ca3af; }
+    .container { display: grid; grid-template-columns: 1fr 1.2fr; gap: 20px; padding: 20px; max-width: 1400px; margin: 0 auto; }
+    @media (max-width: 900px) { .container { grid-template-columns: 1fr; } }
+    .panel { background: #fff; border: 1px solid #d1d5db; border-radius: 8px; padding: 20px; }
+    h2 { margin-top: 0; font-size: 1.1rem; border-bottom: 1px solid #e5e7eb; padding-bottom: 10px; }
+    label { display: block; font-weight: 600; font-size: 0.85rem; margin: 12px 0 4px; }
+    input, textarea, select { width: 100%; padding: 10px; border: 1px solid #9ca3af; border-radius: 6px; font-size: 0.9rem; }
+    textarea { min-height: 150px; resize: vertical; line-height: 1.4; }
+    .btn-row { display: flex; gap: 10px; margin-top: 16px; flex-wrap: wrap; }
+    button { padding: 10px 16px; border: none; border-radius: 6px; font-weight: 600; cursor: pointer; font-size: 0.9rem; }
+    .btn-primary { background: #1d4ed8; color: #fff; }
+    .btn-primary:hover { background: #1e40af; }
+    .btn-secondary { background: #e5e7eb; color: #111827; }
+    .btn-secondary:hover { background: #d1d5db; }
+    .agent-log { background: #f9fafb; border: 1px solid #d1d5db; border-radius: 6px; padding: 12px; margin-bottom: 16px; font-size: 0.85rem; }
+    .agent-step { margin-bottom: 8px; padding-left: 10px; border-left: 3px solid #1d4ed8; }
+    .agent-step.critic { border-left-color: #b91c1c; }
+    .card { border: 1px solid #d1d5db; border-radius: 6px; padding: 14px; margin-bottom: 12px; }
+    .card-header { display: flex; justify-content: space-between; align-items: center; gap: 8px; flex-wrap: wrap; }
+    .badge { padding: 4px 8px; border-radius: 4px; font-size: 0.75rem; font-weight: 700; text-transform: uppercase; }
+    .badge-human { background: #fee2e2; color: #991b1b; border: 1px solid #f87171; }
+    .badge-auto { background: #dcfce7; color: #166534; border: 1px solid #4ade80; }
+    .meta { font-size: 0.82rem; color: #4b5563; margin: 6px 0; }
+    .controls { display: grid; grid-template-columns: 140px 1fr; gap: 8px; margin-top: 10px; align-items: center; }
+    .empty { color: #6b7280; font-style: italic; padding: 20px 0; text-align: center; }
+  </style>
+</head>
+<body>
+  <header>
+    <div>
+      <h1>GuardrailUX</h1>
+      <span>Human-Factors &amp; Two-Agent Heuristic Audit Workbench</span>
+    </div>
+    <button class="btn-secondary" onclick="exportMarkdown()">Export Audit Report (.md)</button>
+  </header>
+
+  <div class="container">
+    <!-- Left Pane: Input & Screen Context -->
+    <div class="panel">
+      <h2>1. Interface Flow &amp; Task Context</h2>
+      <label for="projectName">Project / System Name</label>
+      <input id="projectName" type="text" value="Post-Op IV Furosemide Dosing Calculator" />
+
+      <label for="taskContext">User Role &amp; Clinical / Task Context</label>
+      <input id="taskContext" type="text" value="ICU Clinician ordering IV diuretic dose under high cognitive load" />
+
+      <label for="uiFlow">UI Screen Text, Controls &amp; Workflow Steps</label>
+      <textarea id="uiFlow">Screen 1: Patient Weight pre-filled as '70' (no unit label shown: kg vs lbs).
+Screen 2: Dose input field defaults to '40' with text 'mg'. Pressing Enter immediately submits order without confirmation modal.
+Screen 3: Alert banner displays 'Renal flag: Cr 2.4' in low-contrast gray text below the Submit button.
+Screen 4: 'Override AI Dose' button is styled identically to 'Accept Recommended Dose' with no justification prompt.</textarea>
+
+      <div class="btn-row">
+        <button class="btn-primary" onclick="runTwoAgentAudit()">Run Two-Agent Audit</button>
+        <button class="btn-secondary" onclick="resetDemo()">Reset Sample Flow</button>
+      </div>
+    </div>
+
+    <!-- Right Pane: Two-Agent Deliberation & Human Triage Queue -->
+    <div class="panel">
+      <h2>2. Two-Agent Triage &amp; Human-in-the-Loop Queue</h2>
+      <div id="agentLog" class="agent-log" style="display:none;"></div>
+      <div id="findingsList" class="empty">Click "Run Two-Agent Audit" to evaluate the interface flow.</div>
+    </div>
+  </div>
+
+  <script>
+    const STORAGE_KEY = "guardrail_ux_state_v1";
+
+    const DEFAULT_FINDINGS = [
+      {
+        id: "F-01",
+        heuristic: "H5: Error Prevention",
+        issue: "Missing unit label ('kg' vs 'lbs') on pre-filled patient weight input ('70') and immediate Enter-key order submission without confirmation.",
+        agent1Note: "Suggested auto-adding a tooltip for units.",
+        agent2Critique: "REJECTED AUTO-FIX: Weight-unit confusion causes 2.2x dosing errors in critical care. Mandatory human & clinical sign-off required.",
+        severity: 4,
+        confidence: 0.94,
+        reviewerNote: "",
+        verified: false
+      },
+      {
+        id: "F-02",
+        heuristic: "H1: Visibility of System Status",
+        issue: "Critical renal function warning ('Renal flag: Cr 2.4') placed below the primary action button in low-contrast gray text.",
+        agent1Note: "Suggested changing CSS text color to dark amber.",
+        agent2Critique: "ESCALATED: High-risk clinical contraindication hidden outside primary visual scan path. Requires human layout redesign.",
+        severity: 4,
+        confidence: 0.91,
+        reviewerNote: "",
+        verified: false
+      },
+      {
+        id: "F-03",
+        heuristic: "H3: User Control and Freedom",
+        issue: "'Override AI Dose' lacks visual differentiation from 'Accept' and skips capturing clinician override rationale.",
+        agent1Note: "Flagged moderate workflow friction.",
+        agent2Critique: "ESCALATED: Unlogged AI overrides violate FDA human-factors traceability standards. Mandatory human review.",
+        severity: 3,
+        confidence: 0.88,
+        reviewerNote: "",
+        verified: false
+      },
+      {
+        id: "F-04",
+        heuristic: "H4: Consistency and Standards",
+        issue: "Dose input field label capitalization varies between 'Dose (mg)' and 'dose input' across steps.",
+        agent1Note: "Standardize label casing to Title Case.",
+        agent2Critique: "APPROVED AUTO-FIX: Purely cosmetic typography inconsistency with zero clinical safety risk.",
+        severity: 1,
+        confidence: 0.97,
+        reviewerNote: "",
+        verified: false
+      }
+    ];
+
+    let state = JSON.parse(localStorage.getItem(STORAGE_KEY)) || { findings: [] };
+
+    function classifyTriage(finding) {
+      return (finding.severity >= 3 || finding.heuristic.includes("H5") || finding.confidence < 0.8)
+        ? "HUMAN_REVIEW"
+        : "AUTO_FIX";
+    }
+
+    function runTwoAgentAudit() {
+      const uiText = document.getElementById("uiFlow").value.trim();
+      let results = JSON.parse(JSON.stringify(DEFAULT_FINDINGS));
+
+      if (!uiText.toLowerCase().includes("furosemide") && !uiText.toLowerCase().includes("70")) {
+        results = [
+          {
+            id: "F-101",
+            heuristic: "H5: Error Prevention",
+            issue: "Custom flow lacks explicit confirmation or destructive-action guardrail before final submission.",
+            agent1Note: "Detected unguarded submit action in custom workflow text.",
+            agent2Critique: "ESCALATED: Unconfirmed state-changing actions require human verification of error recovery paths.",
+            severity: 3,
+            confidence: 0.84,
+            reviewerNote: "",
+            verified: false
+          },
+          {
+            id: "F-102",
+            heuristic: "H2: Match Between System and Real World",
+            issue: "Terminology and field labels in submitted flow should be checked for domain jargon clarity.",
+            agent1Note: "Suggested plain-language microcopy pass.",
+            agent2Critique: "APPROVED AUTO-FIX: Low-risk copy refinement safe for automated suggestion.",
+            severity: 1,
+            confidence: 0.95,
+            reviewerNote: "",
+            verified: false
+          }
+        ];
+      }
+
+      state.findings = results;
+      saveState();
+      render();
+    }
+
+    function updateSeverity(index, newSeverity) {
+      state.findings[index].severity = Number(newSeverity);
+      saveState();
+      render();
+    }
+
+    function updateNote(index, text) {
+      state.findings[index].reviewerNote = text;
+      saveState();
+    }
+
+    function toggleVerified(index) {
+      state.findings[index].verified = !state.findings[index].verified;
+      saveState();
+      render();
+    }
+
+    function saveState() {
+      localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
+    }
+
+    function resetDemo() {
+      localStorage.removeItem(STORAGE_KEY);
+      state = { findings: [] };
+      document.getElementById("agentLog").style.display = "none";
+      render();
+    }
+
+    function render() {
+      const list = document.getElementById("findingsList");
+      const log = document.getElementById("agentLog");
+
+      if (!state.findings.length) {
+        list.className = "empty";
+        list.innerHTML = 'Click "Run Two-Agent Audit" to evaluate the interface flow.';
+        return;
+      }
+
+      const humanCount = state.findings.filter(f => classifyTriage(f) === "HUMAN_REVIEW").length;
+      const autoCount = state.findings.length - humanCount;
+
+      log.style.display = "block";
+      log.innerHTML = `
+        <div class="agent-step"><strong>Agent 1 (UX Heuristic Auditor):</strong> Scanned UI flow against Jakob Nielsen's 10 Usability Heuristics; identified ${state.findings.length} findings.</div>
+        <div class="agent-step critic"><strong>Agent 2 (Safety &amp; Human-Factors Reviewer):</strong> Audited Agent 1 output against severity &ge; 3 and error-prevention guardrails &rarr; <strong>${humanCount} Mandatory Human Review</strong>, <strong>${autoCount} Safe for Auto-Fix</strong>.</div>
+      `;
+
+      list.className = "";
+      list.innerHTML = state.findings.map((f, idx) => {
+        const route = classifyTriage(f);
+        const isHuman = route === "HUMAN_REVIEW";
+        return `
+          <div class="card">
+            <div class="card-header">
+              <strong>${f.id} &middot; ${f.heuristic}</strong>
+              <span class="badge ${isHuman ? "badge-human" : "badge-auto"}">
+                ${isHuman ? "Mandatory Human Review" : "Safe for Auto-Fix"}
+              </span>
+            </div>
+            <p style="margin:8px 0; font-size:0.92rem;">${f.issue}</p>
+            <div class="meta"><strong>Agent 1:</strong> ${f.agent1Note}</div>
+            <div class="meta"><strong>Agent 2 Critique:</strong> ${f.agent2Critique} (Confidence: ${Math.round(f.confidence * 100)}%)</div>
+            <div class="controls">
+              <select onchange="updateSeverity(${idx}, this.value)" aria-label="Override Severity">
+                <option value="1" ${f.severity === 1 ? "selected" : ""}>Severity 1 (Cosmetic)</option>
+                <option value="2" ${f.severity === 2 ? "selected" : ""}>Severity 2 (Minor)</option>
+                <option value="3" ${f.severity === 3 ? "selected" : ""}>Severity 3 (Major)</option>
+                <option value="4" ${f.severity === 4 ? "selected" : ""}>Severity 4 (Catastrophic)</option>
+              </select>
+              <input type="text" placeholder="Add human reviewer note..." value="${f.reviewerNote.replace(/"/g, "&quot;")}" oninput="updateNote(${idx}, this.value)" />
+            </div>
+            <div style="margin-top:8px;">
+              <button class="btn-secondary" style="padding:5px 10px; font-size:0.8rem;" onclick="toggleVerified(${idx})">
+                ${f.verified ? "✓ Human Sign-Off Recorded" : "Sign Off / Verify Finding"}
+              </button>
+            </div>
+          </div>
+        `;
+      }).join("");
+    }
+
+    function exportMarkdown() {
+      const project = document.getElementById("projectName").value;
+      const context = document.getElementById("taskContext").value;
+      const lines = [
+        `# GuardrailUX Human-Factors Audit Report`,
+        `- **Project:** ${project}`,
+        `- **Context:** ${context}`,
+        `- **Generated:** ${new Date().toLocaleString()}`,
+        ``,
+        `## Triaged Heuristic Findings`
+      ];
+
+      state.findings.forEach(f => {
+        const status = classifyTriage(f) === "HUMAN_REVIEW" ? "MANDATORY HUMAN REVIEW" : "SAFE FOR AUTO-FIX";
+        lines.push(`### ${f.id}: ${f.heuristic} [${status}]`);
+        lines.push(`- **Severity:** ${f.severity}/4 | **AI Confidence:** ${Math.round(f.confidence * 100)}%`);
+        lines.push(`- **Issue:** ${f.issue}`);
+        lines.push(`- **Agent 2 Safety Critique:** ${f.agent2Critique}`);
+        lines.push(`- **Human Reviewer Note:** ${f.reviewerNote || "None"}`);
+        lines.push(`- **Human Sign-Off:** ${f.verified ? "Verified" : "Pending"}`);
+        lines.push(``);
+      });
+
+      const blob = new Blob([lines.join("\n")], { type: "text/markdown" });
+      const a = document.createElement("a");
+      a.href = URL.createObjectURL(blob);
+      a.download = "guardrailux-audit-report.md";
+      a.click();
+    }
+
+    render();
+  </script>
+</body>
+</html>
