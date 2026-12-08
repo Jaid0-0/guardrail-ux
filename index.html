@@ -3,30 +3,34 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>VerityUX — Two-Agent Heuristic Evaluation</title>
+  <title>VerityUX | Two-Agent Heuristic Evaluation</title>
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Space+Grotesk:wght@600;700&family=JetBrains+Mono:wght@500;600&display=swap" rel="stylesheet">
   <style>
     :root {
-      --bg: #f6f6f4;
+      --obsidian: #0b0d11;
+      --obsidian-card: #13161e;
+      --obsidian-line: rgba(255, 255, 255, 0.1);
+      --bg: #f6f5f1;
       --surface: #ffffff;
-      --surface-subtle: #efefe9;
-      --ink: #121316;
-      --ink-soft: #525660;
-      --ink-muted: #7a7f8a;
-      --line: #e2e2dc;
-      --line-strong: #cfcfc7;
-      --accent: #e84c22;
-      --accent-hover: #d13d15;
-      --accent-soft: #fdf2ef;
-      --accent-line: #f8cfc4;
-      --sage: #1f6e58;
-      --sage-soft: #eef6f3;
-      --sage-line: #c3dfd6;
+      --surface-subtle: #eeede7;
+      --ink: #111318;
+      --ink-soft: #4e5360;
+      --ink-muted: #787e8c;
+      --line: #e2e0d8;
+      --line-strong: #ceccc2;
+      --orange: #f04e23;
+      --orange-hover: #d83e15;
+      --orange-soft: #fff2ee;
+      --orange-line: #ffd1c4;
+      --green: #10b981;
+      --green-dark: #065f46;
+      --green-soft: #ecfdf5;
+      --green-line: #a7f3d0;
       --radius: 16px;
-      --shadow-sm: 0 2px 6px rgba(18, 19, 22, 0.04);
-      --shadow-lg: 0 24px 48px -16px rgba(18, 19, 22, 0.14);
+      --shadow-sm: 0 2px 8px rgba(17, 19, 24, 0.05);
+      --shadow-lg: 0 24px 48px -16px rgba(11, 13, 17, 0.18);
     }
 
     * { box-sizing: border-box; }
@@ -49,14 +53,15 @@
       position: sticky;
       top: 0;
       z-index: 60;
-      background: rgba(246, 246, 244, 0.94);
-      backdrop-filter: blur(12px);
-      border-bottom: 1px solid var(--line);
+      background: rgba(11, 13, 17, 0.94);
+      backdrop-filter: blur(14px);
+      border-bottom: 1px solid var(--obsidian-line);
       padding: 14px 32px;
       display: flex;
       align-items: center;
       justify-content: space-between;
       gap: 16px;
+      color: #fff;
     }
     .logo {
       display: flex;
@@ -65,19 +70,19 @@
       font-family: "Space Grotesk", sans-serif;
       font-weight: 700;
       font-size: 1.18rem;
-      color: var(--ink);
+      color: #fff;
       cursor: pointer;
     }
     .logo-mark {
       width: 30px; height: 30px;
       border-radius: 8px;
-      background: var(--accent);
+      background: var(--orange);
       display: flex; align-items: center; justify-content: center;
       color: #fff;
     }
 
     .stepper { display: flex; align-items: center; gap: 6px; }
-    @media (max-width: 920px) { .stepper { display: none; } }
+    @media (max-width: 880px) { .stepper { display: none; } }
     .step-pill {
       display: flex;
       align-items: center;
@@ -86,7 +91,7 @@
       border-radius: 999px;
       font-size: 0.78rem;
       font-weight: 600;
-      color: var(--ink-muted);
+      color: #9ca3af;
       background: transparent;
       border: 1px solid transparent;
       cursor: pointer;
@@ -95,22 +100,19 @@
     .step-pill .num {
       width: 20px; height: 20px;
       border-radius: 50%;
-      background: var(--line);
-      color: var(--ink-soft);
+      background: rgba(255, 255, 255, 0.1);
+      color: #d1d5db;
       font-size: 0.7rem;
       display: flex; align-items: center; justify-content: center;
     }
     .step-pill.active {
-      background: var(--surface);
-      color: var(--ink);
-      border-color: var(--line-strong);
-      box-shadow: var(--shadow-sm);
+      background: rgba(240, 78, 35, 0.16);
+      color: #ff9478;
+      border-color: rgba(240, 78, 35, 0.4);
     }
-    .step-pill.active .num { background: var(--accent); color: #fff; }
-    .step-pill.done { color: var(--sage); }
-    .step-pill.done .num { background: var(--sage); color: #fff; }
-
-    .nav-actions { display: flex; align-items: center; gap: 8px; }
+    .step-pill.active .num { background: var(--orange); color: #fff; }
+    .step-pill.done { color: #6ee7b7; }
+    .step-pill.done .num { background: var(--green); color: #064e3b; }
 
     /* Buttons */
     .btn {
@@ -130,48 +132,18 @@
     }
     .btn:hover { background: var(--surface-subtle); }
     .btn-primary {
-      background: var(--accent);
+      background: var(--orange);
       color: #fff;
-      border-color: var(--accent);
-      box-shadow: 0 6px 16px -4px rgba(232, 76, 34, 0.35);
+      border-color: var(--orange);
+      box-shadow: 0 8px 20px -6px rgba(240, 78, 35, 0.45);
     }
-    .btn-primary:hover { background: var(--accent-hover); border-color: var(--accent-hover); }
+    .btn-primary:hover { background: var(--orange-hover); border-color: var(--orange-hover); }
     .btn-dark {
-      background: var(--ink);
+      background: var(--obsidian);
       color: #fff;
-      border-color: var(--ink);
+      border-color: var(--obsidian);
     }
-    .btn-dark:hover { background: #262930; }
-
-    .ai-status-dot {
-      width: 8px; height: 8px; border-radius: 50%;
-      background: #9ca3af;
-      display: inline-block;
-    }
-    .ai-status-dot.connected { background: var(--sage); }
-
-    /* Modal for API Key */
-    .modal-backdrop {
-      display: none;
-      position: fixed;
-      inset: 0;
-      background: rgba(18, 19, 22, 0.55);
-      backdrop-filter: blur(4px);
-      z-index: 100;
-      align-items: center;
-      justify-content: center;
-      padding: 20px;
-    }
-    .modal-backdrop.open { display: flex; }
-    .modal-box {
-      background: var(--surface);
-      border: 1px solid var(--line);
-      border-radius: 18px;
-      max-width: 480px;
-      width: 100%;
-      padding: 28px;
-      box-shadow: var(--shadow-lg);
-    }
+    .btn-dark:hover { background: #1e222b; }
 
     .page { display: none; animation: fadeIn 0.22s ease; }
     .page.active { display: block; }
@@ -180,24 +152,28 @@
       to { opacity: 1; transform: translateY(0); }
     }
 
-    .container {
-      width: 100%;
+    /* ========================================== */
+    /* HERO SECTION (OBSIDIAN + 3D LAYERS)        */
+    /* ========================================== */
+    .hero-band {
+      background:
+        radial-gradient(circle at 76% 38%, rgba(240, 78, 35, 0.12) 0%, transparent 45%),
+        radial-gradient(circle at 64% 62%, rgba(16, 185, 129, 0.09) 0%, transparent 45%),
+        radial-gradient(#242936 1px, transparent 1px),
+        var(--obsidian);
+      background-size: 100% 100%, 100% 100%, 24px 24px, 100% 100%;
+      color: #fff;
+      padding: 64px 24px 104px;
+    }
+    .hero-inner {
       max-width: 1120px;
       margin: 0 auto;
-      padding: 64px 24px 88px;
-    }
-
-    /* ========================================== */
-    /* PAGE 0: LANDING                            */
-    /* ========================================== */
-    .hero-grid {
       display: grid;
       grid-template-columns: 1.05fr 0.95fr;
-      gap: 56px;
+      gap: 48px;
       align-items: center;
-      padding-bottom: 64px;
     }
-    @media (max-width: 900px) { .hero-grid { grid-template-columns: 1fr; } }
+    @media (max-width: 900px) { .hero-inner { grid-template-columns: 1fr; } }
 
     .eyebrow {
       display: inline-flex;
@@ -205,28 +181,34 @@
       gap: 8px;
       padding: 5px 12px;
       border-radius: 999px;
-      background: var(--accent-soft);
-      border: 1px solid var(--accent-line);
-      color: var(--accent);
+      background: rgba(240, 78, 35, 0.14);
+      border: 1px solid rgba(240, 78, 35, 0.35);
+      color: #ff9478;
       font-size: 0.75rem;
-      font-weight: 700;
+      font-weight: 600;
       margin-bottom: 18px;
     }
     .hero-title {
       font-size: 3rem;
       line-height: 1.07;
       margin: 0 0 18px;
-      color: var(--ink);
+      color: #f9f8f6;
     }
     .hero-sub {
       font-size: 1.02rem;
       line-height: 1.65;
-      color: var(--ink-soft);
+      color: #a3aab9;
       margin: 0 0 28px;
     }
     .hero-actions { display: flex; gap: 12px; flex-wrap: wrap; }
+    .btn-ghost-dark {
+      background: rgba(255, 255, 255, 0.06);
+      color: #f9f8f6;
+      border: 1px solid rgba(255, 255, 255, 0.16);
+    }
+    .btn-ghost-dark:hover { background: rgba(255, 255, 255, 0.12); }
 
-    /* Clean 3D Layer Stack */
+    /* Interactive 3D Floating Stack */
     .stage-3d-wrap {
       display: flex;
       flex-direction: column;
@@ -234,11 +216,11 @@
     }
     .mode-switch {
       display: inline-flex;
-      background: var(--surface-subtle);
-      border: 1px solid var(--line);
+      background: rgba(255, 255, 255, 0.06);
+      border: 1px solid rgba(255, 255, 255, 0.12);
       padding: 4px;
       border-radius: 999px;
-      margin-bottom: 22px;
+      margin-bottom: 24px;
     }
     .mode-switch button {
       border: none;
@@ -247,65 +229,65 @@
       border-radius: 999px;
       font-size: 0.76rem;
       font-weight: 600;
-      color: var(--ink-soft);
+      color: #9ca3af;
       cursor: pointer;
-      transition: all 0.15s;
+      transition: all 0.18s ease;
     }
     .mode-switch button.active {
-      background: var(--ink);
+      background: var(--orange);
       color: #fff;
-      box-shadow: var(--shadow-sm);
+      box-shadow: 0 4px 12px rgba(240, 78, 35, 0.35);
     }
 
     .scene-3d {
       width: 100%;
-      max-width: 420px;
-      height: 295px;
+      max-width: 430px;
+      height: 290px;
       perspective: 1100px;
       display: flex;
       align-items: center;
       justify-content: center;
     }
     .stack-3d {
-      width: 345px;
+      width: 350px;
       height: 230px;
       position: relative;
       transform-style: preserve-3d;
-      transform: rotateX(12deg) rotateY(-14deg);
-      transition: transform 0.18s ease-out;
+      transform: rotateX(14deg) rotateY(-16deg);
+      transition: transform 0.2s cubic-bezier(0.22, 1, 0.36, 1);
     }
     .layer-3d {
       position: absolute;
       inset: 0;
       border-radius: 16px;
-      transition: transform 0.35s ease, opacity 0.25s ease;
+      transition: transform 0.4s cubic-bezier(0.22, 1, 0.36, 1), opacity 0.28s ease;
     }
     .layer-base {
-      background: var(--surface);
+      background: #f9f8f6;
       color: var(--ink);
       padding: 18px;
-      border: 1px solid var(--line-strong);
-      box-shadow: var(--shadow-lg);
+      border: 1px solid #d6d3c9;
+      box-shadow: 0 30px 60px rgba(0, 0, 0, 0.65);
       transform: translateZ(0px);
     }
     .layer-auditor {
-      background: rgba(31, 110, 88, 0.06);
-      border: 1.5px dashed var(--sage);
+      background: rgba(16, 185, 129, 0.08);
+      border: 1.5px dashed var(--green);
       padding: 12px 14px;
-      transform: translateZ(34px);
+      transform: translateZ(38px);
       pointer-events: none;
     }
     .layer-skeptic {
       inset: auto;
-      right: -16px;
+      right: -18px;
       bottom: -18px;
-      width: 248px;
-      background: var(--ink);
+      width: 256px;
+      background: #161a23;
       color: #fff;
-      border: 1px solid var(--ink);
+      border: 1px solid rgba(240, 78, 35, 0.7);
       padding: 13px 15px;
-      box-shadow: 0 18px 32px rgba(18, 19, 22, 0.28);
-      transform: translateZ(68px);
+      box-shadow: 0 20px 38px rgba(0, 0, 0, 0.7);
+      transform: translateZ(76px);
     }
     .stack-3d.single-mode .layer-skeptic {
       opacity: 0;
@@ -313,11 +295,53 @@
       transform: translateZ(20px) scale(0.94);
     }
 
-    /* SECTION 2: INTERACTIVE DEBATE SHOWCASE */
-    .showcase-section {
-      padding-top: 64px;
-      border-top: 1px solid var(--line);
+    /* FLOATING FLOW CONNECTOR STRIP (BRIDGES DARK HERO & STONE BODY) */
+    .flow-bridge {
+      max-width: 1120px;
+      margin: -48px auto 0;
+      padding: 0 24px;
+      position: relative;
+      z-index: 20;
     }
+    .flow-grid {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 16px;
+    }
+    @media (max-width: 820px) { .flow-grid { grid-template-columns: 1fr; } }
+    .flow-step-card {
+      background: var(--surface);
+      border: 1px solid var(--line);
+      border-radius: 16px;
+      padding: 20px 22px;
+      box-shadow: var(--shadow-lg);
+      display: flex;
+      gap: 14px;
+      align-items: flex-start;
+    }
+    .flow-num {
+      font-family: "JetBrains Mono", monospace;
+      font-size: 0.74rem;
+      font-weight: 700;
+      padding: 4px 8px;
+      border-radius: 7px;
+      background: var(--obsidian);
+      color: #fff;
+      flex-shrink: 0;
+      margin-top: 2px;
+    }
+    .flow-num.green { background: var(--green); color: #052e22; }
+    .flow-num.orange { background: var(--orange); color: #fff; }
+
+    /* MAIN CONTAINER */
+    .container {
+      width: 100%;
+      max-width: 1120px;
+      margin: 0 auto;
+      padding: 64px 24px 88px;
+    }
+
+    /* SECTION 2: INTERACTIVE DEBATE SHOWCASE */
     .section-head {
       display: flex;
       justify-content: space-between;
@@ -338,22 +362,22 @@
     @media (max-width: 880px) { .debate-grid { grid-template-columns: 1fr; } }
 
     .canvas-card {
-      background: var(--surface-subtle);
-      border: 1px solid var(--line);
+      background: var(--obsidian-card);
       border-radius: 18px;
       padding: 20px;
+      color: #fff;
       display: flex;
       flex-direction: column;
       justify-content: space-between;
+      box-shadow: var(--shadow-lg);
     }
     .ui-stage {
       position: relative;
       background: var(--surface);
-      border: 1px solid var(--line);
+      color: var(--ink);
       border-radius: 12px;
       padding: 22px;
       margin: 12px 0;
-      box-shadow: var(--shadow-sm);
     }
     .hotspot {
       position: absolute;
@@ -364,13 +388,13 @@
       font-weight: 700;
       cursor: pointer;
       border: 2px solid #fff;
-      box-shadow: 0 4px 12px rgba(18, 19, 22, 0.22);
+      box-shadow: 0 4px 12px rgba(11, 13, 17, 0.35);
       transition: transform 0.15s;
     }
     .hotspot:hover { transform: translate(-50%, -50%) scale(1.06); }
-    .hotspot.pass { background: var(--sage); color: #fff; }
-    .hotspot.flag { background: var(--accent); color: #fff; }
-    .hotspot.active { outline: 3px solid var(--ink); }
+    .hotspot.pass { background: var(--green); color: #fff; }
+    .hotspot.flag { background: var(--orange); color: #fff; }
+    .hotspot.active { outline: 3px solid var(--obsidian); }
 
     .debate-panel {
       background: var(--surface);
@@ -391,12 +415,12 @@
       border: 1px solid var(--line);
       background: var(--bg);
     }
-    .agent-box.auditor { border-left: 4px solid var(--sage); }
-    .agent-box.skeptic { border-left: 4px solid var(--ink); }
+    .agent-box.auditor { border-left: 4px solid var(--green); }
+    .agent-box.skeptic { border-left: 4px solid var(--obsidian); }
     .agent-box.skeptic.alert {
-      border-left-color: var(--accent);
-      background: var(--accent-soft);
-      border-color: var(--accent-line);
+      border-left-color: var(--orange);
+      background: var(--orange-soft);
+      border-color: var(--orange-line);
     }
 
     .badge {
@@ -406,8 +430,8 @@
       padding: 3px 9px;
       border-radius: 999px;
     }
-    .badge.pass { background: var(--sage-soft); color: var(--sage); }
-    .badge.flag { background: var(--accent-soft); color: var(--accent); }
+    .badge.pass { background: var(--green-soft); color: var(--green-dark); }
+    .badge.flag { background: var(--orange-soft); color: var(--orange); }
 
     .heuristic-pill {
       display: inline-block;
@@ -450,8 +474,8 @@
       transition: all 0.15s ease;
     }
     .dropzone:hover, .dropzone.dragover {
-      border-color: var(--accent);
-      background: var(--accent-soft);
+      border-color: var(--orange);
+      background: var(--orange-soft);
     }
     .upload-preview {
       margin-top: 20px;
@@ -486,7 +510,7 @@
     }
     input[type="text"]:focus, input[type="password"]:focus {
       outline: none;
-      border-color: var(--accent);
+      border-color: var(--orange);
     }
 
     .sample-link-row {
@@ -506,7 +530,26 @@
       font-size: 0.84rem;
       padding: 0;
     }
-    .sample-link-btn:hover { color: var(--accent); }
+    .sample-link-btn:hover { color: var(--orange); }
+
+    details.api-drawer {
+      margin-top: 22px;
+      padding-top: 16px;
+      border-top: 1px solid var(--line);
+      font-size: 0.82rem;
+      color: var(--ink-soft);
+    }
+    details.api-drawer summary {
+      cursor: pointer;
+      font-weight: 600;
+      color: var(--ink-muted);
+      list-style: none;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 6px;
+    }
+    details.api-drawer summary:hover { color: var(--ink); }
 
     .step-footer {
       display: flex;
@@ -536,7 +579,7 @@
       position: absolute;
       width: 28px; height: 28px;
       border-radius: 50%;
-      background: var(--accent);
+      background: var(--orange);
       color: #fff;
       font-family: "JetBrains Mono", monospace;
       font-size: 0.76rem;
@@ -545,17 +588,17 @@
       border: 2.5px solid #fff;
       cursor: pointer;
       transform: translate(-50%, -50%);
-      box-shadow: 0 4px 10px rgba(18, 19, 22, 0.25);
+      box-shadow: 0 4px 10px rgba(11, 13, 17, 0.35);
     }
-    .pin.safe { background: var(--sage); }
-    .pin.active { transform: translate(-50%, -50%) scale(1.22); outline: 3px solid var(--ink); }
+    .pin.safe { background: var(--green); }
+    .pin.active { transform: translate(-50%, -50%) scale(1.22); outline: 3px solid var(--obsidian); }
 
     .pin-tabs { display: flex; gap: 8px; margin-bottom: 16px; flex-wrap: wrap; }
     .pin-tab {
       padding: 6px 12px; border-radius: 8px; border: 1px solid var(--line);
       background: var(--surface); font-size: 0.78rem; font-weight: 600; cursor: pointer;
     }
-    .pin-tab.active { background: var(--ink); color: #fff; border-color: var(--ink); }
+    .pin-tab.active { background: var(--obsidian); color: #fff; border-color: var(--obsidian); }
 
     /* Nielsen 10 Heuristics Matrix */
     .heuristics-grid {
@@ -573,8 +616,8 @@
       font-size: 0.72rem;
       line-height: 1.35;
     }
-    .h-chip.flagged { border-color: var(--accent-line); background: var(--accent-soft); }
-    .h-chip.passed { border-color: var(--sage-line); background: var(--sage-soft); }
+    .h-chip.flagged { border-color: var(--orange-line); background: var(--orange-soft); }
+    .h-chip.passed { border-color: var(--green-line); background: var(--green-soft); }
 
     /* STEP 3 */
     .signoff-card {
@@ -584,13 +627,13 @@
       padding: 20px 24px;
       margin-bottom: 14px;
     }
-    .signoff-card.verified { border-color: var(--sage-line); background: #f8fcfa; }
+    .signoff-card.verified { border-color: var(--green-line); background: #f8fcfa; }
     .progress-track { height: 8px; background: var(--line); border-radius: 999px; overflow: hidden; margin-bottom: 24px; }
-    .progress-fill { height: 100%; background: var(--accent); transition: width 0.25s ease; }
+    .progress-fill { height: 100%; background: var(--orange); transition: width 0.25s ease; }
 
     /* STEP 4 */
     .summary-banner {
-      background: var(--ink);
+      background: var(--obsidian);
       color: #fff;
       border-radius: 16px;
       padding: 28px 32px;
@@ -636,58 +679,36 @@
       <button class="step-pill" id="pill-4" onclick="goToStep(4)"><span class="num">4</span> Fix Summary</button>
     </div>
 
-    <div class="nav-actions">
-      <button class="btn" style="padding:8px 13px; font-size:0.8rem;" onclick="openApiModal()">
-        <span class="ai-status-dot" id="aiDot"></span>
-        <span id="aiStatusText">Connect Vision AI</span>
-      </button>
-      <button class="btn btn-primary" style="padding:8px 16px; font-size:0.82rem;" onclick="goToStep(1)">
-        Start Audit
-      </button>
-    </div>
+    <button class="btn btn-primary" style="padding:8px 16px; font-size:0.82rem;" onclick="goToStep(1)">
+      Start Audit
+    </button>
   </nav>
-
-  <!-- API Key Modal for Live Multimodal Vision Evaluation -->
-  <div class="modal-backdrop" id="apiModal">
-    <div class="modal-box">
-      <h3 style="margin:0 0 8px; font-size:1.25rem;">Connect Live Vision AI (Optional)</h3>
-      <p style="margin:0 0 16px; font-size:0.86rem; color:var(--ink-soft); line-height:1.5;">
-        Paste a <strong>Google Gemini API key</strong> (<code>AIza...</code>) or <strong>OpenAI API key</strong> (<code>sk-...</code>) so Agent 1 and Agent 2 can visually inspect any uploaded screenshot against Jakob Nielsen's 10 Usability Heuristics. Your key stays in your browser session only.
-      </p>
-      <input type="password" id="apiKeyInput" placeholder="Paste AIza... (Gemini) or sk-... (OpenAI)" />
-      <div style="display:flex; justify-content:flex-end; gap:10px; margin-top:18px;">
-        <button class="btn" onclick="clearApiKey()">Clear</button>
-        <button class="btn" onclick="closeApiModal()">Cancel</button>
-        <button class="btn btn-primary" onclick="saveApiKey()">Save Key</button>
-      </div>
-    </div>
-  </div>
 
   <!-- ========================================== -->
   <!-- PAGE 0: LANDING                            -->
   <!-- ========================================== -->
   <section id="step-0" class="page active">
-    <div class="container">
-      <div class="hero-grid">
+    <div class="hero-band">
+      <div class="hero-inner">
         <div>
-          <div class="eyebrow">Nielsen's 10 Heuristics &middot; Two-Agent Audit</div>
-          <h1 class="hero-title">Catch UX blind spots before you ship.</h1>
+          <div class="eyebrow">Nielsen 10 Heuristics &middot; Two-Agent Review</div>
+          <h1 class="hero-title">Two AI perspectives on every screen you design.</h1>
           <p class="hero-sub">
-            Single-agent reviews often approve clean-looking screens that hide real user traps. VerityUX pairs a <strong>UX Auditor</strong> with an adversarial <strong>Risk Skeptic</strong> to evaluate any screen against Jakob Nielsen's 10 Usability Heuristics—and flags high-risk flaws for human sign-off.
+            Single-model checks often approve clean layouts that hide real user mistakes. VerityUX pairs a <strong>UX Auditor</strong> with a <strong>Risk Skeptic</strong> to evaluate your screens against Jakob Nielsen's 10 Usability Heuristics, escalating edge cases for human sign-off.
           </p>
           <div class="hero-actions">
             <button class="btn btn-primary" onclick="goToStep(1)">Start Free Audit &rarr;</button>
-            <button class="btn" onclick="document.getElementById('debateShowcase').scrollIntoView({behavior:'smooth'})">
+            <button class="btn btn-ghost-dark" onclick="document.getElementById('debateShowcase').scrollIntoView({behavior:'smooth'})">
               See Live Debate
             </button>
           </div>
         </div>
 
-        <!-- Clean 3D Layer Stack -->
+        <!-- Clean 3D Layer Stack (Obsidian + Green + Orange) -->
         <div class="stage-3d-wrap">
           <div class="mode-switch">
-            <button class="active" id="btnDual3D" onclick="setHeroMode('dual')">Two-Agent Mode</button>
-            <button id="btnSingle3D" onclick="setHeroMode('single')">Single-Agent Mode</button>
+            <button class="active" id="btnDual3D" onclick="setHeroMode('dual')">Two-Agent Audit</button>
+            <button id="btnSingle3D" onclick="setHeroMode('single')">Single-Agent Check</button>
           </div>
 
           <div class="scene-3d" id="scene3d" onmousemove="tilt3D(event)" onmouseleave="resetTilt3D()">
@@ -701,24 +722,24 @@
                   <strong>Metformin 500mg</strong> &middot; Twice daily
                 </div>
                 <div style="display:grid; grid-template-columns:1fr 1fr; gap:8px;">
-                  <div style="background:var(--ink); color:#fff; text-align:center; padding:8px; border-radius:7px; font-size:0.72rem; font-weight:600;">Cancel Refill</div>
-                  <div style="background:var(--ink); color:#fff; text-align:center; padding:8px; border-radius:7px; font-size:0.72rem; font-weight:600;">Confirm Order</div>
+                  <div style="background:var(--obsidian); color:#fff; text-align:center; padding:8px; border-radius:7px; font-size:0.72rem; font-weight:600;">Cancel Refill</div>
+                  <div style="background:var(--obsidian); color:#fff; text-align:center; padding:8px; border-radius:7px; font-size:0.72rem; font-weight:600;">Confirm Order</div>
                 </div>
               </div>
 
               <div class="layer-3d layer-auditor">
                 <div style="display:flex; justify-content:space-between; align-items:center;">
-                  <span class="mono" style="font-size:0.64rem; font-weight:700; color:#fff; background:var(--sage); padding:2px 8px; border-radius:4px;">
-                    AGENT 1 &middot; H8 MINIMALISM PASS
+                  <span class="mono" style="font-size:0.64rem; font-weight:700; color:#fff; background:var(--green); padding:2px 8px; border-radius:4px;">
+                    AGENT 1 &middot; H8 LAYOUT PASS
                   </span>
-                  <span class="mono" style="font-size:0.65rem; color:var(--sage);">16px</span>
+                  <span class="mono" style="font-size:0.65rem; color:var(--green);">16px</span>
                 </div>
               </div>
 
               <div class="layer-3d layer-skeptic">
                 <div style="display:flex; align-items:center; justify-content:space-between; margin-bottom:4px;">
-                  <span class="mono" style="font-size:0.64rem; color:#ff9e85; font-weight:700;">AGENT 2 &middot; H5 ERROR PREVENTION</span>
-                  <span style="width:7px; height:7px; border-radius:50%; background:var(--accent);"></span>
+                  <span class="mono" style="font-size:0.64rem; color:#ff9478; font-weight:700;">AGENT 2 &middot; H5 ERROR PREVENTION</span>
+                  <span style="width:7px; height:7px; border-radius:50%; background:var(--orange);"></span>
                 </div>
                 <div style="font-size:0.74rem; line-height:1.4; color:#f3f4f6;">
                   Identical dark buttons side-by-side create high accidental-cancel risk.
@@ -728,79 +749,106 @@
           </div>
         </div>
       </div>
+    </div>
 
-      <!-- SECTION 2: INTERACTIVE DEBATE SHOWCASE -->
-      <div class="showcase-section" id="debateShowcase">
-        <div class="section-head">
+    <!-- Floating 3-Step Flow Connector -->
+    <div class="flow-bridge">
+      <div class="flow-grid">
+        <div class="flow-step-card">
+          <span class="flow-num">01</span>
           <div>
-            <h2>See how the two agents evaluate a screen</h2>
-            <p>Click any marker on this sample screen to see how Agent 1 (UX Auditor) and Agent 2 (Risk Skeptic) apply Jakob Nielsen's 10 Usability Heuristics.</p>
+            <strong style="display:block; font-size:0.92rem; margin-bottom:4px;">Upload Any Screen</strong>
+            <span style="font-size:0.82rem; color:var(--ink-soft); line-height:1.45;">Drop in a Figma export, mobile view, or web interface screenshot.</span>
           </div>
-          <span class="mono" style="font-size:0.76rem; color:var(--ink-muted);">NIELSEN HEURISTICS H1–H10</span>
         </div>
+        <div class="flow-step-card">
+          <span class="flow-num green">02</span>
+          <div>
+            <strong style="display:block; font-size:0.92rem; margin-bottom:4px;">Dual-Agent Cross-Check</strong>
+            <span style="font-size:0.82rem; color:var(--ink-soft); line-height:1.45;">Agent 1 checks Nielsen's 10 Heuristics while Agent 2 challenges blind spots.</span>
+          </div>
+        </div>
+        <div class="flow-step-card">
+          <span class="flow-num orange">03</span>
+          <div>
+            <strong style="display:block; font-size:0.92rem; margin-bottom:4px;">Human Designer Sign-Off</strong>
+            <span style="font-size:0.82rem; color:var(--ink-soft); line-height:1.45;">Disputed flaws are escalated to you to approve and export for handoff.</span>
+          </div>
+        </div>
+      </div>
+    </div>
 
-        <div class="debate-grid">
-          <div class="canvas-card">
-            <div style="display:flex; justify-content:space-between; font-size:0.76rem; color:var(--ink-muted);">
-              <span class="mono">SCREENSHOT PREVIEW</span>
-              <span>Click a marker to inspect</span>
-            </div>
+    <!-- SECTION 2: INTERACTIVE DEBATE SHOWCASE -->
+    <div class="container" id="debateShowcase">
+      <div class="section-head">
+        <div>
+          <h2>See how the two agents evaluate a screen</h2>
+          <p>Click any marker on this sample screen to see how Agent 1 (UX Auditor) and Agent 2 (Risk Skeptic) apply Jakob Nielsen's 10 Usability Heuristics.</p>
+        </div>
+        <span class="mono" style="font-size:0.76rem; color:var(--ink-muted);">NIELSEN HEURISTICS H1 TO H10</span>
+      </div>
 
-            <div class="ui-stage">
-              <div style="display:flex; justify-content:space-between; align-items:center; border-bottom:1px solid var(--line); padding-bottom:12px; margin-bottom:14px;">
-                <div>
-                  <div style="font-weight:700; font-size:0.95rem;">My Medications</div>
-                  <div style="font-size:0.74rem; color:#9ca3af;">Last updated today at 9:15 AM</div>
-                </div>
-                <div style="font-size:0.74rem; font-weight:600; color:var(--accent);">+ Add New</div>
-              </div>
-
-              <div style="padding:12px; border:1px solid var(--line); border-radius:10px; margin-bottom:12px;">
-                <div style="font-weight:600; font-size:0.86rem;">Lisinopril 10mg</div>
-                <div style="font-size:0.76rem; color:var(--ink-soft); margin-top:2px;">Take 1 tablet by mouth every morning</div>
-              </div>
-
-              <div style="display:flex; gap:10px; margin-top:16px;">
-                <div style="flex:1; text-align:center; padding:9px; border-radius:8px; background:var(--ink); color:#fff; font-size:0.78rem; font-weight:600;">Stop Medication</div>
-                <div style="flex:1; text-align:center; padding:9px; border-radius:8px; background:var(--ink); color:#fff; font-size:0.78rem; font-weight:600;">Request Refill</div>
-              </div>
-
-              <button class="hotspot pass active" id="spot-0" style="left:28%; top:24%;" onclick="selectShowcaseSpot(0)">
-                1. H1 Visibility
-              </button>
-              <button class="hotspot pass" id="spot-1" style="left:70%; top:53%;" onclick="selectShowcaseSpot(1)">
-                2. H2 Real World
-              </button>
-              <button class="hotspot flag" id="spot-2" style="left:48%; top:84%;" onclick="selectShowcaseSpot(2)">
-                3. H5 Error Prevention
-              </button>
-            </div>
-
-            <div style="display:flex; justify-content:space-between; font-size:0.76rem; color:var(--ink-soft);">
-              <span>2 heuristics passed</span>
-              <span style="color:var(--accent); font-weight:600;">1 heuristic escalated to designer</span>
-            </div>
+      <div class="debate-grid">
+        <div class="canvas-card">
+          <div style="display:flex; justify-content:space-between; font-size:0.76rem; color:#9ca3af;">
+            <span class="mono">SCREENSHOT PREVIEW</span>
+            <span>Click a marker to inspect</span>
           </div>
 
-          <div class="debate-panel" id="showcaseDebateBox"></div>
+          <div class="ui-stage">
+            <div style="display:flex; justify-content:space-between; align-items:center; border-bottom:1px solid var(--line); padding-bottom:12px; margin-bottom:14px;">
+              <div>
+                <div style="font-weight:700; font-size:0.95rem;">My Medications</div>
+                <div style="font-size:0.74rem; color:#9ca3af;">Last updated today at 9:15 AM</div>
+              </div>
+              <div style="font-size:0.74rem; font-weight:600; color:var(--orange);">+ Add New</div>
+            </div>
+
+            <div style="padding:12px; border:1px solid var(--line); border-radius:10px; margin-bottom:12px;">
+              <div style="font-weight:600; font-size:0.86rem;">Lisinopril 10mg</div>
+              <div style="font-size:0.76rem; color:var(--ink-soft); margin-top:2px;">Take 1 tablet by mouth every morning</div>
+            </div>
+
+            <div style="display:flex; gap:10px; margin-top:16px;">
+              <div style="flex:1; text-align:center; padding:9px; border-radius:8px; background:var(--obsidian); color:#fff; font-size:0.78rem; font-weight:600;">Stop Medication</div>
+              <div style="flex:1; text-align:center; padding:9px; border-radius:8px; background:var(--obsidian); color:#fff; font-size:0.78rem; font-weight:600;">Request Refill</div>
+            </div>
+
+            <button class="hotspot pass active" id="spot-0" style="left:28%; top:24%;" onclick="selectShowcaseSpot(0)">
+              1. H1 Visibility
+            </button>
+            <button class="hotspot pass" id="spot-1" style="left:70%; top:53%;" onclick="selectShowcaseSpot(1)">
+              2. H2 Real World
+            </button>
+            <button class="hotspot flag" id="spot-2" style="left:48%; top:84%;" onclick="selectShowcaseSpot(2)">
+              3. H5 Error Prevention
+            </button>
+          </div>
+
+          <div style="display:flex; justify-content:space-between; font-size:0.76rem; color:#9ca3af;">
+            <span>2 heuristics passed</span>
+            <span style="color:#ff9478; font-weight:600;">1 heuristic escalated to designer</span>
+          </div>
         </div>
+
+        <div class="debate-panel" id="showcaseDebateBox"></div>
       </div>
     </div>
   </section>
 
   <!-- ========================================== -->
-  <!-- PAGE 1: STEP 1 — UPLOAD DESIGN (SPACIOUS)  -->
+  <!-- PAGE 1: STEP 1: UPLOAD DESIGN              -->
   <!-- ========================================== -->
   <section id="step-1" class="page">
     <div class="step-1-wrap">
       <div class="step-header">
         <h1>Upload a screen to audit</h1>
-        <p>Drop in any web app screenshot, mobile UI, or exported Figma frame. Both agents will inspect your actual image against Jakob Nielsen's 10 Usability Heuristics.</p>
+        <p>Drop in any web app screenshot, mobile UI, or exported Figma frame. Both agents will inspect your image against Jakob Nielsen's 10 Usability Heuristics.</p>
       </div>
 
       <div class="upload-card">
         <label class="dropzone" id="dropzoneArea" ondragover="handleDragOver(event)" ondragleave="handleDragLeave(event)" ondrop="handleDrop(event)">
-          <svg width="32" height="32" viewBox="0 0 24 24" fill="none" stroke="var(--accent)" stroke-width="2" style="margin-bottom:10px;">
+          <svg width="32" height="32" viewBox="0 0 24 24" fill="none" stroke="var(--orange)" stroke-width="2" style="margin-bottom:10px;">
             <path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/>
             <polyline points="17 8 12 3 7 8"/>
             <line x1="12" y1="3" x2="12" y2="15"/>
@@ -815,12 +863,23 @@
         </div>
 
         <label class="field-label" for="screenTitleInput">Screen Name or User Task Context (Helps agents judge H2 &amp; H5)</label>
-        <input type="text" id="screenTitleInput" placeholder="e.g., Clinical Fluid Management Dashboard — Adjusting IV Rate" />
+        <input type="text" id="screenTitleInput" placeholder="e.g., Clinical Fluid Management Dashboard: Adjusting IV Rate" />
 
         <div class="sample-link-row">
           Don't have a screenshot ready?
           <button type="button" class="sample-link-btn" onclick="loadSampleAndRun()">Load sample clinical screen &rarr;</button>
         </div>
+
+        <!-- Optional LLM Vision Key Drawer (Moved out of Navbar) -->
+        <details class="api-drawer">
+          <summary>Optional: Add Gemini or OpenAI API key for deep OCR vision critique</summary>
+          <div style="margin-top:12px;">
+            <p style="margin:0 0 10px; font-size:0.78rem; color:var(--ink-muted); line-height:1.45;">
+              By default, VerityUX inspects your screenshot directly in your browser using pixel contrast and layout density analysis. Paste a free Gemini (<code>AIza...</code>) or OpenAI (<code>sk-...</code>) key below if you want the agents to read specific text labels inside your image.
+            </p>
+            <input type="password" id="apiKeyInput" placeholder="Paste AIza... or sk-... (stored in browser session only)" oninput="saveApiKeyInline(this.value)" />
+          </div>
+        </details>
       </div>
 
       <div class="step-footer">
@@ -835,15 +894,15 @@
   <!-- ========================================== -->
   <section id="step-loading" class="pipeline-loader">
     <svg width="56" height="56" viewBox="0 0 64 64" fill="none">
-      <circle cx="32" cy="32" r="28" stroke="#e2e2dc" stroke-width="5"/>
-      <path d="M32 4 A28 28 0 0 1 60 32" stroke="#e84c22" stroke-width="5" stroke-linecap="round"/>
+      <circle cx="32" cy="32" r="28" stroke="#e2e0d8" stroke-width="5"/>
+      <path d="M32 4 A28 28 0 0 1 60 32" stroke="#f04e23" stroke-width="5" stroke-linecap="round"/>
     </svg>
     <h2 id="loaderTitle" style="margin:18px 0 8px;">Agent 1 (UX Auditor) evaluating Nielsen's 10 Heuristics...</h2>
     <p id="loaderSub" style="color:var(--ink-soft);">Inspecting visibility of system status, visual hierarchy, and layout consistency</p>
   </section>
 
   <!-- ========================================== -->
-  <!-- PAGE 2: STEP 2 — AGENT DEBATE              -->
+  <!-- PAGE 2: STEP 2: AGENT DEBATE               -->
   <!-- ========================================== -->
   <section id="step-2" class="page">
     <div class="container">
@@ -864,9 +923,9 @@
 
           <div class="card" style="margin-top:16px; display:flex; align-items:center; gap:18px; padding:18px 22px;">
             <svg width="60" height="60" viewBox="0 0 42 42">
-              <circle cx="21" cy="21" r="15.915" fill="transparent" stroke="#eef6f3" stroke-width="5"></circle>
-              <circle id="donutArc" cx="21" cy="21" r="15.915" fill="transparent" stroke="#e84c22" stroke-width="5" stroke-dasharray="33 67" stroke-dashoffset="25"></circle>
-              <text id="donutPct" x="21" y="23.5" text-anchor="middle" font-size="9" font-weight="700" fill="#121316">33%</text>
+              <circle cx="21" cy="21" r="15.915" fill="transparent" stroke="#ecfdf5" stroke-width="5"></circle>
+              <circle id="donutArc" cx="21" cy="21" r="15.915" fill="transparent" stroke="#f04e23" stroke-width="5" stroke-dasharray="33 67" stroke-dashoffset="25"></circle>
+              <text id="donutPct" x="21" y="23.5" text-anchor="middle" font-size="9" font-weight="700" fill="#111318">33%</text>
             </svg>
             <div>
               <strong style="font-size:0.92rem;">Agent Disagreement Rate</strong>
@@ -885,7 +944,7 @@
       <div class="card" style="margin-top:24px;">
         <div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:8px;">
           <strong style="font-size:0.95rem;">Jakob Nielsen's 10 Usability Heuristics Rubric</strong>
-          <span class="mono" style="font-size:0.74rem; color:var(--ink-muted);">H1 – H10 EVALUATION FRAMEWORK</span>
+          <span class="mono" style="font-size:0.74rem; color:var(--ink-muted);">H1 TO H10 EVALUATION FRAMEWORK</span>
         </div>
         <div class="heuristics-grid" id="heuristicsMatrix"></div>
       </div>
@@ -898,7 +957,7 @@
   </section>
 
   <!-- ========================================== -->
-  <!-- PAGE 3: STEP 3 — APPROVE UX FIXES          -->
+  <!-- PAGE 3: STEP 3: APPROVE UX FIXES           -->
   <!-- ========================================== -->
   <section id="step-3" class="page">
     <div class="container">
@@ -923,18 +982,18 @@
   </section>
 
   <!-- ========================================== -->
-  <!-- PAGE 4: STEP 4 — UX FIX SUMMARY & EXPORT   -->
+  <!-- PAGE 4: STEP 4: UX FIX SUMMARY & EXPORT    -->
   <!-- ========================================== -->
   <section id="step-4" class="page">
     <div class="container">
       <div class="summary-banner">
         <div>
-          <div class="mono" style="font-size:0.74rem; color:#ff9e85; letter-spacing:0.06em;">NIELSEN HEURISTIC EVALUATION COMPLETE</div>
+          <div class="mono" style="font-size:0.74rem; color:#ff9478; letter-spacing:0.06em;">NIELSEN HEURISTIC EVALUATION COMPLETE</div>
           <h2 id="reportTitle" style="margin:6px 0 4px; font-size:1.75rem;">UX Fix Summary &amp; Handoff</h2>
-          <div id="reportMeta" style="font-size:0.84rem; color:#a1a8b8;"></div>
+          <div id="reportMeta" style="font-size:0.84rem; color:#a3aab9;"></div>
         </div>
         <div style="text-align:right;">
-          <div class="mono" style="font-size:0.72rem; color:#ff9e85;">FIXES APPROVED</div>
+          <div class="mono" style="font-size:0.72rem; color:#ff9478;">FIXES APPROVED</div>
           <div id="reportScore" style="font-size:1.75rem; font-weight:700;">100%</div>
         </div>
       </div>
@@ -954,7 +1013,6 @@
     </div>
   </section>
 
-  <!-- Hidden Canvas for Real Image Pixel/Contrast Inspection -->
   <canvas id="pixelCanvas" style="display:none;"></canvas>
 
   <script>
@@ -971,38 +1029,10 @@
       { id: "H10", name: "Help and Documentation" }
     ];
 
-    /* API Key Modal */
-    function openApiModal() {
-      document.getElementById("apiKeyInput").value = sessionStorage.getItem("verityux_api_key") || "";
-      document.getElementById("apiModal").classList.add("open");
-    }
-    function closeApiModal() {
-      document.getElementById("apiModal").classList.remove("open");
-    }
-    function saveApiKey() {
-      const val = document.getElementById("apiKeyInput").value.trim();
-      if (val) sessionStorage.setItem("verityux_api_key", val);
+    function saveApiKeyInline(val) {
+      const trimmed = val.trim();
+      if (trimmed) sessionStorage.setItem("verityux_api_key", trimmed);
       else sessionStorage.removeItem("verityux_api_key");
-      updateAiBadge();
-      closeApiModal();
-    }
-    function clearApiKey() {
-      sessionStorage.removeItem("verityux_api_key");
-      document.getElementById("apiKeyInput").value = "";
-      updateAiBadge();
-      closeApiModal();
-    }
-    function updateAiBadge() {
-      const key = sessionStorage.getItem("verityux_api_key");
-      const dot = document.getElementById("aiDot");
-      const txt = document.getElementById("aiStatusText");
-      if (key) {
-        dot.classList.add("connected");
-        txt.textContent = key.startsWith("sk-") ? "OpenAI Vision Ready" : "Gemini Vision Ready";
-      } else {
-        dot.classList.remove("connected");
-        txt.textContent = "Connect Vision AI";
-      }
     }
 
     /* 3D Hero Stack Interactions */
@@ -1012,10 +1042,10 @@
       const rect = scene.getBoundingClientRect();
       const x = (e.clientX - rect.left) / rect.width - 0.5;
       const y = (e.clientY - rect.top) / rect.height - 0.5;
-      stack.style.transform = `rotateX(${11 - y * 24}deg) rotateY(${-10 + x * 28}deg)`;
+      stack.style.transform = `rotateX(${13 - y * 24}deg) rotateY(${-12 + x * 28}deg)`;
     }
     function resetTilt3D() {
-      document.getElementById("stack3d").style.transform = "rotateX(12deg) rotateY(-14deg)";
+      document.getElementById("stack3d").style.transform = "rotateX(14deg) rotateY(-16deg)";
     }
     function setHeroMode(mode) {
       document.getElementById("btnDual3D").classList.toggle("active", mode === "dual");
@@ -1031,7 +1061,7 @@
         status: "Agreement · Minor Fix",
         type: "pass",
         auditor: "The 'Last updated' timestamp uses light gray (#9ca3af) on white, falling below WCAG AA contrast (2.5:1 vs 4.5:1), reducing status visibility.",
-        skeptic: "Confirmed. System freshness indicators must be immediately legible in clinical settings. Recommended fix: darken text to #525660."
+        skeptic: "Confirmed. System freshness indicators must be immediately legible in clinical settings. Recommended fix: darken text to #4e5360."
       },
       {
         heuristic: "H2: Match Between System & Real World",
@@ -1052,17 +1082,17 @@
     ];
 
     const SAMPLE_MEDICAL = {
-      title: "Patient Portal — Medication Refill",
+      title: "Patient Portal: Medication Refill",
       mockupHtml: `
         <div style="font-weight:700; font-size:1rem; margin-bottom:4px;">My Medications</div>
         <div style="font-size:0.76rem; color:#9ca3af; margin-bottom:16px;">Last updated today at 9:15 AM</div>
-        <div style="padding:12px; border:1px solid #e2e2dc; border-radius:10px; margin-bottom:16px;">
+        <div style="padding:12px; border:1px solid #e2e0d8; border-radius:10px; margin-bottom:16px;">
           <div style="font-weight:600; font-size:0.88rem;">Lisinopril 10mg</div>
-          <div style="font-size:0.78rem; color:#525660;">Take 1 tablet by mouth every morning</div>
+          <div style="font-size:0.78rem; color:#4e5360;">Take 1 tablet by mouth every morning</div>
         </div>
         <div style="display:flex; gap:10px;">
-          <div style="flex:1; text-align:center; padding:10px; border-radius:8px; background:#121316; color:#fff; font-size:0.8rem; font-weight:600;">Stop Medication</div>
-          <div style="flex:1; text-align:center; padding:10px; border-radius:8px; background:#121316; color:#fff; font-size:0.8rem; font-weight:600;">Request Refill</div>
+          <div style="flex:1; text-align:center; padding:10px; border-radius:8px; background:#0b0d11; color:#fff; font-size:0.8rem; font-weight:600;">Stop Medication</div>
+          <div style="flex:1; text-align:center; padding:10px; border-radius:8px; background:#0b0d11; color:#fff; font-size:0.8rem; font-weight:600;">Request Refill</div>
         </div>
       `,
       findings: [
@@ -1070,7 +1100,7 @@
           id: "UX-01", pin: 1, x: 25, y: 22, type: "safe",
           heuristic: "H1: Visibility of System Status",
           marker: "Low Status Timestamp Contrast",
-          fixAction: "Darken timestamp text from #9ca3af to #525660 so system status passes WCAG AA contrast.",
+          fixAction: "Darken timestamp text from #9ca3af to #4e5360 so system status passes WCAG AA contrast.",
           auditor: "H1 check: Subtitle timestamp falls below WCAG AA contrast standards.",
           skeptic: "Agreed. Darken gray text so users can verify when data was last refreshed.",
           disputed: false, note: "", verified: false
@@ -1090,14 +1120,14 @@
           marker: "Identical Destructive & Primary CTAs",
           fixAction: "Change 'Stop Medication' to a secondary outlined button and add a confirmation modal.",
           auditor: "H4/H8 check: Buttons are aligned and meet standard touch-target sizing.",
-          skeptic: "DISPUTED (H5 Error Prevention): 'Stop Medication' and 'Request Refill' look identical. High risk of accidental cancellation—requires human designer fix.",
+          skeptic: "DISPUTED (H5 Error Prevention): 'Stop Medication' and 'Request Refill' look identical. High risk of accidental cancellation, requiring human designer fix.",
           disputed: true, note: "", verified: false
         }
       ]
     };
 
     let state = {
-      screenTitle: "Patient Portal — Medication Refill",
+      screenTitle: "Patient Portal: Medication Refill",
       customImage: null,
       imageMime: "image/png",
       engineMode: "Sample Demo",
@@ -1118,11 +1148,11 @@
             <span class="badge ${s.type}">${s.status}</span>
           </div>
           <div class="agent-box auditor">
-            <strong style="color:var(--sage);">Agent 1 &middot; UX Auditor</strong><br/>
+            <strong style="color:var(--green-dark);">Agent 1 &middot; UX Auditor</strong><br/>
             ${s.auditor}
           </div>
           <div class="agent-box skeptic ${s.type === "flag" ? "alert" : ""}">
-            <strong style="color:${s.type === "flag" ? "var(--accent)" : "var(--ink)"};">Agent 2 &middot; Risk Skeptic</strong><br/>
+            <strong style="color:${s.type === "flag" ? "var(--orange)" : "var(--ink)"};">Agent 2 &middot; Risk Skeptic</strong><br/>
             ${s.skeptic}
           </div>
         </div>
@@ -1211,7 +1241,7 @@
       if (apiKey) {
         try {
           document.getElementById("loaderTitle").textContent = "Agent 1 (UX Auditor) inspecting your image via Vision AI...";
-          document.getElementById("loaderSub").textContent = "Evaluating actual UI elements against Jakob Nielsen's 10 Usability Heuristics (H1–H10)";
+          document.getElementById("loaderSub").textContent = "Evaluating actual UI elements against Jakob Nielsen's 10 Usability Heuristics (H1 to H10)";
           const aiFindings = await runRealVisionTwoAgentAudit(apiKey, state.customImage, state.imageMime, state.screenTitle);
           state.findings = aiFindings;
           state.activePin = 0;
@@ -1224,7 +1254,6 @@
         }
       }
 
-      // Real Local Canvas Pixel + Contrast + Density Scan on the actual uploaded image
       document.getElementById("loaderTitle").textContent = "Agent 1 (UX Auditor) scanning pixel contrast & visual density...";
       document.getElementById("loaderSub").textContent = "Measuring luminance contrast, alert clusters, and Nielsen's 10 Heuristics on your image";
       const localFindings = await analyzeImageLocally(state.customImage, state.screenTitle);
@@ -1246,11 +1275,10 @@
       setTimeout(() => goToStep(2), 1300);
     }
 
-    /* Real Vision AI Two-Agent Call (Supports Gemini AIza... & OpenAI sk-...) */
     async function runRealVisionTwoAgentAudit(apiKey, dataUrl, mimeType, screenContext) {
       const base64Data = dataUrl.split(",")[1];
       const prompt = `You are a two-agent UX evaluation system auditing the uploaded UI screenshot ("${screenContext}") strictly using Jakob Nielsen's 10 Usability Heuristics (H1 through H10).
-Return ONLY valid JSON (no markdown fences) as an array of 3 to 4 distinct findings located at real coordinates on this screenshot.
+Return ONLY valid JSON (no markdown fences, no em-dashes) as an array of 3 to 4 distinct findings located at real coordinates on this screenshot.
 Each item MUST have:
 - "id": "UX-01", "UX-02", etc.
 - "pin": 1, 2, 3...
@@ -1321,7 +1349,6 @@ Each item MUST have:
       }));
     }
 
-    /* Real Offscreen Canvas Pixel & Contrast Analyzer (When No API Key Is Connected) */
     function analyzeImageLocally(dataUrl, title) {
       return new Promise(resolve => {
         const img = new Image();
@@ -1333,7 +1360,6 @@ Each item MUST have:
           ctx.drawImage(img, 0, 0, w, h);
           const data = ctx.getImageData(0, 0, w, h).data;
 
-          // Scan 4x3 grid zones for real luminance contrast, edge density, and warm/alert color clusters
           const cols = 4, rows = 3;
           const cellW = Math.floor(w / cols), cellH = Math.floor(h / rows);
           let zones = [];
@@ -1395,7 +1421,7 @@ Each item MUST have:
               auditor: highestAlert.warmRatio > 0.02
                 ? `H1/H5 Scan: Detected prominent warm/alert color signal (${Math.round(highestAlert.warmRatio * 100)}% pixel share) around (${highestAlert.x}%, ${highestAlert.y}%).`
                 : "H5 Scan: Checked primary workflow region for accidental click or unconfirmed submission risks.",
-              skeptic: "DISPUTED (H5 Error Prevention): High-visibility alerts or action buttons without clear confirmation states risk user error. Connect Vision AI key in top bar for deep text-level critique.",
+              skeptic: "DISPUTED (H5 Error Prevention): High-visibility alerts or action buttons without clear confirmation states risk user error. Add an optional API key in Step 1 for OCR-level label critique.",
               disputed: true, note: "", verified: false
             },
             {
@@ -1406,7 +1432,7 @@ Each item MUST have:
               marker: "Low Luminance Variance Zone",
               fixAction: "Verify any secondary labels or dividers in this low-contrast zone meet WCAG AA 4.5:1 contrast.",
               auditor: `H1 Scan: Measured low luminance contrast spread (SD ${Math.round(lowestContrast.stdLum)}) at (${lowestContrast.x}%, ${lowestContrast.y}%).`,
-              skeptic: "Low luminance variance typically indicates clean background whitespace—verify no faint status text is hidden here.",
+              skeptic: "Low luminance variance typically indicates clean background whitespace. Verify no faint status text is hidden here.",
               disputed: false, note: "", verified: false
             }
           ]);
@@ -1474,14 +1500,13 @@ Each item MUST have:
           </span>
         </div>
         <div class="agent-box auditor">
-          <strong style="color:var(--sage);">Agent 1 (UX Auditor):</strong><br/>${f.auditor}
+          <strong style="color:var(--green-dark);">Agent 1 (UX Auditor):</strong><br/>${f.auditor}
         </div>
         <div class="agent-box skeptic ${f.disputed ? "alert" : ""}">
-          <strong style="color:${f.disputed ? "var(--accent)" : "var(--ink)"};">Agent 2 (Risk Skeptic):</strong><br/>${f.skeptic}
+          <strong style="color:${f.disputed ? "var(--orange)" : "var(--ink)"};">Agent 2 (Risk Skeptic):</strong><br/>${f.skeptic}
         </div>
       `;
 
-      // Render Nielsen 10 Heuristics Matrix
       document.getElementById("heuristicsMatrix").innerHTML = NIELSEN_10.map(h => {
         const matched = state.findings.find(item => item.heuristic.startsWith(h.id + ":"));
         const cls = matched ? (matched.disputed ? "flagged" : "passed") : "";
@@ -1537,11 +1562,11 @@ Each item MUST have:
         </div>
         <div class="stat-box">
           <div style="font-size:0.78rem; color:var(--ink-muted); font-weight:600;">Skeptic Risk Escalations</div>
-          <div class="display" style="font-size:1.65rem; font-weight:700; color:var(--accent); margin-top:4px;">${disputed}</div>
+          <div class="display" style="font-size:1.65rem; font-weight:700; color:var(--orange); margin-top:4px;">${disputed}</div>
         </div>
         <div class="stat-box">
           <div style="font-size:0.78rem; color:var(--ink-muted); font-weight:600;">Fixes Approved for Handoff</div>
-          <div class="display" style="font-size:1.65rem; font-weight:700; color:var(--sage); margin-top:4px;">${verified}</div>
+          <div class="display" style="font-size:1.65rem; font-weight:700; color:var(--green); margin-top:4px;">${verified}</div>
         </div>
       `;
 
@@ -1551,7 +1576,7 @@ Each item MUST have:
           <div style="padding:14px 0; border-bottom:1px solid var(--line);">
             <span class="heuristic-pill">${f.heuristic}</span>
             <div style="display:flex; justify-content:space-between; align-items:center; gap:8px;">
-              <strong>${f.id} — ${f.marker}</strong>
+              <strong>${f.id}: ${f.marker}</strong>
               <span class="badge ${f.verified ? "pass" : "flag"}">
                 ${f.verified ? "✓ Approved for Dev Handoff" : "Pending Designer Approval"}
               </span>
@@ -1575,7 +1600,7 @@ Each item MUST have:
 
     function exportMarkdown() {
       const lines = [
-        `# VerityUX — Nielsen 10-Heuristic Evaluation & Fix Summary`,
+        `# VerityUX: Nielsen 10-Heuristic Evaluation & Fix Summary`,
         `- **Screen Evaluated:** ${state.screenTitle}`,
         `- **Evaluation Engine:** ${state.engineMode}`,
         `- **Exported:** ${new Date().toLocaleString()}`,
@@ -1583,7 +1608,7 @@ Each item MUST have:
         `## Heuristic Findings & Actionable Fixes`
       ];
       state.findings.forEach(f => {
-        lines.push(`### ${f.id} — ${f.marker} (${f.heuristic}) [${f.verified ? "APPROVED" : "PENDING"}]`);
+        lines.push(`### ${f.id}: ${f.marker} (${f.heuristic}) [${f.verified ? "APPROVED" : "PENDING"}]`);
         lines.push(`- **Recommended Fix:** ${f.fixAction}`);
         lines.push(`- **Agent 1 (UX Auditor):** ${f.auditor}`);
         lines.push(`- **Agent 2 (Risk Skeptic):** ${f.skeptic}`);
@@ -1597,7 +1622,6 @@ Each item MUST have:
       a.click();
     }
 
-    updateAiBadge();
     selectShowcaseSpot(0);
     renderAll();
   </script>
