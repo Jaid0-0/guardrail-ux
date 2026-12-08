@@ -3,34 +3,34 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>Clover — Dual-Agent Luxury Authentication</title>
+  <title>VerityUX — Two-Agent UI/UX Audit</title>
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Playfair+Display:ital,wght@0,600;0,700;1,600&family=JetBrains+Mono:wght@500;600&display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=JetBrains+Mono:wght@500;600&display=swap" rel="stylesheet">
   <style>
     :root {
-      --bg: #f7f6f2;
+      --bg: #f8f9fb;
       --surface: #ffffff;
-      --forest: #113326;
-      --forest-hover: #194736;
-      --forest-soft: #eef4f1;
-      --obsidian: #121413;
-      --ink: #181a19;
-      --ink-soft: #525754;
-      --ink-muted: #7b807d;
-      --gold: #b89352;
-      --gold-soft: #f9f5ec;
-      --gold-line: #e6d8bc;
-      --line: #e4e2db;
-      --danger: #9f2d2d;
-      --danger-soft: #fdf2f2;
-      --danger-line: #f3cccc;
-      --safe: #1a5c3a;
-      --safe-soft: #eef7f2;
-      --safe-line: #c4e2d2;
-      --radius: 16px;
-      --shadow-sm: 0 1px 3px rgba(18, 20, 19, 0.04);
-      --shadow-md: 0 18px 40px -12px rgba(17, 51, 38, 0.12);
+      --ink: #111315;
+      --ink-soft: #4b5563;
+      --ink-muted: #6b7280;
+      --accent: #1d4ed8;
+      --accent-hover: #1e40af;
+      --accent-soft: #eff6ff;
+      --accent-line: #bfdbfe;
+      --line: #e5e7eb;
+      --danger: #b91c1c;
+      --danger-soft: #fef2f2;
+      --danger-line: #fecaca;
+      --safe: #15803d;
+      --safe-soft: #f0fdf4;
+      --safe-line: #bbf7d0;
+      --warn: #b45309;
+      --warn-soft: #fffbeb;
+      --warn-line: #fde68a;
+      --radius: 14px;
+      --shadow-sm: 0 1px 3px rgba(17, 19, 21, 0.05);
+      --shadow-md: 0 20px 40px -15px rgba(17, 19, 21, 0.12);
     }
 
     * { box-sizing: border-box; }
@@ -45,8 +45,7 @@
       -webkit-font-smoothing: antialiased;
     }
 
-    h1, h2, .serif { font-family: "Playfair Display", Georgia, serif; letter-spacing: -0.01em; }
-    h3 { font-family: "Inter", sans-serif; letter-spacing: -0.02em; }
+    h1, h2, h3 { letter-spacing: -0.025em; }
     .mono { font-family: "JetBrains Mono", monospace; }
 
     /* Top Navigation */
@@ -54,7 +53,7 @@
       position: sticky;
       top: 0;
       z-index: 50;
-      background: rgba(247, 246, 242, 0.9);
+      background: rgba(248, 249, 251, 0.92);
       backdrop-filter: blur(12px);
       border-bottom: 1px solid var(--line);
       padding: 14px 32px;
@@ -67,19 +66,18 @@
       display: flex;
       align-items: center;
       gap: 10px;
-      font-family: "Playfair Display", serif;
-      font-weight: 700;
-      font-size: 1.25rem;
-      color: var(--forest);
+      font-weight: 800;
+      font-size: 1.15rem;
+      color: var(--ink);
       cursor: pointer;
+      letter-spacing: -0.03em;
     }
     .logo-mark {
-      width: 32px; height: 32px;
+      width: 30px; height: 30px;
       border-radius: 8px;
-      background: var(--forest);
+      background: var(--ink);
       display: flex; align-items: center; justify-content: center;
-      color: var(--gold);
-      border: 1px solid rgba(184, 147, 82, 0.35);
+      color: #fff;
     }
 
     .stepper { display: flex; align-items: center; gap: 6px; }
@@ -107,48 +105,36 @@
       display: flex; align-items: center; justify-content: center;
     }
     .step-pill.active {
-      background: var(--forest-soft);
-      color: var(--forest);
-      border-color: #c8dcd2;
+      background: var(--accent-soft);
+      color: var(--accent);
+      border-color: var(--accent-line);
     }
-    .step-pill.active .num { background: var(--forest); color: #fff; }
+    .step-pill.active .num { background: var(--accent); color: #fff; }
     .step-pill.done { color: var(--safe); }
     .step-pill.done .num { background: var(--safe); color: #fff; }
-
-    .role-pill { display: flex; align-items: center; gap: 8px; font-size: 0.78rem; color: var(--ink-soft); }
-    .role-pill select {
-      border: 1px solid var(--line);
-      background: #fff;
-      border-radius: 8px;
-      padding: 6px 10px;
-      font-size: 0.78rem;
-      font-weight: 600;
-      color: var(--ink);
-      cursor: pointer;
-    }
 
     /* Main Container */
     main {
       flex: 1;
       width: 100%;
-      max-width: 1180px;
+      max-width: 1160px;
       margin: 0 auto;
       padding: 40px 24px 72px;
     }
-    .page { display: none; animation: fadeIn 0.25s ease; }
+    .page { display: none; animation: fadeIn 0.22s ease; }
     .page.active { display: block; }
     @keyframes fadeIn {
-      from { opacity: 0; transform: translateY(8px); }
+      from { opacity: 0; transform: translateY(6px); }
       to { opacity: 1; transform: translateY(0); }
     }
 
-    /* Buttons — Unified Forest & Obsidian */
+    /* Buttons */
     .btn {
       display: inline-flex;
       align-items: center;
       justify-content: center;
       gap: 8px;
-      padding: 12px 22px;
+      padding: 11px 20px;
       border-radius: 10px;
       font-size: 0.88rem;
       font-weight: 600;
@@ -158,23 +144,23 @@
       color: var(--ink);
       transition: all 0.15s ease;
     }
-    .btn:hover { background: #f0eee8; transform: translateY(-1px); }
+    .btn:hover { background: #f3f4f6; }
     .btn-primary {
-      background: var(--forest);
+      background: var(--accent);
       color: #fff;
-      border-color: var(--forest);
-      box-shadow: 0 8px 20px -6px rgba(17, 51, 38, 0.45);
+      border-color: var(--accent);
+      box-shadow: 0 6px 16px -4px rgba(29, 78, 216, 0.35);
     }
-    .btn-primary:hover { background: var(--forest-hover); }
-    .btn-gold {
-      background: var(--gold-soft);
-      color: #7a5d28;
-      border-color: var(--gold-line);
+    .btn-primary:hover { background: var(--accent-hover); }
+    .btn-dark {
+      background: var(--ink);
+      color: #fff;
+      border-color: var(--ink);
     }
-    .btn-gold:hover { background: #f2ead8; }
+    .btn-dark:hover { background: #26292e; }
 
     /* ========================================== */
-    /* PAGE 0: LUXURY INTERACTIVE LANDING         */
+    /* PAGE 0: INTERACTIVE LANDING                */
     /* ========================================== */
     .hero-grid {
       display: grid;
@@ -189,22 +175,20 @@
       display: inline-flex;
       align-items: center;
       gap: 8px;
-      padding: 6px 14px;
+      padding: 5px 12px;
       border-radius: 999px;
-      background: var(--gold-soft);
-      border: 1px solid var(--gold-line);
-      color: #7d6029;
+      background: var(--accent-soft);
+      border: 1px solid var(--accent-line);
+      color: var(--accent);
       font-size: 0.76rem;
       font-weight: 700;
-      letter-spacing: 0.04em;
-      text-transform: uppercase;
       margin-bottom: 18px;
     }
     .hero-title {
-      font-size: 3rem;
-      line-height: 1.08;
+      font-size: 2.85rem;
+      line-height: 1.1;
       margin: 0 0 18px;
-      color: var(--obsidian);
+      font-weight: 800;
     }
     .hero-sub {
       font-size: 1.02rem;
@@ -214,22 +198,20 @@
     }
     .hero-actions { display: flex; gap: 12px; flex-wrap: wrap; }
 
-    /* Interactive Hero Phone Mockup */
-    .phone-stage {
-      position: relative;
+    /* Interactive Hero UI Preview */
+    .preview-stage {
       display: flex;
       flex-direction: column;
       align-items: center;
     }
-    .demo-toggle {
+    .mode-toggle {
       display: inline-flex;
-      background: #eae7df;
+      background: #e5e7eb;
       padding: 4px;
       border-radius: 999px;
       margin-bottom: 16px;
-      border: 1px solid var(--line);
     }
-    .demo-toggle button {
+    .mode-toggle button {
       border: none;
       background: transparent;
       padding: 6px 14px;
@@ -240,94 +222,92 @@
       cursor: pointer;
       transition: all 0.15s;
     }
-    .demo-toggle button.active {
-      background: var(--forest);
+    .mode-toggle button.active {
+      background: var(--ink);
       color: #fff;
-      box-shadow: 0 2px 8px rgba(17, 51, 38, 0.25);
+      box-shadow: 0 2px 6px rgba(0,0,0,0.15);
     }
 
-    .phone-frame {
-      width: 310px;
-      background: var(--obsidian);
-      border-radius: 36px;
-      padding: 12px;
-      box-shadow: 0 28px 60px -15px rgba(18, 20, 19, 0.35);
-      border: 2px solid #2b2f2d;
-      position: relative;
-    }
-    .phone-screen {
-      background: #1a1d1c;
-      border-radius: 26px;
+    .browser-card {
+      width: 100%;
+      max-width: 440px;
+      background: #fff;
+      border: 1px solid var(--line);
+      border-radius: 18px;
+      box-shadow: var(--shadow-md);
       overflow: hidden;
-      position: relative;
-      height: 390px;
-      display: flex;
-      flex-direction: column;
-      justify-content: space-between;
-      padding: 16px;
     }
-    .phone-top {
+    .browser-bar {
+      background: #f3f4f6;
+      padding: 10px 14px;
       display: flex;
-      justify-content: space-between;
       align-items: center;
-      color: rgba(255,255,255,0.75);
-      font-size: 0.7rem;
-      font-family: "JetBrains Mono", monospace;
+      justify-content: space-between;
+      border-bottom: 1px solid var(--line);
+      font-size: 0.72rem;
+      color: var(--ink-muted);
     }
-    .live-dot {
-      width: 7px; height: 7px; border-radius: 50%; background: var(--gold);
-      display: inline-block; margin-right: 5px;
-      animation: blink 1.6s infinite;
-    }
-    @keyframes blink { 0%,100% { opacity: 1; } 50% { opacity: 0.3; } }
+    .dots { display: flex; gap: 5px; }
+    .dots span { width: 8px; height: 8px; border-radius: 50%; background: #d1d5db; }
 
-    .viewfinder-box {
+    .mock-app {
+      padding: 20px;
       position: relative;
-      margin: 8px 0;
-      border-radius: 14px;
-      overflow: hidden;
-      background: #231b15;
-      height: 195px;
-      display: flex;
-      align-items: center;
-      justify-content: center;
     }
-    .scan-line {
-      position: absolute;
-      left: 12px; right: 12px;
-      height: 2px;
-      background: linear-gradient(90deg, transparent, var(--gold), transparent);
-      animation: scanMove 2.6s ease-in-out infinite;
-    }
-    @keyframes scanMove {
-      0%, 100% { top: 18%; }
-      50% { top: 82%; }
-    }
-
-    .floating-verdict {
-      background: rgba(255, 255, 255, 0.96);
-      backdrop-filter: blur(8px);
-      border-radius: 14px;
-      padding: 12px 14px;
-      border: 1px solid var(--gold-line);
-      box-shadow: 0 12px 24px rgba(0,0,0,0.28);
-    }
-    .verdict-row {
+    .mock-row {
       display: flex;
       justify-content: space-between;
       align-items: center;
-      margin-bottom: 6px;
+      padding: 10px 12px;
+      background: var(--bg);
+      border: 1px solid var(--line);
+      border-radius: 10px;
+      margin-bottom: 12px;
+      font-size: 0.82rem;
     }
-    .verdict-badge {
+    .mock-btn-group {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 10px;
+      margin-top: 14px;
+      padding: 8px;
+      border-radius: 10px;
+      border: 2px dashed transparent;
+      transition: all 0.2s;
+    }
+    .mock-btn-group.flagged {
+      border-color: var(--danger);
+      background: var(--danger-soft);
+    }
+    .mock-btn {
+      padding: 9px;
+      border-radius: 8px;
+      font-size: 0.78rem;
+      font-weight: 600;
+      text-align: center;
+      background: var(--accent);
+      color: #fff;
+    }
+
+    .verdict-strip {
+      padding: 14px 18px;
+      border-top: 1px solid var(--line);
+      background: var(--bg);
+      font-size: 0.8rem;
+      line-height: 1.45;
+    }
+    .badge {
+      display: inline-block;
       font-size: 0.72rem;
       font-weight: 700;
       padding: 3px 9px;
       border-radius: 999px;
     }
-    .verdict-badge.pass { background: var(--safe-soft); color: var(--safe); }
-    .verdict-badge.flag { background: var(--danger-soft); color: var(--danger); }
+    .badge.pass { background: var(--safe-soft); color: var(--safe); }
+    .badge.flag { background: var(--danger-soft); color: var(--danger); }
+    .badge.warn { background: var(--warn-soft); color: var(--warn); }
 
-    /* SECTION 2: INTERACTIVE FORENSIC AUDIT SHOWCASE */
+    /* SECTION 2: INTERACTIVE DEBATE SHOWCASE */
     .showcase-section {
       margin-top: 56px;
       padding-top: 48px;
@@ -341,63 +321,58 @@
       margin-bottom: 24px;
       flex-wrap: wrap;
     }
-    .section-head h2 { margin: 0 0 6px; font-size: 2rem; color: var(--obsidian); }
-    .section-head p { margin: 0; color: var(--ink-soft); font-size: 0.94rem; max-width: 560px; }
+    .section-head h2 { margin: 0 0 6px; font-size: 1.85rem; }
+    .section-head p { margin: 0; color: var(--ink-soft); font-size: 0.94rem; max-width: 600px; }
 
-    .forensic-grid {
+    .debate-grid {
       display: grid;
-      grid-template-columns: 1.15fr 0.85fr;
+      grid-template-columns: 1.1fr 0.9fr;
       gap: 24px;
       align-items: stretch;
     }
-    @media (max-width: 880px) { .forensic-grid { grid-template-columns: 1fr; } }
+    @media (max-width: 880px) { .debate-grid { grid-template-columns: 1fr; } }
 
-    .blueprint-card {
-      background: var(--obsidian);
-      border-radius: 20px;
-      padding: 22px;
-      position: relative;
+    .canvas-card {
+      background: #181b20;
+      border-radius: 18px;
+      padding: 20px;
       color: #fff;
-      overflow: hidden;
-      border: 1px solid #2b2f2d;
-      box-shadow: var(--shadow-md);
       display: flex;
       flex-direction: column;
       justify-content: space-between;
+      box-shadow: var(--shadow-md);
     }
-    .hotspot-stage {
+    .ui-stage {
       position: relative;
-      width: 100%;
+      background: #ffffff;
+      color: var(--ink);
       border-radius: 12px;
-      overflow: hidden;
-      background: #1b1714;
-      border: 1px solid #302a25;
+      padding: 20px;
+      margin: 12px 0;
     }
-    .callout-dot {
+    .hotspot {
       position: absolute;
       transform: translate(-50%, -50%);
-      display: flex;
-      align-items: center;
-      gap: 6px;
       padding: 5px 11px;
       border-radius: 999px;
-      font-size: 0.74rem;
+      font-size: 0.72rem;
       font-weight: 700;
       cursor: pointer;
-      border: 1.5px solid #fff;
-      box-shadow: 0 6px 16px rgba(0,0,0,0.45);
-      transition: transform 0.15s ease;
+      border: 2px solid #fff;
+      box-shadow: 0 6px 14px rgba(0,0,0,0.28);
+      transition: transform 0.15s;
     }
-    .callout-dot:hover { transform: translate(-50%, -50%) scale(1.06); }
-    .callout-dot.pass { background: var(--forest); color: #fff; }
-    .callout-dot.warn { background: var(--danger); color: #fff; }
-    .callout-dot.active { outline: 3px solid var(--gold); }
+    .hotspot:hover { transform: translate(-50%, -50%) scale(1.06); }
+    .hotspot.pass { background: var(--safe); color: #fff; }
+    .hotspot.warn { background: var(--warn); color: #fff; }
+    .hotspot.flag { background: var(--danger); color: #fff; }
+    .hotspot.active { outline: 3px solid var(--accent); }
 
-    .debate-card {
-      background: var(--surface);
+    .debate-panel {
+      background: #fff;
       border: 1px solid var(--line);
-      border-radius: 20px;
-      padding: 26px;
+      border-radius: 18px;
+      padding: 24px;
       display: flex;
       flex-direction: column;
       justify-content: space-between;
@@ -412,13 +387,17 @@
       border: 1px solid var(--line);
       background: var(--bg);
     }
-    .agent-box.analyst { border-left: 4px solid var(--forest); }
-    .agent-box.skeptic { border-left: 4px solid var(--gold); background: var(--gold-soft); border-color: var(--gold-line); }
-    .agent-box.skeptic.alert { border-left-color: var(--danger); background: var(--danger-soft); border-color: var(--danger-line); }
+    .agent-box.auditor { border-left: 4px solid var(--accent); }
+    .agent-box.skeptic { border-left: 4px solid var(--ink); }
+    .agent-box.skeptic.alert {
+      border-left-color: var(--danger);
+      background: var(--danger-soft);
+      border-color: var(--danger-line);
+    }
 
     /* GUIDED STEPS COMMON */
     .step-header { text-align: center; max-width: 640px; margin: 0 auto 32px; }
-    .step-header h1 { margin: 0 0 8px; font-size: 2.1rem; color: var(--obsidian); }
+    .step-header h1 { margin: 0 0 8px; font-size: 2rem; }
     .step-header p { margin: 0; color: var(--ink-soft); font-size: 0.95rem; }
 
     .step-footer {
@@ -452,19 +431,19 @@
       align-items: center;
       transition: all 0.15s;
     }
-    .preset-option:hover { border-color: var(--gold); }
-    .preset-option.selected { border-color: var(--forest); background: var(--forest-soft); }
-    .preset-thumb {
-      width: 52px; height: 52px;
+    .preset-option:hover { border-color: var(--accent-line); }
+    .preset-option.selected { border-color: var(--accent); background: var(--accent-soft); }
+    .preset-icon {
+      width: 46px; height: 46px;
       border-radius: 10px;
-      background: var(--forest);
-      color: var(--gold);
+      background: var(--ink);
+      color: #fff;
       display: flex; align-items: center; justify-content: center;
       flex-shrink: 0;
     }
 
     .dropzone {
-      border: 2px dashed #cfc9bc;
+      border: 2px dashed #cbd5e1;
       border-radius: 14px;
       padding: 32px 20px;
       text-align: center;
@@ -472,43 +451,44 @@
       cursor: pointer;
       display: block;
     }
-    .dropzone:hover { border-color: var(--forest); background: var(--forest-soft); }
+    .dropzone:hover { border-color: var(--accent); background: var(--accent-soft); }
     .upload-preview { margin-top: 14px; border-radius: 10px; overflow: hidden; border: 1px solid var(--line); display: none; }
-    .upload-preview img { width: 100%; max-height: 170px; object-fit: contain; background: var(--obsidian); display: block; }
+    .upload-preview img { width: 100%; max-height: 170px; object-fit: contain; background: var(--ink); display: block; }
 
-    /* LOADING TRANSITION */
+    /* LOADING */
     .pipeline-loader { display: none; text-align: center; padding: 72px 20px; }
     .pipeline-loader.active { display: block; }
 
-    /* STEP 2 AUDIT */
+    /* STEP 2 */
     .audit-layout { display: grid; grid-template-columns: 1.1fr 0.9fr; gap: 24px; align-items: start; }
     @media (max-width: 900px) { .audit-layout { grid-template-columns: 1fr; } }
     .pin {
       position: absolute;
-      width: 30px; height: 30px;
+      width: 28px; height: 28px;
       border-radius: 50%;
       background: var(--danger);
       color: #fff;
       font-family: "JetBrains Mono", monospace;
-      font-size: 0.78rem;
+      font-size: 0.76rem;
       font-weight: 700;
       display: flex; align-items: center; justify-content: center;
       border: 2.5px solid #fff;
       cursor: pointer;
       transform: translate(-50%, -50%);
-      box-shadow: 0 4px 12px rgba(0,0,0,0.4);
+      box-shadow: 0 4px 10px rgba(0,0,0,0.35);
     }
-    .pin.safe { background: var(--forest); }
-    .pin.active { transform: translate(-50%, -50%) scale(1.22); outline: 3px solid var(--gold); }
+    .pin.safe { background: var(--safe); }
+    .pin.warn { background: var(--warn); }
+    .pin.active { transform: translate(-50%, -50%) scale(1.22); outline: 3px solid var(--accent); }
 
     .pin-tabs { display: flex; gap: 8px; margin-bottom: 14px; flex-wrap: wrap; }
     .pin-tab {
       padding: 6px 12px; border-radius: 8px; border: 1px solid var(--line);
       background: #fff; font-size: 0.78rem; font-weight: 600; cursor: pointer;
     }
-    .pin-tab.active { background: var(--forest); color: #fff; border-color: var(--forest); }
+    .pin-tab.active { background: var(--ink); color: #fff; border-color: var(--ink); }
 
-    /* STEP 3 SIGN-OFF */
+    /* STEP 3 */
     .signoff-card {
       background: #fff;
       border: 1px solid var(--line);
@@ -516,20 +496,20 @@
       padding: 20px 24px;
       margin-bottom: 14px;
     }
-    .signoff-card.verified { border-color: var(--safe-line); background: #f8fcf9; }
+    .signoff-card.verified { border-color: var(--safe-line); background: #f8fdf9; }
     .progress-track { height: 8px; background: var(--line); border-radius: 999px; overflow: hidden; margin-bottom: 24px; }
-    .progress-fill { height: 100%; background: var(--forest); transition: width 0.25s ease; }
+    .progress-fill { height: 100%; background: var(--accent); transition: width 0.25s ease; }
 
     input[type="text"] {
       width: 100%; padding: 10px 12px; border: 1px solid var(--line);
       border-radius: 8px; font-size: 0.85rem; font-family: inherit;
     }
 
-    /* STEP 4 CERTIFICATE */
-    .cert-banner {
-      background: var(--forest);
+    /* STEP 4 */
+    .report-banner {
+      background: var(--ink);
       color: #fff;
-      border-radius: 18px;
+      border-radius: 16px;
       padding: 28px 32px;
       display: flex;
       justify-content: space-between;
@@ -537,7 +517,6 @@
       gap: 20px;
       flex-wrap: wrap;
       margin-bottom: 24px;
-      border: 1px solid rgba(184, 147, 82, 0.4);
     }
   </style>
 </head>
@@ -547,287 +526,239 @@
   <nav class="topbar">
     <div class="logo" onclick="goToStep(0)">
       <div class="logo-mark">
-        <svg width="18" height="18" viewBox="0 0 24 24" fill="currentColor">
-          <path d="M12 2a4 4 0 0 0-3.5 5.9A4 4 0 0 0 2 11.5a4 4 0 0 0 6.5 3.1A4 4 0 0 0 12 21a4 4 0 0 0 3.5-6.4A4 4 0 0 0 22 11.5a4 4 0 0 0-6.5-3.6A4 4 0 0 0 12 2z"/>
+        <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round">
+          <polyline points="4 6 12 19 20 6"></polyline>
         </svg>
       </div>
-      Clover
+      VerityUX
     </div>
 
     <div class="stepper">
-      <button class="step-pill" id="pill-1" onclick="goToStep(1)"><span class="num">1</span> Select Item</button>
+      <button class="step-pill" id="pill-1" onclick="goToStep(1)"><span class="num">1</span> Upload Design</button>
       <button class="step-pill" id="pill-2" onclick="goToStep(2)"><span class="num">2</span> Agent Debate</button>
-      <button class="step-pill" id="pill-3" onclick="goToStep(3)"><span class="num">3</span> Expert Sign-Off</button>
-      <button class="step-pill" id="pill-4" onclick="goToStep(4)"><span class="num">4</span> Certificate</button>
+      <button class="step-pill" id="pill-3" onclick="goToStep(3)"><span class="num">3</span> Sign-Off</button>
+      <button class="step-pill" id="pill-4" onclick="goToStep(4)"><span class="num">4</span> Report</button>
     </div>
 
-    <div class="role-pill">
-      <span>Reviewer:</span>
-      <select id="roleSelect" onchange="updateRole(this.value)">
-        <option value="Senior Luxury Authenticator">Senior Authenticator</option>
-        <option value="Intake Specialist">Intake Specialist</option>
-      </select>
-    </div>
+    <button class="btn btn-primary" style="padding:8px 16px; font-size:0.82rem;" onclick="goToStep(1)">
+      Start Audit
+    </button>
   </nav>
 
   <main>
 
     <!-- ========================================== -->
-    <!-- PAGE 0: INTERACTIVE LUXURY LANDING         -->
+    <!-- PAGE 0: INTERACTIVE LANDING                -->
     <!-- ========================================== -->
     <section id="step-0" class="page active">
       <div class="hero-grid">
         <div>
-          <div class="eyebrow">Adversarial Dual-Agent Authentication</div>
-          <h1 class="hero-title">Luxury verification that argues with itself before you trust it.</h1>
+          <div class="eyebrow">Two-Agent UI/UX Evaluation</div>
+          <h1 class="hero-title">Catch UX flaws before your users do.</h1>
           <p class="hero-sub">
-            Single-model AI suffers from confirmation bias. Clover pairs an <strong>Authentication Analyst</strong> against a <strong>Counterfeit Skeptic</strong>—stress-testing every stitch, stamp, and serial number, and escalating disagreements to a human expert.
+            Single-model AI reviews often miss subtle edge cases. VerityUX pairs a <strong>UX Auditor</strong> with a <strong>Risk Skeptic</strong> to test any web or mobile screen—and flags high-stakes disagreements for a human designer.
           </p>
           <div class="hero-actions">
-            <button class="btn btn-primary" onclick="goToStep(1)">Start Guided Audit &rarr;</button>
-            <button class="btn btn-gold" onclick="document.getElementById('forensicShowcase').scrollIntoView({behavior:'smooth'})">
-              Try Live Forensic Sample
+            <button class="btn btn-primary" onclick="goToStep(1)">Start Free Audit &rarr;</button>
+            <button class="btn" onclick="document.getElementById('debateShowcase').scrollIntoView({behavior:'smooth'})">
+              Try Live Example
             </button>
           </div>
         </div>
 
-        <!-- Interactive Product UI Phone Mockup -->
-        <div class="phone-stage">
-          <div class="demo-toggle">
-            <button id="heroBtnAuth" class="active" onclick="setHeroMode('auth')">Authentic Scan</button>
-            <button id="heroBtnFake" onclick="setHeroMode('fake')">Superfake Red Flag</button>
+        <!-- Interactive Hero Preview -->
+        <div class="preview-stage">
+          <div class="mode-toggle">
+            <button id="heroBtnSingle" onclick="setHeroMode('single')">Single-Agent Check</button>
+            <button id="heroBtnDual" class="active" onclick="setHeroMode('dual')">VerityUX Two-Agent</button>
           </div>
 
-          <div class="phone-frame">
-            <div class="phone-screen">
-              <div class="phone-top">
-                <span><span class="live-dot"></span>CLOVER LENS 4.2x</span>
-                <span id="heroCoords">ISO 100 &middot; MACRO</span>
+          <div class="browser-card">
+            <div class="browser-bar">
+              <div class="dots"><span></span><span></span><span></span></div>
+              <span class="mono">patient-portal.app/refill</span>
+              <span>Mobile</span>
+            </div>
+
+            <div class="mock-app">
+              <div style="font-weight:700; font-size:0.95rem; margin-bottom:4px;">Confirm Prescription Change</div>
+              <div style="font-size:0.78rem; color:var(--ink-soft); margin-bottom:14px;">Review your updated medication before submitting.</div>
+
+              <div class="mock-row">
+                <span><strong>Metformin</strong></span>
+                <span style="color:var(--ink-soft);">500 mg &middot; Twice daily</span>
               </div>
 
-              <!-- Live Viewfinder SVG -->
-              <div class="viewfinder-box">
-                <svg viewBox="0 0 260 175" width="100%" height="100%" xmlns="http://www.w3.org/2000/svg">
-                  <!-- Subtle pebbled leather texture -->
-                  <rect width="260" height="175" fill="#261e18"/>
-                  <g fill="#312720" opacity="0.55">
-                    <circle cx="24" cy="24" r="3"/><circle cx="52" cy="18" r="2.5"/><circle cx="88" cy="30" r="3"/>
-                    <circle cx="210" cy="26" r="3"/><circle cx="236" cy="48" r="2.5"/><circle cx="32" cy="144" r="3"/>
-                    <circle cx="198" cy="148" r="3"/><circle cx="232" cy="134" r="2.5"/>
-                  </g>
-                  <!-- Saddle Stitching Top -->
-                  <g stroke="#c9a86a" stroke-width="2" stroke-linecap="round">
-                    <line x1="22" y1="22" x2="34" y2="18"/><line x1="46" y1="22" x2="58" y2="18"/>
-                    <line x1="70" y1="22" x2="82" y2="18"/><line x1="94" y1="22" x2="106" y2="18"/>
-                    <line x1="118" y1="22" x2="130" y2="18"/><line x1="142" y1="22" x2="154" y2="18"/>
-                    <line x1="166" y1="22" x2="178" y2="18"/><line x1="190" y1="22" x2="202" y2="18"/>
-                    <line x1="214" y1="22" x2="226" y2="18"/>
-                  </g>
-                  <!-- Gold Foil Heat Stamp -->
-                  <text id="heroStampText" x="130" y="88" text-anchor="middle" font-family="Playfair Display, serif" font-size="19" letter-spacing="4" fill="#d9b978">MAISON PARIS</text>
-                  <text id="heroSubStamp" x="130" y="109" text-anchor="middle" font-family="Inter, sans-serif" font-size="8.5" letter-spacing="2.5" fill="#c9a86a">MADE IN FRANCE</text>
-                  <!-- Viewfinder Corner Brackets -->
-                  <g id="heroBrackets" stroke="#d9b978" stroke-width="2" fill="none">
-                    <path d="M44 58 L44 46 L56 46"/><path d="M216 58 L216 46 L204 46"/>
-                    <path d="M44 122 L44 134 L56 134"/><path d="M216 122 L216 134 L204 134"/>
-                  </g>
-                </svg>
-                <div class="scan-line"></div>
+              <div id="heroBtnGroup" class="mock-btn-group flagged">
+                <div class="mock-btn">Cancel Request</div>
+                <div class="mock-btn">Confirm Dosage</div>
               </div>
+            </div>
 
-              <!-- Floating Verdict Card -->
-              <div class="floating-verdict">
-                <div class="verdict-row">
-                  <strong id="heroVerdictTitle" style="font-size:0.84rem; color:var(--obsidian);">Verified Authentic</strong>
-                  <span id="heroVerdictBadge" class="verdict-badge pass">98% Consensus</span>
-                </div>
-                <div id="heroVerdictSub" style="font-size:0.74rem; color:var(--ink-soft); line-height:1.4;">
-                  Analyst &amp; Skeptic agree: foil kerning (0.42mm) and 18&deg; saddle stitch match archive.
-                </div>
+            <div class="verdict-strip">
+              <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:6px;">
+                <strong id="heroVerdictTitle">Skeptic Flagged High-Risk Flaw</strong>
+                <span id="heroVerdictBadge" class="badge flag">Needs Human Review</span>
+              </div>
+              <div id="heroVerdictDesc" style="color:var(--ink-soft);">
+                <strong>Agent 2 (Skeptic):</strong> "Cancel" and "Confirm" use the exact same blue button style side-by-side—high risk of accidental tap on a medical action.
               </div>
             </div>
           </div>
         </div>
       </div>
 
-      <!-- SECTION 2: SHOW, DON'T TELL — INTERACTIVE FORENSIC REPORT -->
-      <div id="forensicShowcase" class="showcase-section">
+      <!-- SECTION 2: INTERACTIVE TWO-AGENT DEBATE -->
+      <div id="debateShowcase" class="showcase-section">
         <div class="section-head">
           <div>
-            <h2>See the Two-Agent Debate in Action</h2>
-            <p>Click any forensic marker on the zoomed-in handbag schematic below to inspect how Agent 1 (Analyst) and Agent 2 (Skeptic) evaluate the exact same macro detail.</p>
+            <h2>See how the two agents debate a real screen</h2>
+            <p>Click any marker on this sample medical portal screen to see how Agent 1 (UX Auditor) and Agent 2 (Risk Skeptic) evaluate the same UI element.</p>
           </div>
-          <span class="mono" style="font-size:0.76rem; color:var(--ink-muted);">SAMPLE AUDIT #CLV-8841</span>
+          <span class="mono" style="font-size:0.76rem; color:var(--ink-muted);">EXAMPLE: MEDICAL PATIENT PORTAL</span>
         </div>
 
-        <div class="forensic-grid">
-          <!-- Left: Zoomed-in Interactive Schematic -->
-          <div class="blueprint-card">
-            <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:14px;">
-              <span class="mono" style="font-size:0.74rem; color:var(--gold);">MACRO INSPECTION &middot; TOGO CALFSKIN &amp; PALLADIUM CLASP</span>
-              <span style="font-size:0.74rem; color:#9ca3af;">Click markers to inspect</span>
+        <div class="debate-grid">
+          <!-- Left: Interactive Sample UI -->
+          <div class="canvas-card">
+            <div style="display:flex; justify-content:space-between; font-size:0.76rem; color:#9ca3af;">
+              <span class="mono">SCREENSHOT PREVIEW</span>
+              <span>Click a marker to inspect</span>
             </div>
 
-            <div class="hotspot-stage">
-              <svg viewBox="0 0 560 300" width="100%" height="auto" xmlns="http://www.w3.org/2000/svg" style="display:block;">
-                <!-- Leather Background -->
-                <rect width="560" height="300" fill="#211b17"/>
-                <!-- Subtle grid -->
-                <path d="M0 75 H560 M0 150 H560 M0 225 H560 M140 0 V300 M280 0 V300 M420 0 V300" stroke="#ffffff" stroke-opacity="0.04" stroke-width="1"/>
-                <!-- Saddle Stitch Line -->
-                <g stroke="#d4b475" stroke-width="3" stroke-linecap="round">
-                  <line x1="36" y1="62" x2="54" y2="54"/><line x1="72" y1="62" x2="90" y2="54"/>
-                  <line x1="108" y1="62" x2="126" y2="54"/><line x1="144" y1="62" x2="162" y2="54"/>
-                  <line x1="180" y1="62" x2="198" y2="54"/><line x1="216" y1="62" x2="234" y2="54"/>
-                  <line x1="252" y1="62" x2="270" y2="54"/><line x1="288" y1="62" x2="306" y2="54"/>
-                  <line x1="324" y1="62" x2="342" y2="54"/><line x1="360" y1="62" x2="378" y2="54"/>
-                  <line x1="396" y1="62" x2="414" y2="54"/><line x1="432" y1="62" x2="450" y2="54"/>
-                  <line x1="468" y1="62" x2="486" y2="54"/><line x1="504" y1="62" x2="522" y2="54"/>
-                </g>
-                <!-- Heat Stamp -->
-                <text x="280" y="136" text-anchor="middle" font-family="Playfair Display, serif" font-size="24" letter-spacing="6" fill="#e2c68b">MAISON PARIS</text>
-                <text x="280" y="160" text-anchor="middle" font-family="Inter, sans-serif" font-size="11" letter-spacing="3.5" fill="#c9a86a">MADE IN FRANCE</text>
-                <!-- Metal Clasp Plate -->
-                <rect x="175" y="198" width="210" height="58" rx="6" fill="url(#metalGrad)" stroke="#9ca3af" stroke-width="1.5"/>
-                <defs>
-                  <linearGradient id="metalGrad" x1="0" y1="0" x2="1" y2="1">
-                    <stop offset="0%" stop-color="#e5e7eb"/><stop offset="50%" stop-color="#cbd5e1"/><stop offset="100%" stop-color="#94a3b8"/>
-                  </linearGradient>
-                </defs>
-                <circle cx="195" cy="227" r="6" fill="#64748b"/>
-                <circle cx="365" cy="227" r="6" fill="#64748b"/>
-                <text x="280" y="231" text-anchor="middle" font-family="JetBrains Mono, monospace" font-size="11" letter-spacing="2" fill="#334155">PARIS &middot; 2024</text>
-              </svg>
+            <div class="ui-stage">
+              <div style="display:flex; justify-content:space-between; align-items:center; border-bottom:1px solid var(--line); padding-bottom:12px; margin-bottom:14px;">
+                <div>
+                  <div style="font-weight:700; font-size:0.95rem;">My Medications</div>
+                  <div style="font-size:0.74rem; color:#9ca3af;">Last updated today at 9:15 AM</div>
+                </div>
+                <div style="font-size:0.74rem; font-weight:600; color:var(--accent);">+ Add New</div>
+              </div>
 
-              <!-- Interactive Callout Markers -->
-              <button class="callout-dot pass active" id="spot-0" style="left:26%; top:20%;" onclick="selectShowcaseSpot(0)">
-                Stitch Angle: Pass
+              <div style="padding:12px; border:1px solid var(--line); border-radius:10px; margin-bottom:12px;">
+                <div style="font-weight:600; font-size:0.86rem;">Lisinopril 10mg</div>
+                <div style="font-size:0.76rem; color:var(--ink-soft); margin-top:2px;">Take 1 tablet by mouth every morning</div>
+              </div>
+
+              <div style="display:flex; gap:10px; margin-top:16px;">
+                <div style="flex:1; text-align:center; padding:9px; border-radius:8px; background:var(--accent); color:#fff; font-size:0.78rem; font-weight:600;">Stop Medication</div>
+                <div style="flex:1; text-align:center; padding:9px; border-radius:8px; background:var(--accent); color:#fff; font-size:0.78rem; font-weight:600;">Request Refill</div>
+              </div>
+
+              <!-- Clickable Hotspots -->
+              <button class="hotspot warn active" id="spot-0" style="left:28%; top:24%;" onclick="selectShowcaseSpot(0)">
+                1. Low Contrast
               </button>
-              <button class="callout-dot pass" id="spot-1" style="left:50%; top:47%;" onclick="selectShowcaseSpot(1)">
-                Font Kerning: Pass
+              <button class="hotspot pass" id="spot-1" style="left:70%; top:53%;" onclick="selectShowcaseSpot(1)">
+                2. Clear Dosage
               </button>
-              <button class="callout-dot warn" id="spot-2" style="left:62%; top:76%;" onclick="selectShowcaseSpot(2)">
-                Clasp Bevel: Disputed
+              <button class="hotspot flag" id="spot-2" style="left:48%; top:84%;" onclick="selectShowcaseSpot(2)">
+                3. Disputed Buttons
               </button>
             </div>
 
-            <div style="margin-top:14px; display:flex; justify-content:space-between; font-size:0.76rem; color:#a8aba9;">
-              <span>2 markers in consensus</span>
-              <span style="color:#f5b7b1;">1 marker escalated to human expert</span>
+            <div style="display:flex; justify-content:space-between; font-size:0.76rem; color:#9ca3af;">
+              <span>2 items in agreement</span>
+              <span style="color:#fca5a5;">1 item escalated to designer</span>
             </div>
           </div>
 
-          <!-- Right: Live Analyst vs Skeptic Readout -->
-          <div class="debate-card" id="showcaseDebateBox"></div>
+          <!-- Right: Live Debate Panel -->
+          <div class="debate-panel" id="showcaseDebateBox"></div>
         </div>
       </div>
     </section>
 
     <!-- ========================================== -->
-    <!-- PAGE 1: STEP 1 — SELECT OR UPLOAD ITEM     -->
+    <!-- PAGE 1: STEP 1 — UPLOAD OR SELECT DESIGN   -->
     <!-- ========================================== -->
     <section id="step-1" class="page">
       <div class="step-header">
-        <h1>Step 1: Select an Item to Authenticate</h1>
-        <p>Choose a sample luxury case study or upload your own macro photo to run the Analyst vs. Skeptic audit.</p>
+        <h1>Step 1: Choose or Upload a Design</h1>
+        <p>Test VerityUX on one of our built-in examples or upload any web/mobile screenshot or Figma export.</p>
       </div>
 
       <div class="select-grid">
         <div class="card">
-          <h3 style="margin:0 0 14px; font-size:1rem;">Option A: Archive Case Studies</h3>
-          <div class="preset-option selected" id="opt-bag" onclick="selectPreset('bag')">
-            <div class="preset-thumb">
-              <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M6 2L3 6v14a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2V6l-3-4z"/><line x1="3" y1="6" x2="21" y2="6"/><path d="M16 10a4 4 0 0 1-8 0"/></svg>
+          <h3 style="margin:0 0 14px; font-size:1rem;">Option A: Sample Interfaces</h3>
+
+          <div class="preset-option selected" id="opt-medical" onclick="selectPreset('medical')">
+            <div class="preset-icon">
+              <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M22 12h-4l-3 9L9 3l-3 9H2"/></svg>
             </div>
             <div>
-              <strong style="display:block; font-size:0.92rem;">Birkin 30 — Togo Calfskin</strong>
-              <span style="font-size:0.8rem; color:var(--ink-soft);">High-grade superfake test with disputed clasp engraving</span>
+              <strong style="display:block; font-size:0.92rem;">Patient Portal — Medication Refill</strong>
+              <span style="font-size:0.8rem; color:var(--ink-soft);">Medical UX example with high-stakes button &amp; readability checks</span>
             </div>
           </div>
 
-          <div class="preset-option" id="opt-watch" onclick="selectPreset('watch')">
-            <div class="preset-thumb" style="background:var(--obsidian);">
-              <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="7"/><polyline points="12 9 12 12 13.5 13.5"/><path d="M16.51 17.35l-.35 3.83a2 2 0 0 1-2 1.82H9.83a2 2 0 0 1-2-1.82l-.35-3.83m.01-10.7l.35-3.83A2 2 0 0 1 9.83 1h4.35a2 2 0 0 1 2 1.82l.35 3.83"/></svg>
+          <div class="preset-option" id="opt-saas" onclick="selectPreset('saas')">
+            <div class="preset-icon" style="background:var(--accent);">
+              <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="2" y="3" width="20" height="14" rx="2"/><line x1="8" y1="21" x2="16" y2="21"/><line x1="12" y1="17" x2="12" y2="21"/></svg>
             </div>
             <div>
-              <strong style="display:block; font-size:0.92rem;">Submariner Date 126610LN</strong>
-              <span style="font-size:0.8rem; color:var(--ink-soft);">Dial rehaut alignment &amp; cyclops magnification audit</span>
+              <strong style="display:block; font-size:0.92rem;">SaaS Checkout — Plan Upgrade</strong>
+              <span style="font-size:0.8rem; color:var(--ink-soft);">General UX example testing billing clarity and accidental clicks</span>
             </div>
           </div>
         </div>
 
         <div class="card">
-          <h3 style="margin:0 0 14px; font-size:1rem;">Option B: Upload Your Own Photo</h3>
+          <h3 style="margin:0 0 14px; font-size:1rem;">Option B: Upload Your Own Screen</h3>
           <label class="dropzone">
-            <svg width="30" height="30" viewBox="0 0 24 24" fill="none" stroke="#113326" stroke-width="1.8" style="margin-bottom:8px;"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="17 8 12 3 7 8"/><line x1="12" y1="3" x2="12" y2="15"/></svg>
-            <div style="font-weight:600; font-size:0.9rem;">Click to upload PNG or JPG macro photo</div>
-            <div style="font-size:0.78rem; color:var(--ink-muted); margin-top:4px;">Heat stamp, serial plate, dial, or stitching close-up</div>
+            <svg width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="#1d4ed8" stroke-width="2" style="margin-bottom:8px;"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="17 8 12 3 7 8"/><line x1="12" y1="3" x2="12" y2="15"/></svg>
+            <div style="font-weight:600; font-size:0.9rem;">Click to upload PNG or JPG</div>
+            <div style="font-size:0.78rem; color:var(--ink-muted); margin-top:4px;">Web app, mobile screen, or Figma frame export</div>
             <input type="file" accept="image/*" style="display:none;" onchange="handleUpload(event)" />
           </label>
           <div id="uploadPreviewBox" class="upload-preview">
-            <img id="uploadPreviewImg" alt="Uploaded item preview" />
+            <img id="uploadPreviewImg" alt="Uploaded design preview" />
           </div>
         </div>
       </div>
 
       <div class="step-footer">
         <button class="btn" onclick="goToStep(0)">&larr; Back to Home</button>
-        <button class="btn btn-primary" onclick="runAnimatedAudit()">Run Adversarial Audit &rarr;</button>
+        <button class="btn btn-primary" onclick="runAnimatedAudit()">Run Two-Agent Audit &rarr;</button>
       </div>
     </section>
 
     <!-- ========================================== -->
-    <!-- ANIMATED TWO-AGENT DEBATE LOADER           -->
+    <!-- ANIMATED TWO-AGENT LOADER                  -->
     <!-- ========================================== -->
     <section id="step-loading" class="pipeline-loader">
-      <svg width="64" height="64" viewBox="0 0 64 64" fill="none">
-        <circle cx="32" cy="32" r="28" stroke="#e4e2db" stroke-width="5"/>
-        <path d="M32 4 A28 28 0 0 1 60 32" stroke="#113326" stroke-width="5" stroke-linecap="round"/>
+      <svg width="56" height="56" viewBox="0 0 64 64" fill="none">
+        <circle cx="32" cy="32" r="28" stroke="#e5e7eb" stroke-width="5"/>
+        <path d="M32 4 A28 28 0 0 1 60 32" stroke="#1d4ed8" stroke-width="5" stroke-linecap="round"/>
       </svg>
-      <h2 id="loaderTitle" style="margin:20px 0 8px;">Agent 1 (Authentication Analyst) inspecting markers...</h2>
-      <p id="loaderSub" style="color:var(--ink-soft);">Measuring stitch angle, font kerning, and material grain against archive references</p>
+      <h2 id="loaderTitle" style="margin:18px 0 8px;">Agent 1 (UX Auditor) scanning layout &amp; hierarchy...</h2>
+      <p id="loaderSub" style="color:var(--ink-soft);">Checking contrast, spacing, labels, and standard usability patterns</p>
     </section>
 
     <!-- ========================================== -->
-    <!-- PAGE 2: STEP 2 — ADVERSARIAL AUDIT         -->
+    <!-- PAGE 2: STEP 2 — AGENT DEBATE              -->
     <!-- ========================================== -->
     <section id="step-2" class="page">
       <div class="step-header">
-        <h1>Step 2: Analyst vs. Skeptic Findings</h1>
-        <p>Click any numbered pin to inspect where Agent 1 and Agent 2 agree—and where the Skeptic forced human escalation.</p>
+        <h1>Step 2: Auditor vs. Skeptic Findings</h1>
+        <p>Click any pin to see where Agent 1 and Agent 2 agree—and where the Skeptic escalated an issue for your review.</p>
       </div>
 
       <div class="audit-layout">
         <div>
-          <div class="blueprint-card" style="padding:16px;">
-            <div style="position:relative; border-radius:10px; overflow:hidden; background:#1b1714;">
-              <div id="auditBuiltInGraphic">
-                <svg viewBox="0 0 560 300" width="100%" height="auto" style="display:block;">
-                  <rect width="560" height="300" fill="#211b17"/>
-                  <g stroke="#d4b475" stroke-width="3" stroke-linecap="round">
-                    <line x1="40" y1="62" x2="58" y2="54"/><line x1="80" y1="62" x2="98" y2="54"/>
-                    <line x1="120" y1="62" x2="138" y2="54"/><line x1="160" y1="62" x2="178" y2="54"/>
-                    <line x1="200" y1="62" x2="218" y2="54"/><line x1="240" y1="62" x2="258" y2="54"/>
-                    <line x1="280" y1="62" x2="298" y2="54"/><line x1="320" y1="62" x2="338" y2="54"/>
-                    <line x1="360" y1="62" x2="378" y2="54"/><line x1="400" y1="62" x2="418" y2="54"/>
-                    <line x1="440" y1="62" x2="458" y2="54"/><line x1="480" y1="62" x2="498" y2="54"/>
-                  </g>
-                  <text id="auditSvgTitle" x="280" y="138" text-anchor="middle" font-family="Playfair Display, serif" font-size="24" letter-spacing="6" fill="#e2c68b">MAISON PARIS</text>
-                  <rect x="175" y="196" width="210" height="56" rx="6" fill="#cbd5e1" stroke="#94a3b8" stroke-width="1.5"/>
-                  <text x="280" y="229" text-anchor="middle" font-family="JetBrains Mono, monospace" font-size="11" letter-spacing="2" fill="#334155">SERIAL &middot; ARCHIVE</text>
-                </svg>
-              </div>
-              <img id="auditUploadedImg" alt="Uploaded Item" style="display:none; width:100%; max-height:340px; object-fit:contain; background:#121413;" />
+          <div class="canvas-card" style="padding:16px;">
+            <div style="position:relative; border-radius:10px; overflow:hidden; background:#fff;">
+              <div id="auditBuiltInGraphic" style="padding:24px; color:var(--ink); min-height:260px;"></div>
+              <img id="auditUploadedImg" alt="Uploaded Screen" style="display:none; width:100%; max-height:340px; object-fit:contain; background:#111315;" />
               <div id="auditPinLayer"></div>
             </div>
           </div>
 
-          <!-- Consensus Donut -->
           <div class="card" style="margin-top:16px; display:flex; align-items:center; gap:18px; padding:18px 22px;">
-            <svg width="64" height="64" viewBox="0 0 42 42">
-              <circle cx="21" cy="21" r="15.915" fill="transparent" stroke="#eef7f2" stroke-width="5"></circle>
-              <circle id="donutArc" cx="21" cy="21" r="15.915" fill="transparent" stroke="#9f2d2d" stroke-width="5" stroke-dasharray="33 67" stroke-dashoffset="25"></circle>
-              <text id="donutPct" x="21" y="23.5" text-anchor="middle" font-size="9" font-weight="700" fill="#181a19">33%</text>
+            <svg width="60" height="60" viewBox="0 0 42 42">
+              <circle cx="21" cy="21" r="15.915" fill="transparent" stroke="#f0fdf4" stroke-width="5"></circle>
+              <circle id="donutArc" cx="21" cy="21" r="15.915" fill="transparent" stroke="#b91c1c" stroke-width="5" stroke-dasharray="33 67" stroke-dashoffset="25"></circle>
+              <text id="donutPct" x="21" y="23.5" text-anchor="middle" font-size="9" font-weight="700" fill="#111315">33%</text>
             </svg>
             <div>
               <strong style="font-size:0.92rem;">Agent Disagreement Rate</strong>
@@ -843,22 +774,22 @@
       </div>
 
       <div class="step-footer">
-        <button class="btn" onclick="goToStep(1)">&larr; Change Item</button>
-        <button class="btn btn-primary" onclick="goToStep(3)">Proceed to Expert Sign-Off &rarr;</button>
+        <button class="btn" onclick="goToStep(1)">&larr; Change Design</button>
+        <button class="btn btn-primary" onclick="goToStep(3)">Proceed to Sign-Off &rarr;</button>
       </div>
     </section>
 
     <!-- ========================================== -->
-    <!-- PAGE 3: STEP 3 — HUMAN EXPERT SIGN-OFF     -->
+    <!-- PAGE 3: STEP 3 — DESIGNER SIGN-OFF         -->
     <!-- ========================================== -->
     <section id="step-3" class="page">
       <div class="step-header">
-        <h1>Step 3: Human Expert Sign-Off</h1>
-        <p>Resolve any disputes raised by the Counterfeit Skeptic and record your final authentication rationale.</p>
+        <h1>Step 3: Designer Sign-Off</h1>
+        <p>Review each finding, resolve any disputes raised by the Risk Skeptic, and log your decision.</p>
       </div>
 
       <div style="display:flex; justify-content:space-between; font-size:0.84rem; font-weight:600; margin-bottom:8px;">
-        <span>Verification Progress</span>
+        <span>Review Progress</span>
         <span id="signoffProgressLabel">0 of 3 Signed Off</span>
       </div>
       <div class="progress-track"><div class="progress-fill" id="signoffProgressBar" style="width:0%;"></div></div>
@@ -866,35 +797,35 @@
       <div id="signoffList"></div>
 
       <div class="step-footer">
-        <button class="btn" onclick="goToStep(2)">&larr; Back to Agent Debate</button>
-        <button class="btn btn-primary" onclick="goToStep(4)">Issue Final Certificate &rarr;</button>
+        <button class="btn" onclick="goToStep(2)">&larr; Back to Findings</button>
+        <button class="btn btn-primary" onclick="goToStep(4)">Generate Final Report &rarr;</button>
       </div>
     </section>
 
     <!-- ========================================== -->
-    <!-- PAGE 4: STEP 4 — CERTIFICATE & EXPORT      -->
+    <!-- PAGE 4: STEP 4 — FINAL REPORT & EXPORT     -->
     <!-- ========================================== -->
     <section id="step-4" class="page">
-      <div class="cert-banner">
+      <div class="report-banner">
         <div>
-          <div class="mono" style="font-size:0.74rem; color:var(--gold); letter-spacing:0.08em;">CLOVER FORENSIC CERTIFICATE</div>
-          <h2 id="certTitle" style="margin:6px 0 4px; font-size:1.85rem;">Birkin 30 — Togo Calfskin</h2>
-          <div id="certMeta" style="font-size:0.84rem; color:#d1ddd7;"></div>
+          <div class="mono" style="font-size:0.74rem; color:#93c5fd; letter-spacing:0.06em;">VERITYUX AUDIT REPORT</div>
+          <h2 id="reportTitle" style="margin:6px 0 4px; font-size:1.75rem;">Patient Portal — Medication Refill</h2>
+          <div id="reportMeta" style="font-size:0.84rem; color:#d1d5db;"></div>
         </div>
         <div style="text-align:right;">
-          <div class="mono" style="font-size:0.72rem; color:var(--gold);">EXPERT SIGN-OFF</div>
-          <div id="certScore" style="font-size:1.75rem; font-weight:700;">100%</div>
+          <div class="mono" style="font-size:0.72rem; color:#93c5fd;">SIGNED OFF</div>
+          <div id="reportScore" style="font-size:1.75rem; font-weight:700;">100%</div>
         </div>
       </div>
 
-      <div class="card" id="certTable"></div>
+      <div class="card" id="reportTable"></div>
 
       <div class="step-footer">
         <button class="btn" onclick="goToStep(3)">&larr; Edit Sign-Offs</button>
         <div style="display:flex; gap:10px; flex-wrap:wrap;">
           <button class="btn" onclick="window.print()">Print / Save PDF</button>
-          <button class="btn btn-primary" onclick="exportMarkdown()">Download Audit (.md)</button>
-          <button class="btn btn-gold" onclick="goToStep(0)">New Audit</button>
+          <button class="btn btn-primary" onclick="exportMarkdown()">Download Report (.md)</button>
+          <button class="btn btn-dark" onclick="goToStep(0)">New Audit</button>
         </div>
       </div>
     </section>
@@ -904,109 +835,130 @@
   <script>
     const SHOWCASE_SPOTS = [
       {
-        title: "Saddle Stitch Angle (18° Slant)",
-        status: "Consensus: Pass",
-        isDisputed: false,
-        analyst: "Detected uniform 18.2° hand-stitched saddle slant with waxed linen thread density matching Paris workshop specifications.",
-        skeptic: "Checked for machine-lockstitch uniformity (a common superfake tell). Natural hand-tension variance confirmed. No anomaly found."
+        title: "Timestamp Contrast Ratio",
+        status: "Agreement · Minor Fix",
+        type: "warn",
+        auditor: "The 'Last updated' subtitle uses light gray (#9ca3af) on white, falling below WCAG AA contrast (2.5:1 instead of 4.5:1).",
+        skeptic: "Confirmed. Low contrast is especially risky for older patients or low-light viewing. Darken to #4b5563."
       },
       {
-        title: "Gold Foil Heat-Stamp Kerning",
-        status: "Consensus: Pass",
-        isDisputed: false,
-        analyst: "Letter spacing (0.42mm) and shallow foil impression depth align with 2022–2025 Togo calfskin archive references.",
-        skeptic: "Inspected foil bleed along leather grain peaks. Zero pooling or haloing detected under 4x macro. Cleared."
+        title: "Dosage & Frequency Copy",
+        status: "Agreement · Pass",
+        type: "pass",
+        auditor: "Drug name, strength (10mg), and schedule ('every morning') are clearly grouped with readable typography.",
+        skeptic: "Checked for ambiguous abbreviations (like 'QD' or 'BID'). Plain-English instructions are used. No risk found."
       },
       {
-        title: "Palladium Clasp Micro-Engraving",
-        status: "Disputed — Escalated to Human",
-        isDisputed: true,
-        analyst: "Font family and placement on the palladium plate match standard factory templates (Confidence: 87%).",
-        skeptic: "BLOCKED AUTO-APPROVAL: Laser-etch bevel shows slightly sharper inner corners than traditional hand-stamped dies—a known Grade-A superfake marker. Mandatory human loupe inspection required."
+        title: "Identical Destructive & Primary Buttons",
+        status: "Disputed · Escalated to Designer",
+        type: "flag",
+        auditor: "Both buttons are evenly spaced, properly aligned, and meet 44px mobile touch-target guidelines.",
+        skeptic: "BLOCKED AUTO-APPROVAL: 'Stop Medication' and 'Request Refill' share the exact same blue fill side-by-side. A distracted patient could accidentally cancel a vital prescription. Change 'Stop Medication' to a secondary/outlined style with a confirmation step."
       }
     ];
 
     const CASE_STUDIES = {
-      bag: {
-        title: "Birkin 30 — Togo Calfskin",
-        svgLabel: "MAISON PARIS",
+      medical: {
+        title: "Patient Portal — Medication Refill",
+        mockupHtml: `
+          <div style="font-weight:700; font-size:1rem; margin-bottom:4px;">My Medications</div>
+          <div style="font-size:0.76rem; color:#9ca3af; margin-bottom:16px;">Last updated today at 9:15 AM</div>
+          <div style="padding:12px; border:1px solid #e5e7eb; border-radius:10px; margin-bottom:16px;">
+            <div style="font-weight:600; font-size:0.88rem;">Lisinopril 10mg</div>
+            <div style="font-size:0.78rem; color:#4b5563;">Take 1 tablet by mouth every morning</div>
+          </div>
+          <div style="display:flex; gap:10px;">
+            <div style="flex:1; text-align:center; padding:10px; border-radius:8px; background:#1d4ed8; color:#fff; font-size:0.8rem; font-weight:600;">Stop Medication</div>
+            <div style="flex:1; text-align:center; padding:10px; border-radius:8px; background:#1d4ed8; color:#fff; font-size:0.8rem; font-weight:600;">Request Refill</div>
+          </div>
+        `,
         findings: [
           {
-            id: "CLV-01", pin: 1, x: 28, y: 20,
-            marker: "Saddle Stitch Geometry",
-            analyst: "18.2° slant angle and waxed linen thread match authentic hand-sewn reference.",
-            skeptic: "Verified natural hand-tension micro-variance; not machine-stitched. Consensus: Pass.",
-            disputed: false, confidence: 97, note: "", verified: false
+            id: "UX-01", pin: 1, x: 25, y: 22, type: "warn",
+            marker: "Low Subtitle Contrast",
+            auditor: "Subtitle text falls below WCAG AA contrast standards.",
+            skeptic: "Agreed. Darken gray text so older patients can read update times clearly.",
+            disputed: false, note: "", verified: false
           },
           {
-            id: "CLV-02", pin: 2, x: 50, y: 46,
-            marker: "Heat-Stamp Font Kerning",
-            analyst: "Foil depth and serif kerning match 2024 archive benchmarks.",
-            skeptic: "No foil bleed across Togo pebble grain. Consensus: Pass.",
-            disputed: false, confidence: 95, note: "", verified: false
+            id: "UX-02", pin: 2, x: 68, y: 52, type: "safe",
+            marker: "Clear Dosage Instructions",
+            auditor: "Medication name and daily schedule are well-structured and readable.",
+            skeptic: "No confusing medical shorthand detected. Cleared.",
+            disputed: false, note: "", verified: false
           },
           {
-            id: "CLV-03", pin: 3, x: 60, y: 75,
-            marker: "Hardware Clasp Engraving",
-            analyst: "Engraving placement and font weight appear consistent (87% confidence).",
-            skeptic: "DISPUTED: Inner letter bevels resemble CNC laser-etching used in high-tier superfakes. Escalated for mandatory human sign-off.",
-            disputed: true, confidence: 64, note: "", verified: false
+            id: "UX-03", pin: 3, x: 50, y: 82, type: "flag",
+            marker: "Conflicting Button Hierarchy",
+            auditor: "Buttons are aligned and meet standard touch-target sizing.",
+            skeptic: "DISPUTED: 'Stop Medication' and 'Request Refill' look identical. High risk of accidental cancellation—requires human designer fix.",
+            disputed: true, note: "", verified: false
           }
         ]
       },
-      watch: {
-        title: "Submariner Date 126610LN",
-        svgLabel: "GENEVE · CHRONO",
+      saas: {
+        title: "SaaS Checkout — Plan Upgrade",
+        mockupHtml: `
+          <div style="font-weight:700; font-size:1rem; margin-bottom:4px;">Upgrade to Pro Plan</div>
+          <div style="font-size:0.78rem; color:#4b5563; margin-bottom:16px;">$29/month billed annually ($348 today)</div>
+          <div style="padding:12px; border:1px solid #e5e7eb; border-radius:10px; margin-bottom:16px; font-size:0.8rem;">
+            <label style="display:flex; align-items:center; gap:8px;">
+              <input type="checkbox" checked disabled /> Include Priority Support (+$15/mo)
+            </label>
+          </div>
+          <div style="text-align:center; padding:10px; border-radius:8px; background:#1d4ed8; color:#fff; font-size:0.82rem; font-weight:600;">Continue</div>
+        `,
         findings: [
           {
-            id: "CLV-11", pin: 1, x: 35, y: 45,
-            marker: "Rehaut Crown Alignment",
-            analyst: "Laser-etched crown aligns cleanly with 12 o'clock minute marker.",
-            skeptic: "Checked engraving depth and reflection angle; matches genuine 904L steel finish. Consensus: Pass.",
-            disputed: false, confidence: 96, note: "", verified: false
+            id: "UX-11", pin: 1, x: 35, y: 24, type: "safe",
+            marker: "Transparent Annual Total",
+            auditor: "Both monthly rate and total upfront charge ($348) are clearly stated.",
+            skeptic: "No hidden fee ambiguity found. Cleared.",
+            disputed: false, note: "", verified: false
           },
           {
-            id: "CLV-12", pin: 2, x: 64, y: 74,
-            marker: "Cyclops 2.5x Magnification",
-            analyst: "Date font and anti-reflective tint appear within normal tolerance.",
-            skeptic: "DISPUTED: Magnification measures closer to 2.1x with slight blue-hue glare—common on replica crystals. Escalated to human watchmaker.",
-            disputed: true, confidence: 68, note: "", verified: false
+            id: "UX-12", pin: 2, x: 50, y: 55, type: "flag",
+            marker: "Pre-Checked Paid Add-On",
+            auditor: "Checkbox layout is clean and properly aligned with the label.",
+            skeptic: "DISPUTED: Paid add-on (+$15/mo) is pre-checked by default (dark pattern). High risk of accidental billing and user distrust.",
+            disputed: true, note: "", verified: false
           }
         ]
       }
     };
 
     let state = {
-      preset: "bag",
-      role: "Senior Luxury Authenticator",
+      preset: "medical",
       customImage: null,
       activePin: 0,
-      findings: JSON.parse(JSON.stringify(CASE_STUDIES.bag.findings))
+      findings: JSON.parse(JSON.stringify(CASE_STUDIES.medical.findings))
     };
 
-    /* Hero Interactive Toggle */
+    /* Hero Toggle */
     function setHeroMode(mode) {
-      document.getElementById("heroBtnAuth").classList.toggle("active", mode === "auth");
-      document.getElementById("heroBtnFake").classList.toggle("active", mode === "fake");
+      document.getElementById("heroBtnSingle").classList.toggle("active", mode === "single");
+      document.getElementById("heroBtnDual").classList.toggle("active", mode === "dual");
+      const group = document.getElementById("heroBtnGroup");
       const badge = document.getElementById("heroVerdictBadge");
-      if (mode === "auth") {
-        document.getElementById("heroVerdictTitle").textContent = "Verified Authentic";
-        badge.textContent = "98% Consensus";
-        badge.className = "verdict-badge pass";
-        document.getElementById("heroVerdictSub").textContent =
-          "Analyst & Skeptic agree: foil kerning (0.42mm) and 18° saddle stitch match archive.";
-        document.getElementById("heroBrackets").setAttribute("stroke", "#d9b978");
+
+      if (mode === "single") {
+        group.classList.remove("flagged");
+        document.getElementById("heroVerdictTitle").textContent = "Looks Good (1-Agent)";
+        badge.textContent = "Passed";
+        badge.className = "badge pass";
+        document.getElementById("heroVerdictDesc").innerHTML =
+          "<strong>Single AI:</strong> Clean layout, good spacing, and legible typography. Ready to ship.";
       } else {
-        document.getElementById("heroVerdictTitle").textContent = "Escalated to Expert";
-        badge.textContent = "Agents Disagree";
-        badge.className = "verdict-badge flag";
-        document.getElementById("heroVerdictSub").textContent =
-          "Skeptic overruled Analyst: detected laser-etched bevel on hardware clasp.";
-        document.getElementById("heroBrackets").setAttribute("stroke", "#dc2626");
+        group.classList.add("flagged");
+        document.getElementById("heroVerdictTitle").textContent = "Skeptic Flagged High-Risk Flaw";
+        badge.textContent = "Needs Human Review";
+        badge.className = "badge flag";
+        document.getElementById("heroVerdictDesc").innerHTML =
+          "<strong>Agent 2 (Skeptic):</strong> \"Cancel\" and \"Confirm\" use the exact same blue button style side-by-side—high risk of accidental tap on a medical action.";
       }
     }
 
-    /* Section 2 Interactive Forensic Showcase */
+    /* Section 2 Interactive Debate */
     function selectShowcaseSpot(idx) {
       for (let i = 0; i < 3; i++) {
         document.getElementById("spot-" + i).classList.toggle("active", i === idx);
@@ -1016,25 +968,25 @@
         <div>
           <div style="display:flex; justify-content:space-between; align-items:center; gap:8px; flex-wrap:wrap; margin-bottom:8px;">
             <strong style="font-size:1.05rem;">${s.title}</strong>
-            <span class="verdict-badge ${s.isDisputed ? "flag" : "pass"}">${s.status}</span>
+            <span class="badge ${s.type}">${s.status}</span>
           </div>
-          <div class="agent-box analyst">
-            <strong style="color:var(--forest);">Agent 1 &middot; Authentication Analyst</strong><br/>
-            ${s.analyst}
+          <div class="agent-box auditor">
+            <strong style="color:var(--accent);">Agent 1 &middot; UX Auditor</strong><br/>
+            ${s.auditor}
           </div>
-          <div class="agent-box skeptic ${s.isDisputed ? "alert" : ""}">
-            <strong style="color:${s.isDisputed ? "var(--danger)" : "#7a5d28"};">Agent 2 &middot; Counterfeit Skeptic</strong><br/>
+          <div class="agent-box skeptic ${s.type === "flag" ? "alert" : ""}">
+            <strong style="color:${s.type === "flag" ? "var(--danger)" : "var(--ink)"};">Agent 2 &middot; Risk Skeptic</strong><br/>
             ${s.skeptic}
           </div>
         </div>
         <div style="margin-top:20px; padding-top:14px; border-top:1px solid var(--line); display:flex; justify-content:space-between; align-items:center;">
-          <span style="font-size:0.8rem; color:var(--ink-muted);">Want to run this on your own item?</span>
+          <span style="font-size:0.8rem; color:var(--ink-muted);">Test this on your own UI screenshot</span>
           <button class="btn btn-primary" style="padding:8px 14px; font-size:0.8rem;" onclick="goToStep(1)">Start Audit &rarr;</button>
         </div>
       `;
     }
 
-    /* Guided Multi-Page Navigation */
+    /* Navigation */
     function goToStep(num) {
       document.querySelectorAll(".page").forEach(p => p.classList.remove("active"));
       document.getElementById("step-loading").classList.remove("active");
@@ -1049,18 +1001,13 @@
       renderAll();
     }
 
-    function updateRole(val) {
-      state.role = val;
-      renderAll();
-    }
-
     function selectPreset(key) {
       state.preset = key;
       state.customImage = null;
       state.activePin = 0;
       state.findings = JSON.parse(JSON.stringify(CASE_STUDIES[key].findings));
-      document.getElementById("opt-bag").classList.toggle("selected", key === "bag");
-      document.getElementById("opt-watch").classList.toggle("selected", key === "watch");
+      document.getElementById("opt-medical").classList.toggle("selected", key === "medical");
+      document.getElementById("opt-saas").classList.toggle("selected", key === "saas");
       document.getElementById("uploadPreviewBox").style.display = "none";
     }
 
@@ -1072,8 +1019,8 @@
         state.customImage = ev.target.result;
         document.getElementById("uploadPreviewImg").src = ev.target.result;
         document.getElementById("uploadPreviewBox").style.display = "block";
-        document.getElementById("opt-bag").classList.remove("selected");
-        document.getElementById("opt-watch").classList.remove("selected");
+        document.getElementById("opt-medical").classList.remove("selected");
+        document.getElementById("opt-saas").classList.remove("selected");
       };
       reader.readAsDataURL(file);
     }
@@ -1081,11 +1028,11 @@
     function runAnimatedAudit() {
       document.querySelectorAll(".page").forEach(p => p.classList.remove("active"));
       document.getElementById("step-loading").classList.add("active");
-      document.getElementById("loaderTitle").textContent = "Agent 1 (Authentication Analyst) inspecting markers...";
-      document.getElementById("loaderSub").textContent = "Measuring stitch angle, font kerning, and material grain against archive references";
+      document.getElementById("loaderTitle").textContent = "Agent 1 (UX Auditor) scanning layout & hierarchy...";
+      document.getElementById("loaderSub").textContent = "Checking contrast, spacing, labels, and standard usability patterns";
       setTimeout(() => {
-        document.getElementById("loaderTitle").textContent = "Agent 2 (Counterfeit Skeptic) challenging findings...";
-        document.getElementById("loaderSub").textContent = "Searching for Grade-A superfake tells and checking for confirmation bias";
+        document.getElementById("loaderTitle").textContent = "Agent 2 (Risk Skeptic) stress-testing for user errors...";
+        document.getElementById("loaderSub").textContent = "Looking for ambiguous buttons, dark patterns, and accidental clicks";
       }, 850);
       setTimeout(() => goToStep(2), 1650);
     }
@@ -1096,10 +1043,6 @@
     }
 
     function toggleVerify(idx) {
-      if (state.role !== "Senior Luxury Authenticator") {
-        alert("Switch Reviewer (top-right) to 'Senior Authenticator' to approve sign-offs.");
-        return;
-      }
       state.findings[idx].verified = !state.findings[idx].verified;
       renderAll();
     }
@@ -1118,11 +1061,11 @@
       } else {
         builtIn.style.display = "block";
         img.style.display = "none";
-        document.getElementById("auditSvgTitle").textContent = CASE_STUDIES[state.preset].svgLabel;
+        builtIn.innerHTML = CASE_STUDIES[state.preset].mockupHtml;
       }
 
       document.getElementById("auditPinLayer").innerHTML = state.findings.map((f, idx) => `
-        <div class="pin ${f.disputed ? "" : "safe"} ${idx === state.activePin ? "active" : ""}"
+        <div class="pin ${f.type} ${idx === state.activePin ? "active" : ""}"
              style="left:${f.x}%; top:${f.y}%;" onclick="selectPin(${idx})">${f.pin}</div>
       `).join("");
 
@@ -1132,7 +1075,7 @@
       document.getElementById("donutArc").setAttribute("stroke-dasharray", `${pct} ${100 - pct}`);
       document.getElementById("donutPct").textContent = pct + "%";
       document.getElementById("disagreementSummary").textContent =
-        `${disputed} of ${total} markers disputed by the Skeptic and escalated for human review.`;
+        `${disputed} of ${total} findings disputed by the Risk Skeptic and flagged for human review.`;
 
       document.getElementById("pinTabs").innerHTML = state.findings.map((f, idx) => `
         <button class="pin-tab ${idx === state.activePin ? "active" : ""}" onclick="selectPin(${idx})">
@@ -1144,18 +1087,15 @@
       document.getElementById("focusedFindingCard").innerHTML = `
         <div style="display:flex; justify-content:space-between; align-items:center; gap:8px; flex-wrap:wrap; margin-bottom:10px;">
           <strong style="font-size:1rem;">${f.id} &middot; ${f.marker}</strong>
-          <span class="verdict-badge ${f.disputed ? "flag" : "pass"}">
-            ${f.disputed ? "Disputed · Human Escalation" : "Consensus · Pass"}
+          <span class="badge ${f.disputed ? "flag" : (f.type === "warn" ? "warn" : "pass")}">
+            ${f.disputed ? "Disputed · Human Review" : "Agents Agree"}
           </span>
         </div>
-        <div class="agent-box analyst">
-          <strong style="color:var(--forest);">Agent 1 (Authentication Analyst):</strong><br/>${f.analyst}
+        <div class="agent-box auditor">
+          <strong style="color:var(--accent);">Agent 1 (UX Auditor):</strong><br/>${f.auditor}
         </div>
         <div class="agent-box skeptic ${f.disputed ? "alert" : ""}">
-          <strong style="color:${f.disputed ? "var(--danger)" : "#7a5d28"};">Agent 2 (Counterfeit Skeptic):</strong><br/>${f.skeptic}
-          <div class="mono" style="margin-top:6px; font-size:0.74rem; color:var(--ink-muted);">
-            Combined Confidence: ${f.confidence}%
-          </div>
+          <strong style="color:${f.disputed ? "var(--danger)" : "var(--ink)"};">Agent 2 (Risk Skeptic):</strong><br/>${f.skeptic}
         </div>
       `;
     }
@@ -1171,8 +1111,8 @@
           <div style="display:flex; justify-content:space-between; align-items:center; gap:12px; flex-wrap:wrap; margin-bottom:8px;">
             <div>
               <strong>Pin #${f.pin} &middot; ${f.marker}</strong>
-              <span style="margin-left:8px;" class="verdict-badge ${f.disputed ? "flag" : "pass"}">
-                ${f.disputed ? "Skeptic Disputed" : "Consensus"}
+              <span style="margin-left:8px;" class="badge ${f.disputed ? "flag" : "pass"}">
+                ${f.disputed ? "Skeptic Disputed" : "Agreement"}
               </span>
             </div>
             <button class="btn ${f.verified ? "btn-primary" : ""}" style="padding:8px 14px; font-size:0.8rem;" onclick="toggleVerify(${idx})">
@@ -1180,7 +1120,7 @@
             </button>
           </div>
           <p style="margin:0 0 10px; font-size:0.84rem; color:var(--ink-soft);">${f.skeptic}</p>
-          <input type="text" placeholder="Add authenticator note (e.g., 'Verified under 10x loupe — genuine die stamp')..." value="${f.note.replace(/"/g, "&quot;")}" oninput="updateNote(${idx}, this.value)" />
+          <input type="text" placeholder="Add designer note (e.g., 'Changed Stop button to outlined red style')..." value="${f.note.replace(/"/g, "&quot;")}" oninput="updateNote(${idx}, this.value)" />
         </div>
       `).join("");
     }
@@ -1188,25 +1128,25 @@
     function renderStep4() {
       const total = state.findings.length;
       const verified = state.findings.filter(f => f.verified).length;
-      document.getElementById("certTitle").textContent = CASE_STUDIES[state.preset].title;
-      document.getElementById("certMeta").textContent = `Reviewer: ${state.role} · ${new Date().toLocaleDateString()}`;
-      document.getElementById("certScore").textContent = Math.round((verified / total) * 100) + "%";
+      document.getElementById("reportTitle").textContent = state.customImage ? "Custom Uploaded Design" : CASE_STUDIES[state.preset].title;
+      document.getElementById("reportMeta").textContent = `Audited with VerityUX · ${new Date().toLocaleDateString()}`;
+      document.getElementById("reportScore").textContent = Math.round((verified / total) * 100) + "%";
 
-      document.getElementById("certTable").innerHTML = `
-        <h3 style="margin:0 0 14px; font-size:1rem;">Forensic Audit Record</h3>
+      document.getElementById("reportTable").innerHTML = `
+        <h3 style="margin:0 0 14px; font-size:1rem;">Audit Summary</h3>
         ${state.findings.map(f => `
           <div style="padding:14px 0; border-bottom:1px solid var(--line);">
             <div style="display:flex; justify-content:space-between; align-items:center; gap:8px;">
               <strong>${f.id} — ${f.marker}</strong>
-              <span class="verdict-badge ${f.disputed ? "flag" : "pass"}">
-                ${f.disputed ? "Escalated & Reviewed" : "Dual-Agent Consensus"}
+              <span class="badge ${f.disputed ? "flag" : "pass"}">
+                ${f.disputed ? "Escalated & Reviewed" : "Dual-Agent Agreement"}
               </span>
             </div>
             <div style="margin-top:6px; font-size:0.82rem; color:var(--ink-soft);">
               <strong>Skeptic Check:</strong> ${f.skeptic}
             </div>
             <div style="margin-top:4px; font-size:0.8rem; color:var(--ink-muted);">
-              <strong>Sign-Off:</strong> ${f.verified ? "✓ Verified" : "Pending"} &middot; <strong>Note:</strong> ${f.note || "None"}
+              <strong>Sign-Off:</strong> ${f.verified ? "✓ Approved" : "Pending"} &middot; <strong>Note:</strong> ${f.note || "None"}
             </div>
           </div>
         `).join("")}
@@ -1220,25 +1160,25 @@
     }
 
     function exportMarkdown() {
+      const title = state.customImage ? "Custom Uploaded Design" : CASE_STUDIES[state.preset].title;
       const lines = [
-        `# Clover Dual-Agent Authentication Report`,
-        `- **Item:** ${CASE_STUDIES[state.preset].title}`,
-        `- **Reviewer:** ${state.role}`,
+        `# VerityUX Two-Agent Audit Report`,
+        `- **Screen:** ${title}`,
         `- **Date:** ${new Date().toLocaleString()}`,
         ``,
-        `## Analyst vs. Skeptic Findings`
+        `## Auditor vs. Skeptic Findings`
       ];
       state.findings.forEach(f => {
-        lines.push(`### ${f.id} — ${f.marker} [${f.disputed ? "DISPUTED / ESCALATED" : "CONSENSUS PASS"}]`);
-        lines.push(`- **Agent 1 (Analyst):** ${f.analyst}`);
-        lines.push(`- **Agent 2 (Skeptic):** ${f.skeptic}`);
-        lines.push(`- **Human Sign-Off:** ${f.verified ? "Verified" : "Pending"} | **Note:** ${f.note || "None"}`);
+        lines.push(`### ${f.id} — ${f.marker} [${f.disputed ? "DISPUTED / ESCALATED" : "AGREEMENT"}]`);
+        lines.push(`- **Agent 1 (UX Auditor):** ${f.auditor}`);
+        lines.push(`- **Agent 2 (Risk Skeptic):** ${f.skeptic}`);
+        lines.push(`- **Designer Sign-Off:** ${f.verified ? "Approved" : "Pending"} | **Note:** ${f.note || "None"}`);
         lines.push(``);
       });
       const blob = new Blob([lines.join("\n")], { type: "text/markdown" });
       const a = document.createElement("a");
       a.href = URL.createObjectURL(blob);
-      a.download = "clover-authentication-report.md";
+      a.download = "verityux-audit-report.md";
       a.click();
     }
 
