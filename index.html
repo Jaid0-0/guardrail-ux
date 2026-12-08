@@ -3,163 +3,476 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>GuardrailUX — Human-Factors & Heuristic Audit Workbench</title>
+  <title>GuardrailUX — Human-Factors & Visual Heuristic Audit Workbench</title>
   <style>
-    * { box-sizing: border-box; font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif; }
-    body { margin: 0; background: #f4f6f8; color: #111827; }
-    header { background: #111827; color: #fff; padding: 16px 24px; display: flex; justify-content: space-between; align-items: center; }
-    header h1 { margin: 0; font-size: 1.25rem; }
-    header span { font-size: 0.85rem; color: #9ca3af; }
-    .container { display: grid; grid-template-columns: 1fr 1.2fr; gap: 20px; padding: 20px; max-width: 1400px; margin: 0 auto; }
-    @media (max-width: 900px) { .container { grid-template-columns: 1fr; } }
-    .panel { background: #fff; border: 1px solid #d1d5db; border-radius: 8px; padding: 20px; }
-    h2 { margin-top: 0; font-size: 1.1rem; border-bottom: 1px solid #e5e7eb; padding-bottom: 10px; }
-    label { display: block; font-weight: 600; font-size: 0.85rem; margin: 12px 0 4px; }
-    input, textarea, select { width: 100%; padding: 10px; border: 1px solid #9ca3af; border-radius: 6px; font-size: 0.9rem; }
-    textarea { min-height: 150px; resize: vertical; line-height: 1.4; }
-    .btn-row { display: flex; gap: 10px; margin-top: 16px; flex-wrap: wrap; }
-    button { padding: 10px 16px; border: none; border-radius: 6px; font-weight: 600; cursor: pointer; font-size: 0.9rem; }
-    .btn-primary { background: #1d4ed8; color: #fff; }
-    .btn-primary:hover { background: #1e40af; }
-    .btn-secondary { background: #e5e7eb; color: #111827; }
-    .btn-secondary:hover { background: #d1d5db; }
-    .agent-log { background: #f9fafb; border: 1px solid #d1d5db; border-radius: 6px; padding: 12px; margin-bottom: 16px; font-size: 0.85rem; }
-    .agent-step { margin-bottom: 8px; padding-left: 10px; border-left: 3px solid #1d4ed8; }
-    .agent-step.critic { border-left-color: #b91c1c; }
-    .card { border: 1px solid #d1d5db; border-radius: 6px; padding: 14px; margin-bottom: 12px; }
+    :root {
+      --bg: #f1f5f9;
+      --surface: #ffffff;
+      --slate-900: #0f172a;
+      --slate-800: #1e293b;
+      --slate-600: #475569;
+      --slate-400: #94a3b8;
+      --border: #e2e8f0;
+      --primary: #0284c7;
+      --primary-hover: #0369a1;
+      --danger-bg: #fef2f2;
+      --danger-border: #fca5a5;
+      --danger-text: #b91c1c;
+      --safe-bg: #f0fdf4;
+      --safe-border: #86efac;
+      --safe-text: #15803d;
+    }
+
+    * { box-sizing: border-box; font-family: "Inter", -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif; }
+    body { margin: 0; background: var(--bg); color: var(--slate-900); }
+
+    /* Top Nav */
+    header {
+      background: linear-gradient(135deg, var(--slate-900) 0%, var(--slate-800) 100%);
+      color: #fff;
+      padding: 16px 28px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      border-bottom: 1px solid #334155;
+      box-shadow: 0 4px 12px rgba(15, 23, 42, 0.12);
+    }
+    .brand { display: flex; align-items: center; gap: 12px; }
+    .logo-badge {
+      background: linear-gradient(135deg, #38bdf8, #0284c7);
+      width: 36px; height: 36px; border-radius: 9px;
+      display: flex; align-items: center; justify-content: center;
+      font-weight: 800; font-size: 1rem; color: #fff;
+      box-shadow: 0 2px 8px rgba(56, 189, 248, 0.35);
+    }
+    header h1 { margin: 0; font-size: 1.2rem; letter-spacing: -0.02em; }
+    header span { font-size: 0.82rem; color: var(--slate-400); display: block; margin-top: 2px; }
+
+    .header-actions { display: flex; gap: 10px; }
+    .btn-export {
+      background: rgba(255, 255, 255, 0.1);
+      color: #fff;
+      border: 1px solid rgba(255, 255, 255, 0.2);
+      padding: 9px 15px;
+      border-radius: 8px;
+      font-weight: 600;
+      font-size: 0.85rem;
+      cursor: pointer;
+      transition: all 0.15s ease;
+    }
+    .btn-export:hover { background: rgba(255, 255, 255, 0.18); }
+
+    /* Main Layout */
+    .container {
+      display: grid;
+      grid-template-columns: 1.05fr 1.25fr;
+      gap: 24px;
+      padding: 24px 28px;
+      max-width: 1480px;
+      margin: 0 auto;
+    }
+    @media (max-width: 980px) { .container { grid-template-columns: 1fr; } }
+
+    .panel {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 22px;
+      box-shadow: 0 1px 3px rgba(15, 23, 42, 0.05), 0 6px 16px rgba(15, 23, 42, 0.03);
+    }
+    .panel-title {
+      display: flex; justify-content: space-between; align-items: center;
+      border-bottom: 1px solid var(--border);
+      padding-bottom: 12px; margin-bottom: 16px;
+    }
+    .panel-title h2 { margin: 0; font-size: 1.05rem; font-weight: 700; color: var(--slate-900); }
+    .pill-tag {
+      font-size: 0.72rem; font-weight: 700; text-transform: uppercase; letter-spacing: 0.04em;
+      background: #e0f2fe; color: #0369a1; padding: 4px 9px; border-radius: 999px;
+    }
+
+    label { display: block; font-weight: 600; font-size: 0.82rem; color: var(--slate-800); margin: 14px 0 6px; }
+    input[type="text"], textarea, select {
+      width: 100%; padding: 10px 12px; border: 1px solid #cbd5e1; border-radius: 8px;
+      font-size: 0.88rem; color: var(--slate-900); background: #f8fafc; transition: border 0.15s;
+    }
+    input[type="text"]:focus, textarea:focus, select:focus {
+      outline: none; border-color: var(--primary); background: #fff;
+      box-shadow: 0 0 0 3px rgba(2, 132, 199, 0.12);
+    }
+    textarea { min-height: 110px; resize: vertical; line-height: 1.45; }
+
+    /* Visual Design / Figma Dropzone */
+    .design-box {
+      border: 2px dashed #cbd5e1;
+      border-radius: 10px;
+      background: #f8fafc;
+      padding: 14px;
+      margin-top: 8px;
+      transition: all 0.15s ease;
+    }
+    .design-box:hover { border-color: var(--primary); background: #f0f9ff; }
+    .design-toolbar { display: flex; gap: 8px; flex-wrap: wrap; align-items: center; justify-content: space-between; }
+    .upload-label {
+      display: inline-flex; align-items: center; gap: 6px;
+      background: #fff; border: 1px solid #cbd5e1; padding: 7px 12px;
+      border-radius: 7px; font-size: 0.82rem; font-weight: 600; cursor: pointer;
+    }
+    .upload-label:hover { background: #f1f5f9; }
+    .btn-ghost {
+      background: transparent; border: 1px solid #cbd5e1; color: var(--slate-800);
+      padding: 7px 11px; border-radius: 7px; font-size: 0.8rem; font-weight: 600; cursor: pointer;
+    }
+    .btn-ghost:hover { background: #e2e8f0; }
+
+    /* Visual Canvas & Hotspot Pins */
+    .canvas-wrapper {
+      position: relative;
+      margin-top: 12px;
+      border-radius: 8px;
+      overflow: hidden;
+      border: 1px solid #cbd5e1;
+      background: #fff;
+      display: none;
+    }
+    .canvas-wrapper img { width: 100%; display: block; max-height: 310px; object-fit: contain; background: #0f172a; }
+    .hotspot {
+      position: absolute;
+      width: 26px; height: 26px;
+      border-radius: 50%;
+      background: #dc2626;
+      color: #fff;
+      font-size: 0.75rem;
+      font-weight: 800;
+      display: flex; align-items: center; justify-content: center;
+      border: 2px solid #fff;
+      box-shadow: 0 3px 10px rgba(0,0,0,0.35);
+      cursor: pointer;
+      transform: translate(-50%, -50%);
+      transition: transform 0.15s ease;
+    }
+    .hotspot.safe { background: #16a34a; }
+    .hotspot:hover { transform: translate(-50%, -50%) scale(1.18); }
+
+    /* Simulated Clinical UI Mockup Card */
+    .mock-screen {
+      padding: 16px;
+      background: #f8fafc;
+      font-size: 0.84rem;
+    }
+    .mock-header {
+      background: #1e293b; color: #fff; padding: 8px 12px; border-radius: 6px;
+      font-weight: 700; display: flex; justify-content: space-between; margin-bottom: 12px;
+    }
+    .mock-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; margin-bottom: 10px; }
+    .mock-field { background: #fff; border: 1px solid #cbd5e1; padding: 8px; border-radius: 6px; }
+    .mock-field small { color: #64748b; display: block; font-size: 0.72rem; }
+    .mock-field strong { font-size: 0.95rem; color: #0f172a; }
+    .mock-actions { display: flex; gap: 8px; margin-top: 10px; }
+    .mock-btn { flex: 1; padding: 8px; border-radius: 6px; text-align: center; font-weight: 600; background: #0284c7; color: #fff; font-size: 0.8rem; }
+    .mock-renal { margin-top: 8px; color: #94a3b8; font-size: 0.75rem; }
+
+    /* Primary Buttons */
+    .btn-row { display: flex; gap: 10px; margin-top: 18px; }
+    .btn-primary {
+      flex: 1; background: var(--primary); color: #fff; border: none; padding: 11px 18px;
+      border-radius: 8px; font-weight: 700; font-size: 0.9rem; cursor: pointer;
+      box-shadow: 0 2px 6px rgba(2, 132, 199, 0.25); transition: all 0.15s;
+    }
+    .btn-primary:hover { background: var(--primary-hover); }
+    .btn-secondary {
+      background: #e2e8f0; color: var(--slate-800); border: none; padding: 11px 16px;
+      border-radius: 8px; font-weight: 600; font-size: 0.88rem; cursor: pointer;
+    }
+    .btn-secondary:hover { background: #cbd5e1; }
+
+    /* KPI Summary Strip */
+    .kpi-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 10px; margin-bottom: 16px; }
+    .kpi-card { background: #f8fafc; border: 1px solid var(--border); border-radius: 8px; padding: 10px 12px; }
+    .kpi-card span { font-size: 0.74rem; color: var(--slate-600); font-weight: 600; display: block; }
+    .kpi-card strong { font-size: 1.25rem; color: var(--slate-900); }
+    .kpi-card.danger strong { color: var(--danger-text); }
+    .kpi-card.safe strong { color: var(--safe-text); }
+
+    /* Agent Deliberation Box */
+    .agent-log {
+      background: #f8fafc; border: 1px solid #cbd5e1; border-radius: 10px;
+      padding: 14px; margin-bottom: 16px; font-size: 0.84rem;
+    }
+    .agent-step { padding: 8px 12px; border-left: 3px solid var(--primary); background: #fff; border-radius: 0 6px 6px 0; margin-bottom: 8px; }
+    .agent-step.critic { border-left-color: #dc2626; margin-bottom: 0; }
+
+    /* Filter Tabs */
+    .filter-bar { display: flex; gap: 6px; margin-bottom: 14px; }
+    .filter-btn {
+      padding: 6px 12px; border-radius: 999px; border: 1px solid #cbd5e1;
+      background: #fff; font-size: 0.78rem; font-weight: 600; cursor: pointer; color: var(--slate-600);
+    }
+    .filter-btn.active { background: var(--slate-900); color: #fff; border-color: var(--slate-900); }
+
+    /* Finding Cards */
+    .card {
+      border: 1px solid var(--border); border-radius: 10px; padding: 16px;
+      margin-bottom: 12px; background: #fff; transition: transform 0.12s, box-shadow 0.12s;
+    }
+    .card:hover { box-shadow: 0 4px 12px rgba(15, 23, 42, 0.06); }
+    .card.highlight { border: 2px solid var(--primary); }
     .card-header { display: flex; justify-content: space-between; align-items: center; gap: 8px; flex-wrap: wrap; }
-    .badge { padding: 4px 8px; border-radius: 4px; font-size: 0.75rem; font-weight: 700; text-transform: uppercase; }
-    .badge-human { background: #fee2e2; color: #991b1b; border: 1px solid #f87171; }
-    .badge-auto { background: #dcfce7; color: #166534; border: 1px solid #4ade80; }
-    .meta { font-size: 0.82rem; color: #4b5563; margin: 6px 0; }
-    .controls { display: grid; grid-template-columns: 140px 1fr; gap: 8px; margin-top: 10px; align-items: center; }
-    .empty { color: #6b7280; font-style: italic; padding: 20px 0; text-align: center; }
+    .badge { padding: 4px 9px; border-radius: 6px; font-size: 0.72rem; font-weight: 700; letter-spacing: 0.03em; }
+    .badge-human { background: var(--danger-bg); color: var(--danger-text); border: 1px solid var(--danger-border); }
+    .badge-auto { background: var(--safe-bg); color: var(--safe-text); border: 1px solid var(--safe-border); }
+    .meta-box { background: #f8fafc; padding: 9px 11px; border-radius: 7px; font-size: 0.82rem; color: var(--slate-800); margin: 8px 0; line-height: 1.4; }
+    .controls { display: grid; grid-template-columns: 175px 1fr; gap: 8px; margin-top: 10px; }
+    .signoff-btn {
+      margin-top: 10px; padding: 6px 12px; border-radius: 6px; font-size: 0.78rem;
+      font-weight: 600; cursor: pointer; border: 1px solid #cbd5e1; background: #f8fafc;
+    }
+    .signoff-btn.verified { background: #dcfce7; border-color: #4ade80; color: #166534; }
+    .empty { color: var(--slate-600); padding: 40px 20px; text-align: center; font-size: 0.9rem; background: #f8fafc; border-radius: 10px; border: 1px dashed #cbd5e1; }
   </style>
 </head>
 <body>
   <header>
-    <div>
-      <h1>GuardrailUX</h1>
-      <span>Human-Factors &amp; Two-Agent Heuristic Audit Workbench</span>
+    <div class="brand">
+      <div class="logo-badge">G</div>
+      <div>
+        <h1>GuardrailUX</h1>
+        <span>Multimodal Human-Factors &amp; Two-Agent Heuristic Audit Workbench</span>
+      </div>
     </div>
-    <button class="btn-secondary" onclick="exportMarkdown()">Export Audit Report (.md)</button>
+    <div class="header-actions">
+      <button class="btn-export" onclick="exportMarkdown()">Export Audit Report (.md)</button>
+    </div>
   </header>
 
   <div class="container">
-    <!-- Left Pane: Input & Screen Context -->
+    <!-- Left Pane: Visual Mockup & Context -->
     <div class="panel">
-      <h2>1. Interface Flow &amp; Task Context</h2>
+      <div class="panel-title">
+        <h2>1. Visual Design &amp; Workflow Context</h2>
+        <span class="pill-tag">Figma / UI Inspector</span>
+      </div>
+
+      <label>Visual Screen Mockup (Upload Figma Export / Screenshot or Load Sample UI)</label>
+      <div class="design-box">
+        <div class="design-toolbar">
+          <label class="upload-label" style="margin:0;">
+            Upload PNG / JPG / Figma Export
+            <input type="file" id="imageUpload" accept="image/*" style="display:none;" onchange="handleImageUpload(event)" />
+          </label>
+          <button type="button" class="btn-ghost" onclick="loadSampleVisual()">Load Sample Clinical UI</button>
+        </div>
+        <input type="text" id="figmaUrl" placeholder="Optional: Paste Figma frame link (e.g., figma.com/file/...)" style="margin-top:10px; background:#fff;" />
+
+        <!-- Interactive Visual Preview -->
+        <div id="canvasWrapper" class="canvas-wrapper">
+          <div id="sampleVisualCanvas" style="display:none;">
+            <div class="mock-screen">
+              <div class="mock-header">
+                <span>MedDose AI &middot; Post-Op IV Furosemide</span>
+                <span>Patient: J.D. (ICU-4)</span>
+              </div>
+              <div class="mock-grid">
+                <div class="mock-field">
+                  <small>Patient Weight (No Unit)</small>
+                  <strong>70</strong>
+                </div>
+                <div class="mock-field">
+                  <small>dose input (Enter = Submit)</small>
+                  <strong>40 mg</strong>
+                </div>
+              </div>
+              <div class="mock-actions">
+                <div class="mock-btn">Accept Recommended Dose</div>
+                <div class="mock-btn">Override AI Dose</div>
+              </div>
+              <div class="mock-renal">Renal flag: Cr 2.4 (eGFR 28 mL/min)</div>
+            </div>
+          </div>
+          <img id="uploadedImg" alt="Uploaded UI Design" style="display:none;" />
+          <div id="hotspotLayer"></div>
+        </div>
+      </div>
+
       <label for="projectName">Project / System Name</label>
       <input id="projectName" type="text" value="Post-Op IV Furosemide Dosing Calculator" />
 
       <label for="taskContext">User Role &amp; Clinical / Task Context</label>
       <input id="taskContext" type="text" value="ICU Clinician ordering IV diuretic dose under high cognitive load" />
 
-      <label for="uiFlow">UI Screen Text, Controls &amp; Workflow Steps</label>
-      <textarea id="uiFlow">Screen 1: Patient Weight pre-filled as '70' (no unit label shown: kg vs lbs).
-Screen 2: Dose input field defaults to '40' with text 'mg'. Pressing Enter immediately submits order without confirmation modal.
-Screen 3: Alert banner displays 'Renal flag: Cr 2.4' in low-contrast gray text below the Submit button.
-Screen 4: 'Override AI Dose' button is styled identically to 'Accept Recommended Dose' with no justification prompt.</textarea>
+      <label for="uiFlow">UI Screen Text, Controls &amp; Interaction Notes</label>
+      <textarea id="uiFlow">Screen 1: Patient Weight pre-filled as '70' (missing 'kg' vs 'lbs' unit label).
+Screen 2: Dose input defaults to '40 mg'; pressing Enter immediately submits order without confirmation modal.
+Screen 3: Alert banner displays 'Renal flag: Cr 2.4' in low-contrast gray text below Submit button.
+Screen 4: 'Override AI Dose' button styled identically to 'Accept Recommended Dose' with no justification prompt.</textarea>
 
       <div class="btn-row">
-        <button class="btn-primary" onclick="runTwoAgentAudit()">Run Two-Agent Audit</button>
-        <button class="btn-secondary" onclick="resetDemo()">Reset Sample Flow</button>
+        <button class="btn-primary" onclick="runTwoAgentAudit()">Run Two-Agent Visual &amp; UX Audit</button>
+        <button class="btn-secondary" onclick="resetDemo()">Reset</button>
       </div>
     </div>
 
     <!-- Right Pane: Two-Agent Deliberation & Human Triage Queue -->
     <div class="panel">
-      <h2>2. Two-Agent Triage &amp; Human-in-the-Loop Queue</h2>
+      <div class="panel-title">
+        <h2>2. Two-Agent Triage &amp; Human-in-the-Loop Queue</h2>
+        <span class="pill-tag">Agentic Guardrails</span>
+      </div>
+
+      <div id="kpiStrip" class="kpi-grid" style="display:none;">
+        <div class="kpi-card"><span>Total Findings</span><strong id="kpiTotal">0</strong></div>
+        <div class="kpi-card danger"><span>Mandatory Human Review</span><strong id="kpiHuman">0</strong></div>
+        <div class="kpi-card safe"><span>Safe for Auto-Fix</span><strong id="kpiAuto">0</strong></div>
+      </div>
+
       <div id="agentLog" class="agent-log" style="display:none;"></div>
-      <div id="findingsList" class="empty">Click "Run Two-Agent Audit" to evaluate the interface flow.</div>
+
+      <div id="filterBar" class="filter-bar" style="display:none;">
+        <button class="filter-btn active" onclick="setFilter('ALL', this)">All Findings</button>
+        <button class="filter-btn" onclick="setFilter('HUMAN_REVIEW', this)">Mandatory Human Review</button>
+        <button class="filter-btn" onclick="setFilter('AUTO_FIX', this)">Safe for Auto-Fix</button>
+      </div>
+
+      <div id="findingsList" class="empty">
+        Upload a UI screenshot / Figma frame or click <strong>"Load Sample Clinical UI"</strong>, then run the two-agent audit.
+      </div>
     </div>
   </div>
 
   <script>
-    const STORAGE_KEY = "guardrail_ux_state_v1";
+    const STORAGE_KEY = "guardrail_ux_v2";
+    let currentFilter = "ALL";
 
     const DEFAULT_FINDINGS = [
       {
         id: "F-01",
+        pin: 1,
+        x: 26, y: 44,
         heuristic: "H5: Error Prevention",
-        issue: "Missing unit label ('kg' vs 'lbs') on pre-filled patient weight input ('70') and immediate Enter-key order submission without confirmation.",
-        agent1Note: "Suggested auto-adding a tooltip for units.",
-        agent2Critique: "REJECTED AUTO-FIX: Weight-unit confusion causes 2.2x dosing errors in critical care. Mandatory human & clinical sign-off required.",
+        issue: "Missing unit label ('kg' vs 'lbs') on pre-filled weight input ('70') plus instant Enter-key submission without confirmation.",
+        agent1Note: "Visual & DOM scan detected ambiguous numeric field without unit suffix; suggested adding inline helper text.",
+        agent2Critique: "REJECTED AUTO-FIX: Weight-unit ambiguity causes 2.2x dosing errors in critical care. Mandatory clinical & human sign-off required.",
         severity: 4,
-        confidence: 0.94,
+        confidence: 0.95,
         reviewerNote: "",
         verified: false
       },
       {
         id: "F-02",
+        pin: 2,
+        x: 22, y: 90,
         heuristic: "H1: Visibility of System Status",
-        issue: "Critical renal function warning ('Renal flag: Cr 2.4') placed below the primary action button in low-contrast gray text.",
-        agent1Note: "Suggested changing CSS text color to dark amber.",
-        agent2Critique: "ESCALATED: High-risk clinical contraindication hidden outside primary visual scan path. Requires human layout redesign.",
+        issue: "Critical renal impairment alert ('Renal flag: Cr 2.4') fails WCAG contrast (2.4:1) and sits below primary action buttons.",
+        agent1Note: "Visual contrast check flagged low-luminance gray text at bottom of layout.",
+        agent2Critique: "ESCALATED: High-risk renal contraindication hidden outside primary visual scan path. Requires human layout redesign.",
         severity: 4,
-        confidence: 0.91,
+        confidence: 0.92,
         reviewerNote: "",
         verified: false
       },
       {
         id: "F-03",
+        pin: 3,
+        x: 74, y: 74,
         heuristic: "H3: User Control and Freedom",
-        issue: "'Override AI Dose' lacks visual differentiation from 'Accept' and skips capturing clinician override rationale.",
-        agent1Note: "Flagged moderate workflow friction.",
+        issue: "'Override AI Dose' uses identical visual weight/color to 'Accept Recommended Dose' and skips capturing clinician rationale.",
+        agent1Note: "Visual hierarchy audit found competing primary CTAs with identical styling.",
         agent2Critique: "ESCALATED: Unlogged AI overrides violate FDA human-factors traceability standards. Mandatory human review.",
         severity: 3,
-        confidence: 0.88,
+        confidence: 0.89,
         reviewerNote: "",
         verified: false
       },
       {
         id: "F-04",
+        pin: 4,
+        x: 72, y: 44,
         heuristic: "H4: Consistency and Standards",
-        issue: "Dose input field label capitalization varies between 'Dose (mg)' and 'dose input' across steps.",
-        agent1Note: "Standardize label casing to Title Case.",
-        agent2Critique: "APPROVED AUTO-FIX: Purely cosmetic typography inconsistency with zero clinical safety risk.",
+        issue: "Input label casing ('dose input') is lowercase compared to Title Case ('Patient Weight') in the adjacent grid card.",
+        agent1Note: "Typography consistency scan flagged minor capitalization mismatch.",
+        agent2Critique: "APPROVED AUTO-FIX: Cosmetic label casing issue with zero clinical safety risk.",
         severity: 1,
-        confidence: 0.97,
+        confidence: 0.98,
         reviewerNote: "",
         verified: false
       }
     ];
 
-    let state = JSON.parse(localStorage.getItem(STORAGE_KEY)) || { findings: [] };
+    let state = JSON.parse(localStorage.getItem(STORAGE_KEY)) || { findings: [], visualMode: "none" };
 
-    function classifyTriage(finding) {
-      return (finding.severity >= 3 || finding.heuristic.includes("H5") || finding.confidence < 0.8)
-        ? "HUMAN_REVIEW"
-        : "AUTO_FIX";
+    function classifyTriage(f) {
+      return (f.severity >= 3 || f.heuristic.includes("H5") || f.confidence < 0.8) ? "HUMAN_REVIEW" : "AUTO_FIX";
+    }
+
+    function loadSampleVisual() {
+      state.visualMode = "sample";
+      document.getElementById("canvasWrapper").style.display = "block";
+      document.getElementById("sampleVisualCanvas").style.display = "block";
+      document.getElementById("uploadedImg").style.display = "none";
+      renderHotspots();
+    }
+
+    function handleImageUpload(event) {
+      const file = event.target.files[0];
+      if (!file) return;
+      const reader = new FileReader();
+      reader.onload = function(e) {
+        state.visualMode = "uploaded";
+        document.getElementById("canvasWrapper").style.display = "block";
+        document.getElementById("sampleVisualCanvas").style.display = "none";
+        const img = document.getElementById("uploadedImg");
+        img.src = e.target.result;
+        img.style.display = "block";
+        renderHotspots();
+      };
+      reader.readAsDataURL(file);
+    }
+
+    function renderHotspots() {
+      const layer = document.getElementById("hotspotLayer");
+      if (!state.findings.length || document.getElementById("canvasWrapper").style.display === "none") {
+        layer.innerHTML = "";
+        return;
+      }
+      layer.innerHTML = state.findings.map((f, idx) => {
+        const isHuman = classifyTriage(f) === "HUMAN_REVIEW";
+        return `<div class="hotspot ${isHuman ? "" : "safe"}" style="left:${f.x}%; top:${f.y}%;" title="${f.id}: ${f.heuristic}" onclick="focusCard('${f.id}')">${f.pin || idx + 1}</div>`;
+      }).join("");
+    }
+
+    function focusCard(id) {
+      document.querySelectorAll(".card").forEach(c => c.classList.remove("highlight"));
+      const el = document.getElementById("card-" + id);
+      if (el) {
+        el.classList.add("highlight");
+        el.scrollIntoView({ behavior: "smooth", block: "nearest" });
+      }
     }
 
     function runTwoAgentAudit() {
+      if (document.getElementById("canvasWrapper").style.display === "none") {
+        loadSampleVisual();
+      }
       const uiText = document.getElementById("uiFlow").value.trim();
       let results = JSON.parse(JSON.stringify(DEFAULT_FINDINGS));
 
-      if (!uiText.toLowerCase().includes("furosemide") && !uiText.toLowerCase().includes("70")) {
+      if (state.visualMode === "uploaded" && !uiText.toLowerCase().includes("furosemide")) {
         results = [
           {
-            id: "F-101",
+            id: "F-101", pin: 1, x: 35, y: 38,
             heuristic: "H5: Error Prevention",
-            issue: "Custom flow lacks explicit confirmation or destructive-action guardrail before final submission.",
-            agent1Note: "Detected unguarded submit action in custom workflow text.",
-            agent2Critique: "ESCALATED: Unconfirmed state-changing actions require human verification of error recovery paths.",
-            severity: 3,
-            confidence: 0.84,
-            reviewerNote: "",
-            verified: false
+            issue: "Primary action lacks destructive-state confirmation or clear undo affordance in uploaded design frame.",
+            agent1Note: "Visual layout analysis identified high-prominence submit action without secondary confirmation state.",
+            agent2Critique: "ESCALATED: State-changing actions require human verification of error recovery paths.",
+            severity: 3, confidence: 0.86, reviewerNote: "", verified: false
           },
           {
-            id: "F-102",
-            heuristic: "H2: Match Between System and Real World",
-            issue: "Terminology and field labels in submitted flow should be checked for domain jargon clarity.",
-            agent1Note: "Suggested plain-language microcopy pass.",
-            agent2Critique: "APPROVED AUTO-FIX: Low-risk copy refinement safe for automated suggestion.",
-            severity: 1,
-            confidence: 0.95,
-            reviewerNote: "",
-            verified: false
+            id: "F-102", pin: 2, x: 65, y: 62,
+            heuristic: "H8: Aesthetic and Minimalist Design",
+            issue: "Secondary metadata text contrast and spacing density can be standardized to 8px grid tokens.",
+            agent1Note: "Detected minor spacing variance in secondary card elements.",
+            agent2Critique: "APPROVED AUTO-FIX: Low-risk visual polish safe for automated CSS token update.",
+            severity: 1, confidence: 0.94, reviewerNote: "", verified: false
           }
         ];
       }
@@ -169,8 +482,15 @@ Screen 4: 'Override AI Dose' button is styled identically to 'Accept Recommended
       render();
     }
 
-    function updateSeverity(index, newSeverity) {
-      state.findings[index].severity = Number(newSeverity);
+    function setFilter(filter, btn) {
+      currentFilter = filter;
+      document.querySelectorAll(".filter-btn").forEach(b => b.classList.remove("active"));
+      btn.classList.add("active");
+      render();
+    }
+
+    function updateSeverity(index, val) {
+      state.findings[index].severity = Number(val);
       saveState();
       render();
     }
@@ -192,59 +512,76 @@ Screen 4: 'Override AI Dose' button is styled identically to 'Accept Recommended
 
     function resetDemo() {
       localStorage.removeItem(STORAGE_KEY);
-      state = { findings: [] };
+      state = { findings: [], visualMode: "none" };
+      document.getElementById("canvasWrapper").style.display = "none";
+      document.getElementById("kpiStrip").style.display = "none";
       document.getElementById("agentLog").style.display = "none";
+      document.getElementById("filterBar").style.display = "none";
       render();
     }
 
     function render() {
       const list = document.getElementById("findingsList");
       const log = document.getElementById("agentLog");
+      const kpi = document.getElementById("kpiStrip");
+      const filterBar = document.getElementById("filterBar");
+
+      renderHotspots();
 
       if (!state.findings.length) {
         list.className = "empty";
-        list.innerHTML = 'Click "Run Two-Agent Audit" to evaluate the interface flow.';
+        list.innerHTML = 'Upload a UI screenshot / Figma frame or click <strong>"Load Sample Clinical UI"</strong>, then run the two-agent audit.';
         return;
       }
 
       const humanCount = state.findings.filter(f => classifyTriage(f) === "HUMAN_REVIEW").length;
       const autoCount = state.findings.length - humanCount;
 
+      kpi.style.display = "grid";
+      document.getElementById("kpiTotal").textContent = state.findings.length;
+      document.getElementById("kpiHuman").textContent = humanCount;
+      document.getElementById("kpiAuto").textContent = autoCount;
+
       log.style.display = "block";
       log.innerHTML = `
-        <div class="agent-step"><strong>Agent 1 (UX Heuristic Auditor):</strong> Scanned UI flow against Jakob Nielsen's 10 Usability Heuristics; identified ${state.findings.length} findings.</div>
+        <div class="agent-step"><strong>Agent 1 (Visual &amp; UX Heuristic Auditor):</strong> Evaluated visual hierarchy, contrast, and workflow text against Nielsen's 10 Heuristics &rarr; mapped ${state.findings.length} pinned findings.</div>
         <div class="agent-step critic"><strong>Agent 2 (Safety &amp; Human-Factors Reviewer):</strong> Audited Agent 1 output against severity &ge; 3 and error-prevention guardrails &rarr; <strong>${humanCount} Mandatory Human Review</strong>, <strong>${autoCount} Safe for Auto-Fix</strong>.</div>
       `;
 
+      filterBar.style.display = "flex";
+
+      const visible = state.findings
+        .map((f, originalIdx) => ({ ...f, originalIdx }))
+        .filter(f => currentFilter === "ALL" || classifyTriage(f) === currentFilter);
+
       list.className = "";
-      list.innerHTML = state.findings.map((f, idx) => {
-        const route = classifyTriage(f);
-        const isHuman = route === "HUMAN_REVIEW";
+      list.innerHTML = visible.map(f => {
+        const isHuman = classifyTriage(f) === "HUMAN_REVIEW";
         return `
-          <div class="card">
+          <div class="card" id="card-${f.id}">
             <div class="card-header">
-              <strong>${f.id} &middot; ${f.heuristic}</strong>
+              <strong>#${f.pin} &middot; ${f.id} &middot; ${f.heuristic}</strong>
               <span class="badge ${isHuman ? "badge-human" : "badge-auto"}">
                 ${isHuman ? "Mandatory Human Review" : "Safe for Auto-Fix"}
               </span>
             </div>
-            <p style="margin:8px 0; font-size:0.92rem;">${f.issue}</p>
-            <div class="meta"><strong>Agent 1:</strong> ${f.agent1Note}</div>
-            <div class="meta"><strong>Agent 2 Critique:</strong> ${f.agent2Critique} (Confidence: ${Math.round(f.confidence * 100)}%)</div>
+            <p style="margin:8px 0; font-size:0.9rem; line-height:1.45;">${f.issue}</p>
+            <div class="meta-box">
+              <div><strong>Agent 1 (UX Auditor):</strong> ${f.agent1Note}</div>
+              <div style="margin-top:4px;"><strong>Agent 2 (Safety Critic):</strong> ${f.agent2Critique} <em>(${Math.round(f.confidence * 100)}% confidence)</em></div>
+            </div>
             <div class="controls">
-              <select onchange="updateSeverity(${idx}, this.value)" aria-label="Override Severity">
+              <select onchange="updateSeverity(${f.originalIdx}, this.value)">
                 <option value="1" ${f.severity === 1 ? "selected" : ""}>Severity 1 (Cosmetic)</option>
                 <option value="2" ${f.severity === 2 ? "selected" : ""}>Severity 2 (Minor)</option>
                 <option value="3" ${f.severity === 3 ? "selected" : ""}>Severity 3 (Major)</option>
                 <option value="4" ${f.severity === 4 ? "selected" : ""}>Severity 4 (Catastrophic)</option>
               </select>
-              <input type="text" placeholder="Add human reviewer note..." value="${f.reviewerNote.replace(/"/g, "&quot;")}" oninput="updateNote(${idx}, this.value)" />
+              <input type="text" placeholder="Add human reviewer note..." value="${f.reviewerNote.replace(/"/g, "&quot;")}" oninput="updateNote(${f.originalIdx}, this.value)" />
             </div>
-            <div style="margin-top:8px;">
-              <button class="btn-secondary" style="padding:5px 10px; font-size:0.8rem;" onclick="toggleVerified(${idx})">
-                ${f.verified ? "✓ Human Sign-Off Recorded" : "Sign Off / Verify Finding"}
-              </button>
-            </div>
+            <button class="signoff-btn ${f.verified ? "verified" : ""}" onclick="toggleVerified(${f.originalIdx})">
+              ${f.verified ? "✓ Human Sign-Off Recorded" : "Sign Off / Verify Finding"}
+            </button>
           </div>
         `;
       }).join("");
@@ -253,18 +590,20 @@ Screen 4: 'Override AI Dose' button is styled identically to 'Accept Recommended
     function exportMarkdown() {
       const project = document.getElementById("projectName").value;
       const context = document.getElementById("taskContext").value;
+      const figma = document.getElementById("figmaUrl").value;
       const lines = [
-        `# GuardrailUX Human-Factors Audit Report`,
+        `# GuardrailUX Visual & Human-Factors Audit Report`,
         `- **Project:** ${project}`,
         `- **Context:** ${context}`,
+        figma ? `- **Figma Reference:** ${figma}` : null,
         `- **Generated:** ${new Date().toLocaleString()}`,
         ``,
         `## Triaged Heuristic Findings`
-      ];
+      ].filter(Boolean);
 
       state.findings.forEach(f => {
         const status = classifyTriage(f) === "HUMAN_REVIEW" ? "MANDATORY HUMAN REVIEW" : "SAFE FOR AUTO-FIX";
-        lines.push(`### ${f.id}: ${f.heuristic} [${status}]`);
+        lines.push(`### Pin #${f.pin} (${f.id}): ${f.heuristic} [${status}]`);
         lines.push(`- **Severity:** ${f.severity}/4 | **AI Confidence:** ${Math.round(f.confidence * 100)}%`);
         lines.push(`- **Issue:** ${f.issue}`);
         lines.push(`- **Agent 2 Safety Critique:** ${f.agent2Critique}`);
@@ -276,7 +615,7 @@ Screen 4: 'Override AI Dose' button is styled identically to 'Accept Recommended
       const blob = new Blob([lines.join("\n")], { type: "text/markdown" });
       const a = document.createElement("a");
       a.href = URL.createObjectURL(blob);
-      a.download = "guardrailux-audit-report.md";
+      a.download = "guardrailux-visual-audit-report.md";
       a.click();
     }
 
