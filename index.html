@@ -3,927 +3,113 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>GuardrailUX — Human-Factors & Visual Audit Studio</title>
+  <title>GuardrailUX — Human-Factors & Visual Heuristic Audit</title>
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500;600&display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Plus+Jakarta+Sans:wght@600;700;800&family=JetBrains+Mono:wght@500;600&display=swap" rel="stylesheet">
   <style>
     :root {
-      --sidebar-bg: #09090b;
-      --sidebar-border: #27272a;
-      --sidebar-text: #a1a1aa;
-      --sidebar-active: #18181b;
-      --canvas-bg: #fafafa;
+      --bg: #f8fafc;
       --surface: #ffffff;
-      --border: #e4e4e7;
-      --border-strong: #d4d4d8;
-      --text-primary: #09090b;
-      --text-secondary: #52525b;
-      --text-muted: #71717a;
-      --accent: #0f172a;
-      --brand: #0284c7;
+      --ink: #0f172a;
+      --ink-soft: #475569;
+      --ink-muted: #64748b;
+      --line: #e2e8f0;
+      --brand: #2563eb;
+      --brand-dark: #1d4ed8;
+      --brand-soft: #eff6ff;
+      --teal: #0d9488;
       --danger: #dc2626;
       --danger-soft: #fef2f2;
-      --danger-border: #fecaca;
+      --danger-line: #fecaca;
       --safe: #16a34a;
       --safe-soft: #f0fdf4;
-      --safe-border: #bbf7d0;
+      --safe-line: #bbf7d0;
+      --radius: 16px;
+      --shadow-sm: 0 1px 2px rgba(15, 23, 42, 0.04);
+      --shadow-md: 0 12px 32px -8px rgba(15, 23, 42, 0.08);
     }
 
     * { box-sizing: border-box; }
     body {
       margin: 0;
       font-family: "Inter", -apple-system, BlinkMacSystemFont, sans-serif;
-      background: var(--canvas-bg);
-      color: var(--text-primary);
-      display: flex;
+      background: var(--bg);
+      color: var(--ink);
       min-height: 100vh;
+      display: flex;
+      flex-direction: column;
       -webkit-font-smoothing: antialiased;
     }
 
-    /* Left Navigation Rail */
-    aside.sidebar {
-      width: 248px;
-      background: var(--sidebar-bg);
-      color: #fff;
-      border-right: 1px solid var(--sidebar-border);
+    h1, h2, h3 { font-family: "Plus Jakarta Sans", sans-serif; letter-spacing: -0.025em; }
+
+    /* Top Bar & Progress Stepper */
+    nav.topbar {
+      position: sticky;
+      top: 0;
+      z-index: 50;
+      background: rgba(255, 255, 255, 0.88);
+      backdrop-filter: blur(12px);
+      border-bottom: 1px solid var(--line);
+      padding: 14px 32px;
       display: flex;
-      flex-direction: column;
+      align-items: center;
       justify-content: space-between;
-      padding: 20px 14px;
-      flex-shrink: 0;
+      gap: 20px;
     }
-    .brand-block {
+    .logo {
       display: flex;
       align-items: center;
       gap: 10px;
-      padding: 4px 10px 20px;
-      border-bottom: 1px solid var(--sidebar-border);
-      margin-bottom: 16px;
+      font-family: "Plus Jakarta Sans", sans-serif;
+      font-weight: 800;
+      font-size: 1.05rem;
+      color: var(--ink);
+      cursor: pointer;
     }
-    .brand-mark {
-      width: 28px; height: 28px;
-      border-radius: 6px;
-      background: #fff;
-      color: #09090b;
-      font-family: "JetBrains Mono", monospace;
-      font-weight: 700;
-      font-size: 0.85rem;
+    .logo-icon {
+      width: 32px; height: 32px;
+      border-radius: 9px;
+      background: linear-gradient(135deg, #2563eb, #0d9488);
       display: flex; align-items: center; justify-content: center;
+      color: #fff;
+      box-shadow: 0 4px 12px rgba(37, 99, 235, 0.28);
     }
-    .brand-name { font-weight: 600; font-size: 0.95rem; letter-spacing: -0.02em; }
-    .brand-sub { font-size: 0.7rem; color: var(--sidebar-text); display: block; }
 
-    .nav-label {
-      font-size: 0.68rem;
-      text-transform: uppercase;
-      letter-spacing: 0.08em;
-      color: #71717a;
-      padding: 0 10px;
-      margin: 12px 0 6px;
-      font-weight: 600;
-    }
-    .nav-item {
-      width: 100%;
-      background: transparent;
-      border: none;
-      color: var(--sidebar-text);
-      padding: 9px 10px;
-      border-radius: 6px;
-      font-size: 0.84rem;
-      font-weight: 500;
+    .stepper {
       display: flex;
       align-items: center;
-      justify-content: space-between;
-      cursor: pointer;
-      text-align: left;
-      margin-bottom: 2px;
-      transition: all 0.12s ease;
+      gap: 8px;
     }
-    .nav-item:hover { color: #fff; background: rgba(255,255,255,0.05); }
-    .nav-item.active {
-      background: var(--sidebar-active);
-      color: #fff;
-      box-shadow: inset 0 0 0 1px #27272a;
-    }
-    .nav-count {
-      font-family: "JetBrains Mono", monospace;
-      font-size: 0.72rem;
-      background: #27272a;
-      color: #e4e4e7;
-      padding: 1px 6px;
-      border-radius: 4px;
-    }
-
-    .role-box {
-      border-top: 1px solid var(--sidebar-border);
-      padding-top: 14px;
-    }
-    .role-box label {
-      font-size: 0.7rem;
-      color: var(--sidebar-text);
-      display: block;
-      margin-bottom: 6px;
-      text-transform: uppercase;
-      letter-spacing: 0.05em;
-    }
-    .role-select {
-      width: 100%;
-      background: #18181b;
-      color: #fff;
-      border: 1px solid #27272a;
-      border-radius: 6px;
-      padding: 8px 10px;
+    @media (max-width: 820px) { .stepper { display: none; } }
+    .step-pill {
+      display: flex;
+      align-items: center;
+      gap: 7px;
+      padding: 6px 12px;
+      border-radius: 999px;
       font-size: 0.8rem;
-      font-family: inherit;
-    }
-
-    /* Main Workspace Area */
-    main.workspace {
-      flex: 1;
-      display: flex;
-      flex-direction: column;
-      min-width: 0;
-    }
-    header.topbar {
-      height: 58px;
-      background: var(--surface);
-      border-bottom: 1px solid var(--border);
-      padding: 0 28px;
-      display: flex;
-      align-items: center;
-      justify-content: space-between;
-    }
-    .breadcrumb {
-      display: flex;
-      align-items: center;
-      gap: 8px;
-      font-size: 0.85rem;
-      color: var(--text-secondary);
-    }
-    .breadcrumb strong { color: var(--text-primary); font-weight: 600; }
-    .topbar-actions { display: flex; gap: 10px; align-items: center; }
-
-    .btn {
-      padding: 7px 14px;
-      border-radius: 6px;
-      font-size: 0.82rem;
-      font-weight: 500;
+      font-weight: 600;
+      color: var(--ink-muted);
+      background: transparent;
+      border: 1px solid transparent;
       cursor: pointer;
-      border: 1px solid var(--border-strong);
-      background: var(--surface);
-      color: var(--text-primary);
-      transition: all 0.12s ease;
+      transition: all 0.15s ease;
     }
-    .btn:hover { background: #f4f4f5; }
-    .btn-dark {
-      background: #09090b;
-      color: #fff;
-      border-color: #09090b;
-    }
-    .btn-dark:hover { background: #27272a; }
-
-    .page-view {
-      display: none;
-      padding: 28px;
-      max-width: 1380px;
-      width: 100%;
-      margin: 0 auto;
-    }
-    .page-view.active { display: block; }
-
-    .page-header { margin-bottom: 24px; }
-    .page-header h1 { margin: 0 0 6px; font-size: 1.45rem; letter-spacing: -0.025em; font-weight: 600; }
-    .page-header p { margin: 0; font-size: 0.88rem; color: var(--text-secondary); }
-
-    /* Metrics Row */
-    .metrics-grid {
-      display: grid;
-      grid-template-columns: repeat(4, 1fr);
-      gap: 16px;
-      margin-bottom: 24px;
-    }
-    @media (max-width: 900px) { .metrics-grid { grid-template-columns: repeat(2, 1fr); } }
-    .metric-card {
-      background: var(--surface);
-      border: 1px solid var(--border);
-      border-radius: 8px;
-      padding: 16px 18px;
-    }
-    .metric-label { font-size: 0.78rem; color: var(--text-secondary); font-weight: 500; }
-    .metric-value {
-      font-family: "JetBrains Mono", monospace;
-      font-size: 1.55rem;
-      font-weight: 600;
-      margin-top: 6px;
-      letter-spacing: -0.03em;
-    }
-
-    /* Tables & Cards */
-    .surface-card {
-      background: var(--surface);
-      border: 1px solid var(--border);
-      border-radius: 8px;
-      overflow: hidden;
-    }
-    .card-bar {
-      padding: 14px 18px;
-      border-bottom: 1px solid var(--border);
-      display: flex;
-      justify-content: space-between;
-      align-items: center;
-    }
-    .card-bar h2 { margin: 0; font-size: 0.92rem; font-weight: 600; }
-
-    table.data-table {
-      width: 100%;
-      border-collapse: collapse;
-      font-size: 0.85rem;
-    }
-    table.data-table th {
-      text-align: left;
-      padding: 11px 18px;
-      font-size: 0.74rem;
-      text-transform: uppercase;
-      letter-spacing: 0.05em;
-      color: var(--text-muted);
-      border-bottom: 1px solid var(--border);
-      background: #fafafa;
-      font-weight: 600;
-    }
-    table.data-table td {
-      padding: 14px 18px;
-      border-bottom: 1px solid var(--border);
-      vertical-align: middle;
-    }
-    table.data-table tr:last-child td { border-bottom: none; }
-    table.data-table tr:hover td { background: #fafafa; }
-
-    /* Studio Split Layout */
-    .studio-grid {
-      display: grid;
-      grid-template-columns: 1.1fr 1fr;
-      gap: 20px;
-      align-items: start;
-    }
-    @media (max-width: 1024px) { .studio-grid { grid-template-columns: 1fr; } }
-
-    .form-group { margin-bottom: 14px; }
-    .form-group label {
-      display: block;
-      font-size: 0.78rem;
-      font-weight: 600;
-      color: var(--text-secondary);
-      margin-bottom: 5px;
-    }
-    input[type="text"], textarea, select.std-select {
-      width: 100%;
-      padding: 9px 11px;
-      border: 1px solid var(--border-strong);
-      border-radius: 6px;
-      font-size: 0.85rem;
-      font-family: inherit;
-      background: #fff;
-      color: var(--text-primary);
-    }
-    textarea { min-height: 92px; line-height: 1.45; resize: vertical; }
-
-    /* Interactive Visual Frame */
-    .visual-stage {
-      border: 1px solid var(--border);
-      border-radius: 8px;
-      background: #f4f4f5;
-      padding: 14px;
-      margin-bottom: 16px;
-    }
-    .stage-toolbar {
-      display: flex;
-      justify-content: space-between;
-      align-items: center;
-      gap: 8px;
-      margin-bottom: 12px;
-      flex-wrap: wrap;
-    }
-    .canvas-frame {
-      position: relative;
-      background: #fff;
-      border: 1px solid var(--border-strong);
-      border-radius: 6px;
-      overflow: hidden;
-    }
-    .canvas-frame img { width: 100%; display: block; max-height: 320px; object-fit: contain; background: #18181b; }
-
-    /* Clinical Mockup Wireframe */
-    .ehr-mock { padding: 16px; background: #fff; }
-    .ehr-top {
-      display: flex; justify-content: space-between; align-items: center;
-      padding-bottom: 10px; border-bottom: 1px solid var(--border); margin-bottom: 12px;
-      font-size: 0.8rem; font-weight: 600;
-    }
-    .ehr-row { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; margin-bottom: 12px; }
-    .ehr-box { border: 1px solid var(--border-strong); border-radius: 5px; padding: 9px 11px; background: #fafafa; }
-    .ehr-box span { font-size: 0.72rem; color: var(--text-muted); display: block; }
-    .ehr-box strong { font-family: "JetBrains Mono", monospace; font-size: 0.95rem; }
-    .ehr-btns { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
-    .ehr-btn {
-      padding: 8px; text-align: center; border-radius: 5px; font-size: 0.78rem;
-      font-weight: 600; background: #0284c7; color: #fff;
-    }
-    .ehr-warn { margin-top: 10px; font-size: 0.73rem; color: #a1a1aa; }
-
-    .pin {
-      position: absolute;
-      width: 24px; height: 24px;
+    .step-pill .num {
+      width: 20px; height: 20px;
       border-radius: 50%;
-      background: var(--danger);
-      color: #fff;
-      font-family: "JetBrains Mono", monospace;
+      background: #e2e8f0;
+      color: var(--ink-soft);
       font-size: 0.72rem;
-      font-weight: 700;
       display: flex; align-items: center; justify-content: center;
-      border: 2px solid #fff;
-      box-shadow: 0 2px 8px rgba(0,0,0,0.3);
-      cursor: pointer;
-      transform: translate(-50%, -50%);
     }
-    .pin.auto { background: var(--safe); }
-
-    /* Badges & Finding Items */
-    .tag {
-      display: inline-flex;
-      align-items: center;
-      padding: 3px 8px;
-      border-radius: 4px;
-      font-family: "JetBrains Mono", monospace;
-      font-size: 0.7rem;
-      font-weight: 600;
+    .step-pill.active {
+      background: var(--brand-soft);
+      color: var(--brand);
+      border-color: #bfdbfe;
     }
-    .tag-human { background: var(--danger-soft); color: var(--danger); border: 1px solid var(--danger-border); }
-    .tag-auto { background: var(--safe-soft); color: var(--safe); border: 1px solid var(--safe-border); }
-
-    .finding-row {
-      padding: 16px 18px;
-      border-bottom: 1px solid var(--border);
-    }
-    .finding-row:last-child { border-bottom: none; }
-    .finding-row.selected { background: #f0f9ff; }
-    .agent-trace {
-      background: #fafafa;
-      border: 1px solid var(--border);
-      border-radius: 6px;
-      padding: 10px 12px;
-      margin-top: 10px;
-      font-size: 0.81rem;
-      line-height: 1.45;
-    }
-
-    /* Report Document Sheet */
-    .report-sheet {
-      background: #fff;
-      border: 1px solid var(--border);
-      border-radius: 8px;
-      padding: 36px 44px;
-      max-width: 860px;
-      margin: 0 auto;
-      line-height: 1.6;
-    }
-    .report-sheet h2 { margin-top: 0; font-size: 1.35rem; border-bottom: 1px solid var(--border); padding-bottom: 12px; }
-    .report-meta {
-      display: grid; grid-template-columns: repeat(2, 1fr); gap: 8px;
-      font-size: 0.84rem; color: var(--text-secondary); margin-bottom: 24px;
-    }
-  </style>
-</head>
-<body>
-
-  <!-- Left Navigation Sidebar -->
-  <aside class="sidebar">
-    <div>
-      <div class="brand-block">
-        <div class="brand-mark">GX</div>
-        <div>
-          <span class="brand-name">GuardrailUX</span>
-          <span class="brand-sub">Human-Factors Studio</span>
-        </div>
-      </div>
-
-      <div class="nav-label">Workspace</div>
-      <button class="nav-item active" onclick="switchPage('overview', this)">
-        <span>Overview &amp; Projects</span>
-        <span class="nav-count">2</span>
-      </button>
-      <button class="nav-item" onclick="switchPage('studio', this)">
-        <span>Audit Studio</span>
-        <span class="nav-count" id="navFindingCount">4</span>
-      </button>
-      <button class="nav-item" onclick="switchPage('triage', this)">
-        <span>Triage &amp; Sign-Off</span>
-        <span class="nav-count" id="navHumanCount">3</span>
-      </button>
-      <button class="nav-item" onclick="switchPage('report', this)">
-        <span>Compliance Report</span>
-      </button>
-    </div>
-
-    <div class="role-box">
-      <label for="roleSwitcher">Active Session Role</label>
-      <select id="roleSwitcher" class="role-select" onchange="changeRole(this.value)">
-        <option value="Lead Clinical Reviewer">Lead Clinical Reviewer</option>
-        <option value="UX Researcher">UX Researcher (Read/Draft)</option>
-      </select>
-    </div>
-  </aside>
-
-  <!-- Main Workspace -->
-  <main class="workspace">
-    <header class="topbar">
-      <div class="breadcrumb">
-        <span>GuardrailUX</span>
-        <span>/</span>
-        <strong id="topbarTitle">Overview &amp; Projects</strong>
-      </div>
-      <div class="topbar-actions">
-        <span id="roleBadge" style="font-size:0.78rem; color:var(--text-secondary);">Role: Lead Clinical Reviewer</span>
-        <button class="btn" onclick="exportMarkdown()">Export .MD</button>
-        <button class="btn btn-dark" onclick="runAuditAndOpenStudio()">Run Two-Agent Audit</button>
-      </div>
-    </header>
-
-    <!-- PAGE 1: OVERVIEW & PROJECTS -->
-    <section id="page-overview" class="page-view active">
-      <div class="page-header">
-        <h1>Human-Factors Governance Overview</h1>
-        <p>Monitor two-agent heuristic evaluations, visual UI audits, and mandatory clinical sign-off gates across active product flows.</p>
-      </div>
-
-      <div class="metrics-grid">
-        <div class="metric-card">
-          <div class="metric-label">Active Audit Flows</div>
-          <div class="metric-value">02</div>
-        </div>
-        <div class="metric-card">
-          <div class="metric-label">Total Heuristic Findings</div>
-          <div class="metric-value" id="statTotal">04</div>
-        </div>
-        <div class="metric-card">
-          <div class="metric-label">Mandatory Human Review</div>
-          <div class="metric-value" style="color:var(--danger);" id="statHuman">03</div>
-        </div>
-        <div class="metric-card">
-          <div class="metric-label">Approved Auto-Fixes</div>
-          <div class="metric-value" style="color:var(--safe);" id="statAuto">01</div>
-        </div>
-      </div>
-
-      <div class="surface-card">
-        <div class="card-bar">
-          <h2>Evaluated Product Workflows</h2>
-          <button class="btn" onclick="switchPage('studio', document.querySelectorAll('.nav-item')[1])">Open Audit Studio &rarr;</button>
-        </div>
-        <table class="data-table">
-          <thead>
-            <tr>
-              <th>Workflow Name</th>
-              <th>Domain Context</th>
-              <th>Triage Status</th>
-              <th>Sign-Off Progress</th>
-              <th>Action</th>
-            </tr>
-          </thead>
-          <tbody>
-            <tr>
-              <td><strong>Post-Op IV Furosemide Dosing Calculator</strong></td>
-              <td>ICU Clinical Decision Support (Figma Frame v2.4)</td>
-              <td><span class="tag tag-human">3 HUMAN GATES</span></td>
-              <td id="overviewSignoffCell" style="font-family:'JetBrains Mono',monospace; font-size:0.8rem;">0 / 4 Verified</td>
-              <td><button class="btn" onclick="loadPreset('furosemide')">Inspect Flow</button></td>
-            </tr>
-            <tr>
-              <td><strong>Outpatient Anticoagulation Titration Portal</strong></td>
-              <td>Patient Self-Reporting &amp; INR Alert Flow</td>
-              <td><span class="tag tag-human">2 HUMAN GATES</span></td>
-              <td style="font-family:'JetBrains Mono',monospace; font-size:0.8rem;">Ready for Audit</td>
-              <td><button class="btn" onclick="loadPreset('portal')">Load Flow</button></td>
-            </tr>
-          </tbody>
-        </table>
-      </div>
-    </section>
-
-    <!-- PAGE 2: AUDIT STUDIO (VISUAL INSPECTOR) -->
-    <section id="page-studio" class="page-view">
-      <div class="page-header">
-        <h1>Multimodal Visual &amp; Heuristic Audit Studio</h1>
-        <p>Inspect Figma frame exports or UI wireframes alongside Agent 1 (UX Heuristic Auditor) and Agent 2 (Safety Critic).</p>
-      </div>
-
-      <div class="studio-grid">
-        <!-- Left: Visual Canvas & Input -->
-        <div class="surface-card" style="padding:18px;">
-          <div class="visual-stage">
-            <div class="stage-toolbar">
-              <strong style="font-size:0.82rem;">Design Canvas &amp; Hotspot Pins</strong>
-              <div style="display:flex; gap:6px;">
-                <label class="btn" style="margin:0; display:inline-block;">
-                  Upload Figma PNG/JPG
-                  <input type="file" accept="image/*" style="display:none;" onchange="handleUpload(event)" />
-                </label>
-                <button class="btn" onclick="showSampleCanvas()">Clinical Wireframe</button>
-              </div>
-            </div>
-
-            <div class="canvas-frame" id="canvasFrame">
-              <div id="sampleWireframe" class="ehr-mock">
-                <div class="ehr-top">
-                  <span>MedDose CDSS &middot; IV Furosemide Order</span>
-                  <span style="color:var(--text-muted); font-family:'JetBrains Mono',monospace;">ICU-04</span>
-                </div>
-                <div class="ehr-row">
-                  <div class="ehr-box">
-                    <span>Patient Weight (Unit Omitted)</span>
-                    <strong>70</strong>
-                  </div>
-                  <div class="ehr-box">
-                    <span>dose input (Enter = Submit)</span>
-                    <strong>40 mg</strong>
-                  </div>
-                </div>
-                <div class="ehr-btns">
-                  <div class="ehr-btn">Accept Recommended Dose</div>
-                  <div class="ehr-btn">Override AI Dose</div>
-                </div>
-                <div class="ehr-warn">Renal flag: Cr 2.4 mg/dL (eGFR 28)</div>
-              </div>
-              <img id="customDesignImg" alt="Uploaded Figma Design" style="display:none;" />
-              <div id="pinLayer"></div>
-            </div>
-          </div>
-
-          <div class="form-group">
-            <label>Figma Frame URL (Optional Reference)</label>
-            <input type="text" id="figmaLink" value="https://www.figma.com/file/GuardrailUX-Clinical-Dosing-v2" />
-          </div>
-          <div class="form-group">
-            <label>Project / Flow Title</label>
-            <input type="text" id="projectInput" value="Post-Op IV Furosemide Dosing Calculator" />
-          </div>
-          <div class="form-group">
-            <label>Interaction &amp; Workflow Specification</label>
-            <textarea id="flowInput">Screen 1: Patient Weight pre-filled as '70' without 'kg' or 'lbs' unit label.
-Screen 2: Dose input defaults to '40 mg'; pressing Enter immediately submits order without confirmation dialog.
-Screen 3: Renal alert ('Renal flag: Cr 2.4') rendered in low-contrast gray below Submit buttons.
-Screen 4: 'Override AI Dose' button styled identically to 'Accept Recommended Dose' with no rationale capture.</textarea>
-          </div>
-          <button class="btn btn-dark" style="width:100%; padding:10px;" onclick="executeTwoAgentAudit()">Re-Run Two-Agent Visual &amp; UX Audit</button>
-        </div>
-
-        <!-- Right: Two-Agent Deliberation & Findings -->
-        <div class="surface-card">
-          <div class="card-bar">
-            <h2>Two-Agent Audit Deliberation Log</h2>
-            <span class="tag tag-human" id="studioSummaryTag">3 Human Gates</span>
-          </div>
-          <div style="padding:14px 18px; background:#fafafa; border-bottom:1px solid var(--border); font-size:0.82rem; line-height:1.5;">
-            <div style="margin-bottom:6px;"><strong>Agent 1 (UX Heuristic Auditor):</strong> Evaluated layout hierarchy, contrast, and interaction steps against Jakob Nielsen's 10 Usability Heuristics.</div>
-            <div><strong>Agent 2 (Clinical Safety Critic):</strong> Audited Agent 1 proposals against error-prevention thresholds (Severity &ge; 3 or H5) and blocked unsafe auto-fixes.</div>
-          </div>
-          <div id="studioFindingsList"></div>
-        </div>
-      </div>
-    </section>
-
-    <!-- PAGE 3: TRIAGE & SIGN-OFF -->
-    <section id="page-triage" class="page-view">
-      <div class="page-header">
-        <h1>Human-in-the-Loop Triage &amp; Governance Sign-Off</h1>
-        <p>Override AI severity ratings, document human-factors rationale, and record formal reviewer sign-off before deployment.</p>
-      </div>
-      <div class="surface-card">
-        <div class="card-bar">
-          <h2>Compliance Verification Queue</h2>
-          <span style="font-size:0.8rem; color:var(--text-secondary);" id="roleLockNotice">Sign-off unlocked for Lead Clinical Reviewer</span>
-        </div>
-        <div id="triageQueueList"></div>
-      </div>
-    </section>
-
-    <!-- PAGE 4: COMPLIANCE REPORT -->
-    <section id="page-report" class="page-view">
-      <div class="page-header" style="display:flex; justify-content:space-between; align-items:center;">
-        <div>
-          <h1>Human-Factors Audit Report Preview</h1>
-          <p>Formatted executive documentation ready for regulatory review or GitHub repository archiving.</p>
-        </div>
-        <button class="btn btn-dark" onclick="exportMarkdown()">Download Markdown (.md)</button>
-      </div>
-      <div class="report-sheet" id="reportPreviewSheet"></div>
-    </section>
-  </main>
-
-  <script>
-    const STORAGE_KEY = "guardrailux_multipage_v1";
-
-    const PRESETS = {
-      furosemide: {
-        title: "Post-Op IV Furosemide Dosing Calculator",
-        figma: "https://www.figma.com/file/GuardrailUX-Clinical-Dosing-v2",
-        flow: "Screen 1: Patient Weight pre-filled as '70' without 'kg' or 'lbs' unit label.\nScreen 2: Dose input defaults to '40 mg'; pressing Enter immediately submits order without confirmation dialog.\nScreen 3: Renal alert ('Renal flag: Cr 2.4') rendered in low-contrast gray below Submit buttons.\nScreen 4: 'Override AI Dose' button styled identically to 'Accept Recommended Dose' with no rationale capture.",
-        findings: [
-          {
-            id: "HF-01", pin: 1, x: 26, y: 46,
-            heuristic: "H5: Error Prevention",
-            issue: "Missing unit label ('kg' vs 'lbs') on pre-filled weight field ('70') and unconfirmed Enter-key submission.",
-            agent1: "Suggested auto-injecting a secondary unit tooltip.",
-            agent2: "BLOCKED AUTO-FIX: Weight-unit ambiguity causes 2.2x dosing errors in ICU workflows. Mandatory human sign-off required.",
-            severity: 4, confidence: 95, note: "", verified: false
-          },
-          {
-            id: "HF-02", pin: 2, x: 24, y: 91,
-            heuristic: "H1: Visibility of System Status",
-            issue: "Critical renal warning ('Renal flag: Cr 2.4') fails WCAG contrast (2.4:1) and sits below primary CTA buttons.",
-            agent1: "Proposed increasing text color contrast to dark amber.",
-            agent2: "ESCALATED: High-risk clinical contraindication sits outside primary visual scan path. Requires human layout revision.",
-            severity: 4, confidence: 92, note: "", verified: false
-          },
-          {
-            id: "HF-03", pin: 3, x: 74, y: 74,
-            heuristic: "H3: User Control and Freedom",
-            issue: "'Override AI Dose' uses identical visual styling to 'Accept Recommended Dose' with no override rationale log.",
-            agent1: "Flagged visual hierarchy parity between primary and override buttons.",
-            agent2: "ESCALATED: Unlogged AI overrides violate FDA human-factors traceability standards. Mandatory human review.",
-            severity: 3, confidence: 89, note: "", verified: false
-          },
-          {
-            id: "HF-04", pin: 4, x: 74, y: 46,
-            heuristic: "H4: Consistency and Standards",
-            issue: "Field label ('dose input') uses lowercase instead of Title Case ('Patient Weight').",
-            agent1: "Standardize field label capitalization.",
-            agent2: "APPROVED AUTO-FIX: Purely cosmetic typography adjustment with zero clinical risk.",
-            severity: 1, confidence: 98, note: "", verified: false
-          }
-        ]
-      },
-      portal: {
-        title: "Outpatient Anticoagulation Titration Portal",
-        figma: "https://www.figma.com/file/GuardrailUX-INR-Portal-v1",
-        flow: "Step 1: Patient enters home INR value with no upper-bound plausibility check.\nStep 2: Warfarin schedule displays tablet icons without milligram color legend.",
-        findings: [
-          {
-            id: "HF-101", pin: 1, x: 32, y: 48,
-            heuristic: "H5: Error Prevention",
-            issue: "Home INR numeric input accepts implausible values (e.g., '45' instead of '4.5') without range guardrail.",
-            agent1: "Suggested client-side numeric range alert.",
-            agent2: "ESCALATED: Incorrect INR values trigger dangerous anticoagulation dose changes. Requires clinician threshold verification.",
-            severity: 4, confidence: 93, note: "", verified: false
-          },
-          {
-            id: "HF-102", pin: 2, x: 68, y: 65,
-            heuristic: "H2: Match Between System and Real World",
-            issue: "Tablet iconography omits explicit milligram strength labels alongside pill color.",
-            agent1: "Add mg text badge beneath pill icon.",
-            agent2: "APPROVED AUTO-FIX: Additive clarity label with low regression risk.",
-            severity: 2, confidence: 91, note: "", verified: false
-          }
-        ]
-      }
-    };
-
-    let state = JSON.parse(localStorage.getItem(STORAGE_KEY)) || {
-      role: "Lead Clinical Reviewer",
-      findings: JSON.parse(JSON.stringify(PRESETS.furosemide.findings)),
-      selectedId: "HF-01"
-    };
-
-    function classify(f) {
-      return (f.severity >= 3 || f.heuristic.includes("H5") || f.confidence < 80) ? "HUMAN" : "AUTO";
-    }
-
-    function save() {
-      localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
-    }
-
-    function switchPage(pageKey, navBtn) {
-      document.querySelectorAll(".page-view").forEach(p => p.classList.remove("active"));
-      document.getElementById("page-" + pageKey).classList.add("active");
-
-      document.querySelectorAll(".nav-item").forEach(b => b.classList.remove("active"));
-      if (navBtn) navBtn.classList.add("active");
-
-      const titles = {
-        overview: "Overview & Projects",
-        studio: "Audit Studio",
-        triage: "Triage & Sign-Off",
-        report: "Compliance Report"
-      };
-      document.getElementById("topbarTitle").textContent = titles[pageKey];
-      renderAll();
-    }
-
-    function changeRole(newRole) {
-      state.role = newRole;
-      save();
-      renderAll();
-    }
-
-    function loadPreset(key) {
-      const p = PRESETS[key];
-      document.getElementById("projectInput").value = p.title;
-      document.getElementById("figmaLink").value = p.figma;
-      document.getElementById("flowInput").value = p.flow;
-      state.findings = JSON.parse(JSON.stringify(p.findings));
-      state.selectedId = state.findings[0].id;
-      save();
-      switchPage("studio", document.querySelectorAll(".nav-item")[1]);
-    }
-
-    function showSampleCanvas() {
-      document.getElementById("sampleWireframe").style.display = "block";
-      document.getElementById("customDesignImg").style.display = "none";
-    }
-
-    function handleUpload(e) {
-      const file = e.target.files[0];
-      if (!file) return;
-      const reader = new FileReader();
-      reader.onload = ev => {
-        document.getElementById("sampleWireframe").style.display = "none";
-        const img = document.getElementById("customDesignImg");
-        img.src = ev.target.result;
-        img.style.display = "block";
-      };
-      reader.readAsDataURL(file);
-    }
-
-    function executeTwoAgentAudit() {
-      const text = document.getElementById("flowInput").value.toLowerCase();
-      if (text.includes("inr") || text.includes("warfarin")) {
-        state.findings = JSON.parse(JSON.stringify(PRESETS.portal.findings));
-      } else {
-        state.findings = JSON.parse(JSON.stringify(PRESETS.furosemide.findings));
-      }
-      state.selectedId = state.findings[0].id;
-      save();
-      renderAll();
-    }
-
-    function runAuditAndOpenStudio() {
-      executeTwoAgentAudit();
-      switchPage("studio", document.querySelectorAll(".nav-item")[1]);
-    }
-
-    function selectFinding(id) {
-      state.selectedId = id;
-      renderAll();
-    }
-
-    function updateSeverity(idx, val) {
-      state.findings[idx].severity = Number(val);
-      save();
-      renderAll();
-    }
-
-    function updateNote(idx, val) {
-      state.findings[idx].note = val;
-      save();
-    }
-
-    function toggleSignoff(idx) {
-      if (state.role !== "Lead Clinical Reviewer") {
-        alert("Switch Active Session Role (bottom-left) to 'Lead Clinical Reviewer' to sign off on findings.");
-        return;
-      }
-      state.findings[idx].verified = !state.findings[idx].verified;
-      save();
-      renderAll();
-    }
-
-    function renderAll() {
-      const total = state.findings.length;
-      const human = state.findings.filter(f => classify(f) === "HUMAN").length;
-      const auto = total - human;
-      const verifiedCount = state.findings.filter(f => f.verified).length;
-
-      document.getElementById("roleBadge").textContent = "Role: " + state.role;
-      document.getElementById("navFindingCount").textContent = total;
-      document.getElementById("navHumanCount").textContent = human;
-      document.getElementById("statTotal").textContent = String(total).padStart(2, "0");
-      document.getElementById("statHuman").textContent = String(human).padStart(2, "0");
-      document.getElementById("statAuto").textContent = String(auto).padStart(2, "0");
-      document.getElementById("overviewSignoffCell").textContent = `${verifiedCount} / ${total} Verified`;
-      document.getElementById("studioSummaryTag").textContent = `${human} Human Gates`;
-      document.getElementById("roleLockNotice").textContent =
-        state.role === "Lead Clinical Reviewer"
-          ? "Sign-off unlocked for Lead Clinical Reviewer"
-          : "Read-only sign-off (Switch role to Lead Clinical Reviewer to approve)";
-
-      // Pins
-      document.getElementById("pinLayer").innerHTML = state.findings.map((f, i) => `
-        <div class="pin ${classify(f) === 'AUTO' ? 'auto' : ''}"
-             style="left:${f.x}%; top:${f.y}%;"
-             title="${f.id}: ${f.heuristic}"
-             onclick="selectFinding('${f.id}')">${f.pin || i + 1}</div>
-      `).join("");
-
-      // Studio Findings
-      document.getElementById("studioFindingsList").innerHTML = state.findings.map(f => {
-        const isHuman = classify(f) === "HUMAN";
-        return `
-          <div class="finding-row ${state.selectedId === f.id ? 'selected' : ''}" onclick="selectFinding('${f.id}')">
-            <div style="display:flex; justify-content:space-between; align-items:center; gap:8px;">
-              <strong style="font-size:0.88rem;">#${f.pin} &middot; ${f.id} &middot; ${f.heuristic}</strong>
-              <span class="tag ${isHuman ? 'tag-human' : 'tag-auto'}">${isHuman ? 'MANDATORY HUMAN REVIEW' : 'SAFE FOR AUTO-FIX'}</span>
-            </div>
-            <p style="margin:6px 0 0; font-size:0.84rem; color:var(--text-secondary); line-height:1.45;">${f.issue}</p>
-            <div class="agent-trace">
-              <div><strong>Agent 1:</strong> ${f.agent1}</div>
-              <div style="margin-top:4px;"><strong>Agent 2:</strong> ${f.agent2} <span style="font-family:'JetBrains Mono',monospace; font-size:0.75rem;">[${f.confidence}%]</span></div>
-            </div>
-          </div>
-        `;
-      }).join("");
-
-      // Triage Queue
-      document.getElementById("triageQueueList").innerHTML = state.findings.map((f, idx) => {
-        const isHuman = classify(f) === "HUMAN";
-        return `
-          <div class="finding-row">
-            <div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:8px;">
-              <div>
-                <strong>${f.id} &middot; ${f.heuristic}</strong>
-                <span style="margin-left:8px;" class="tag ${isHuman ? 'tag-human' : 'tag-auto'}">${isHuman ? 'HUMAN GATE' : 'AUTO-FIX'}</span>
-              </div>
-              <button class="btn ${f.verified ? 'btn-dark' : ''}" onclick="toggleSignoff(${idx})">
-                ${f.verified ? '✓ Verified & Locked' : 'Approve Sign-Off'}
-              </button>
-            </div>
-            <p style="margin:8px 0; font-size:0.85rem; color:var(--text-secondary);">${f.issue}</p>
-            <div style="display:grid; grid-template-columns: 190px 1fr; gap:10px; margin-top:10px;">
-              <select class="std-select" onchange="updateSeverity(${idx}, this.value)">
-                <option value="1" ${f.severity === 1 ? 'selected' : ''}>Severity 1 — Cosmetic</option>
-                <option value="2" ${f.severity === 2 ? 'selected' : ''}>Severity 2 — Minor</option>
-                <option value="3" ${f.severity === 3 ? 'selected' : ''}>Severity 3 — Major</option>
-                <option value="4" ${f.severity === 4 ? 'selected' : ''}>Severity 4 — Catastrophic</option>
-              </select>
-              <input type="text" placeholder="Add human-factors review justification..." value="${f.note.replace(/"/g, '&quot;')}" oninput="updateNote(${idx}, this.value)" />
-            </div>
-          </div>
-        `;
-      }).join("");
-
-      // Report Sheet
-      const title = document.getElementById("projectInput").value;
-      const figma = document.getElementById("figmaLink").value;
-      document.getElementById("reportPreviewSheet").innerHTML = `
-        <h2>Human-Factors &amp; Heuristic Audit Report</h2>
-        <div class="report-meta">
-          <div><strong>System Under Audit:</strong> ${title}</div>
-          <div><strong>Lead Reviewer:</strong> ${state.role}</div>
-          <div><strong>Design Reference:</strong> ${figma || "Local Wireframe"}</div>
-          <div><strong>Sign-Off Status:</strong> ${verifiedCount} of ${total} Findings Verified</div>
-        </div>
-        ${state.findings.map(f => `
-          <div style="margin-bottom:18px; padding-bottom:14px; border-bottom:1px solid var(--border);">
-            <div style="display:flex; justify-content:space-between; align-items:center;">
-              <strong>${f.id} — ${f.heuristic} (Severity ${f.severity}/4)</strong>
-              <span class="tag ${classify(f) === 'HUMAN' ? 'tag-human' : 'tag-auto'}">${classify(f) === 'HUMAN' ? 'MANDATORY HUMAN REVIEW' : 'SAFE FOR AUTO-FIX'}</span>
-            </div>
-            <p style="margin:6px 0; font-size:0.88rem;">${f.issue}</p>
-            <p style="margin:4px 0; font-size:0.83rem; color:var(--text-secondary);"><strong>Safety Reviewer Critique:</strong> ${f.agent2}</p>
-            <p style="margin:4px 0; font-size:0.83rem; color:var(--text-secondary);"><strong>Human Reviewer Note:</strong> ${f.note || "No override comments recorded."} &middot; <strong>Status:</strong> ${f.verified ? "Verified" : "Pending Sign-Off"}</p>
-          </div>
-        `).join("")}
-      `;
-    }
-
-    function exportMarkdown() {
-      const title = document.getElementById("projectInput").value;
-      const figma = document.getElementById("figmaLink").value;
-      const lines = [
-        `# GuardrailUX Human-Factors & Visual Audit Report`,
-        `- **System:** ${title}`,
-        `- **Figma Reference:** ${figma}`,
-        `- **Reviewer Role:** ${state.role}`,
-        `- **Exported:** ${new Date().toLocaleString()}`,
-        ``,
-        `## Triaged Heuristic Findings`
-      ];
-      state.findings.forEach(f => {
-        lines.push(`### ${f.id}: ${f.heuristic} [${classify(f) === 'HUMAN' ? 'MANDATORY HUMAN REVIEW' : 'SAFE FOR AUTO-FIX'}]`);
-        lines.push(`- **Severity:** ${f.severity}/4 | **AI Confidence:** ${f.confidence}%`);
-        lines.push(`- **Finding:** ${f.issue}`);
-        lines.push(`- **Agent 2 Safety Critique:** ${f.agent2}`);
-        lines.push(`- **Human Reviewer Note:** ${f.note || 'None'}`);
-        lines.push(`- **Sign-Off Status:** ${f.verified ? 'Verified' : 'Pending'}`);
-        lines.push(``);
-      });
-      const blob = new Blob([lines.join("\n")], { type: "text/markdown" });
-      const a = document.createElement("a");
-      a.href = URL.createObjectURL(blob);
-      a.download = "guardrailux-compliance-report.md";
-      a.click();
-    }
-
-    renderAll();
-  </script>
-</body>
-</html>
+    .step-pill.active .num { background: var(--brand); color: #fff; }
+    .step-pill.done { color: var(--safe); }
+    .step-pill.done .num { background:
