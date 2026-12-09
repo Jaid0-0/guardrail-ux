@@ -1,0 +1,162 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Sign In | VerityUX</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Space+Grotesk:wght@600;700&family=JetBrains+Mono:wght@500;600&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="css/styles.css" />
+</head>
+<body>
+  <div id="globalNavbar"></div>
+
+  <div class="auth-shell">
+    <div class="auth-card">
+      <div style="text-align:center; margin-bottom:24px;">
+        <div class="eyebrow" style="margin-bottom:10px;">Workspace Access</div>
+        <h1 style="margin:0 0 6px; font-size:1.85rem;">Sign in to VerityUX</h1>
+        <p style="margin:0; font-size:0.88rem; color:var(--ink-soft);">
+          Authenticate to run heuristic audits, review agent debates, or sign off design fixes.
+        </p>
+      </div>
+
+      <div class="input-mode-tabs" style="margin-bottom:20px;">
+        <button type="button" class="input-tab active" id="tabSignIn" onclick="switchAuthTab('signin')">Sign In</button>
+        <button type="button" class="input-tab" id="tabRegister" onclick="switchAuthTab('register')">Create Account</button>
+      </div>
+
+      <div id="authErrorBox" class="rbac-banner" style="display:none; margin-bottom:16px;"></div>
+
+      <!-- Sign In Form -->
+      <form id="signInForm" onsubmit="handleSignIn(event)">
+        <label class="field-label" for="loginEmail" style="margin-top:0;">Work Email</label>
+        <input type="email" id="loginEmail" required placeholder="alex@verityux.io" />
+
+        <label class="field-label" for="loginPassword">Password</label>
+        <input type="password" id="loginPassword" required placeholder="Enter your password" />
+
+        <button type="submit" class="btn btn-primary" style="width:100%; margin-top:20px;">
+          Sign In to Workspace &rarr;
+        </button>
+      </form>
+
+      <!-- Create Account Form -->
+      <form id="registerForm" style="display:none;" onsubmit="handleRegister(event)">
+        <label class="field-label" for="regName" style="margin-top:0;">Full Name</label>
+        <input type="text" id="regName" required placeholder="e.g., Maya Lin" />
+
+        <label class="field-label" for="regEmail">Work Email</label>
+        <input type="email" id="regEmail" required placeholder="maya@company.com" />
+
+        <label class="field-label" for="regPassword">Password</label>
+        <input type="password" id="regPassword" required minlength="4" placeholder="Create a password" />
+
+        <label class="field-label" for="regRole">Workspace Role</label>
+        <select id="regRole" class="role-select">
+          <option value="designer">Lead Designer (Approver — Full Audit &amp; Sign-Off Access)</option>
+          <option value="auditor">UX Auditor (Contributor — Run Audits &amp; Add Notes)</option>
+          <option value="viewer">Stakeholder (Read-Only — View Debates &amp; Reports)</option>
+        </select>
+
+        <button type="submit" class="btn btn-primary" style="width:100%; margin-top:20px;">
+          Create Account &amp; Continue &rarr;
+        </button>
+      </form>
+
+      <!-- Instant Demo Accounts for Testing Roles -->
+      <div style="margin-top:28px; padding-top:22px; border-top:1px solid var(--line);">
+        <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:10px;">
+          <span style="font-size:0.78rem; font-weight:700; color:var(--ink);">Quick Demo Sign-In (Test Roles)</span>
+          <span class="mono" style="font-size:0.7rem; color:var(--ink-muted);">1-CLICK ACCESS</span>
+        </div>
+
+        <div class="demo-accounts">
+          <button type="button" class="demo-btn" onclick="quickDemoLogin('designer')">
+            <div>
+              <strong>Alex Rivera &middot; Lead Designer</strong>
+              <span>Can run audits, approve disputed fixes &amp; export reports</span>
+            </div>
+            <span class="badge pass">Approver</span>
+          </button>
+
+          <button type="button" class="demo-btn" onclick="quickDemoLogin('auditor')">
+            <div>
+              <strong>Sam Chen &middot; UX Auditor</strong>
+              <span>Can run audits &amp; leave notes; final approvals locked</span>
+            </div>
+            <span class="badge" style="background:#e0f2fe; color:#0369a1;">Contributor</span>
+          </button>
+
+          <button type="button" class="demo-btn" onclick="quickDemoLogin('viewer')">
+            <div>
+              <strong>Jordan Taylor &middot; Stakeholder</strong>
+              <span>Read-only access to agent debates &amp; fix summaries</span>
+            </div>
+            <span class="badge" style="background:var(--surface-subtle); color:var(--ink-soft);">Read-Only</span>
+          </button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <script src="js/store.js"></script>
+  <script src="js/nav.js"></script>
+  <script>
+    renderTopNav(-1);
+
+    function getRedirectTarget() {
+      const params = new URLSearchParams(window.location.search);
+      const target = params.get("redirect");
+      if (target && /^[a-z0-9_-]+\.html$/i.test(target)) return target;
+      return "index.html";
+    }
+
+    function switchAuthTab(tab) {
+      document.getElementById("authErrorBox").style.display = "none";
+      document.getElementById("tabSignIn").classList.toggle("active", tab === "signin");
+      document.getElementById("tabRegister").classList.toggle("active", tab === "register");
+      document.getElementById("signInForm").style.display = tab === "signin" ? "block" : "none";
+      document.getElementById("registerForm").style.display = tab === "register" ? "block" : "none";
+    }
+
+    function showAuthError(msg) {
+      const box = document.getElementById("authErrorBox");
+      box.textContent = msg;
+      box.style.display = "block";
+    }
+
+    async function handleSignIn(e) {
+      e.preventDefault();
+      const email = document.getElementById("loginEmail").value.trim();
+      const password = document.getElementById("loginPassword").value;
+      try {
+        await VerityStore.loginUser(email, password);
+        window.location.href = getRedirectTarget();
+      } catch (err) {
+        showAuthError(err.message);
+      }
+    }
+
+    async function handleRegister(e) {
+      e.preventDefault();
+      const name = document.getElementById("regName").value.trim();
+      const email = document.getElementById("regEmail").value.trim();
+      const password = document.getElementById("regPassword").value;
+      const role = document.getElementById("regRole").value;
+      try {
+        await VerityStore.registerUser({ name, email, password, role });
+        window.location.href = getRedirectTarget();
+      } catch (err) {
+        showAuthError(err.message);
+      }
+    }
+
+    async function quickDemoLogin(roleId) {
+      await VerityStore.loginDemo(roleId);
+      window.location.href = getRedirectTarget();
+    }
+  </script>
+</body>
+</html>
