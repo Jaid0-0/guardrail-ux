@@ -1,7 +1,19 @@
 function renderTopNav(activeStep) {
-  const user = VerityStore.getUser();
+  const user = VerityStore.getCurrentUser();
   const header = document.getElementById("globalNavbar");
   if (!header) return;
+
+  const authControls = user
+    ? `
+      <div class="user-chip" title="Signed in as ${user.email}">
+        <span class="role-dot ${user.role}"></span>
+        <span>${user.name} &middot; ${user.roleObj.label}</span>
+      </div>
+      <button type="button" class="signout-btn" onclick="VerityStore.logoutUser()">Sign Out</button>
+    `
+    : `
+      <a class="signout-btn" href="login.html">Sign In</a>
+    `;
 
   header.innerHTML = `
     <nav class="topbar">
@@ -24,59 +36,15 @@ function renderTopNav(activeStep) {
       </div>
 
       <div class="nav-right">
-        <button type="button" class="role-btn" onclick="openRoleModal()" title="Switch signed-in team role">
-          <span class="role-dot ${user.role}"></span>
-          <span>${user.name} &middot; ${user.roleObj.label}</span>
-        </button>
+        ${authControls}
         <a class="btn btn-primary" style="padding:8px 15px; font-size:0.82rem;" href="upload.html">
           Start Audit
         </a>
       </div>
     </nav>
 
-    <div class="modal-backdrop" id="roleModal" onclick="if(event.target===this) closeRoleModal()">
-      <div class="modal-card">
-        <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:10px;">
-          <h3 style="margin:0; font-size:1.25rem;">Team Sign-In &amp; Role Access</h3>
-          <button type="button" onclick="closeRoleModal()" style="background:none; border:none; font-size:1.2rem; cursor:pointer;">&times;</button>
-        </div>
-        <p style="margin:0 0 14px; font-size:0.84rem; color:var(--ink-soft); line-height:1.45;">
-          VerityUX enforces role-based sign-off gates so only authorized leads can approve high-risk UX changes.
-        </p>
-
-        <label class="field-label" for="roleUserNameInput" style="margin-top:0;">Display Name</label>
-        <input type="text" id="roleUserNameInput" value="${user.name.replace(/"/g, "&quot;")}" />
-
-        <div id="roleOptionsContainer" style="margin-top:12px;">
-          ${Object.values(VerityStore.ROLES).map(r => `
-            <div class="role-option ${user.role === r.id ? "active" : ""}" onclick="selectRoleOption('${r.id}')">
-              <div style="display:flex; justify-content:space-between; align-items:center;">
-                <strong style="font-size:0.9rem;">${r.label}</strong>
-                <span class="mono" style="font-size:0.7rem; color:var(--orange);">${r.badge}</span>
-              </div>
-              <div style="font-size:0.78rem; color:var(--ink-soft); margin-top:4px;">${r.description}</div>
-            </div>
-          `).join("")}
-        </div>
-      </div>
-    </div>
-
-    <div class="sync-toast" id="realtimeSyncToast">Synced live update from another tab</div>
+    <div class="sync-toast" id="realtimeSyncToast">Synced live update across tabs</div>
   `;
-}
-
-function openRoleModal() {
-  document.getElementById("roleModal").classList.add("open");
-}
-function closeRoleModal() {
-  document.getElementById("roleModal").classList.remove("open");
-}
-function selectRoleOption(roleId) {
-  const nameVal = document.getElementById("roleUserNameInput").value;
-  VerityStore.setUser(nameVal, roleId);
-  closeRoleModal();
-  if (typeof onPageSync === "function") onPageSync();
-  else location.reload();
 }
 
 function showSyncToast(msg) {
