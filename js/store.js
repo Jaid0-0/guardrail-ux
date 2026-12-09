@@ -1,8 +1,10 @@
 const VerityStore = (() => {
   const DB_NAME = "VerityUX_DB";
-  const STORE_NAME = "audits";
+  const DB_VERSION = 2;
+  const AUDITS_STORE = "audits";
+  const USERS_STORE = "users";
   const ACTIVE_KEY = "verityux_active_audit_id";
-  const USER_KEY = "verityux_current_user";
+  const SESSION_KEY = "verityux_auth_session";
   const channel = typeof BroadcastChannel !== "undefined" ? new BroadcastChannel("verityux_realtime") : null;
 
   const ROLES = {
@@ -12,8 +14,7 @@ const VerityStore = (() => {
       badge: "Approver",
       canAudit: true,
       canApprove: true,
-      canEditNotes: true,
-      description: "Full access: run audits, approve or reject disputed flaws, and export handoff reports."
+      canEditNotes: true
     },
     auditor: {
       id: "auditor",
@@ -21,8 +22,7 @@ const VerityStore = (() => {
       badge: "Contributor",
       canAudit: true,
       canApprove: false,
-      canEditNotes: true,
-      description: "Contributor access: run two-agent evaluations and add notes, but cannot sign off final approvals."
+      canEditNotes: true
     },
     viewer: {
       id: "viewer",
@@ -30,8 +30,7 @@ const VerityStore = (() => {
       badge: "Read-Only",
       canAudit: false,
       canApprove: false,
-      canEditNotes: false,
-      description: "Viewer access: inspect agent debates and view final fix summaries without editing."
+      canEditNotes: false
     }
   };
 
@@ -64,7 +63,7 @@ const VerityStore = (() => {
             fixAction: "Darken timestamp text from #9ca3af to #4e5360 so system status passes WCAG AA contrast.",
             auditor: "H1 check: Subtitle timestamp falls below WCAG AA contrast standards.",
             skeptic: "Agreed. Darken gray text so users can verify when data was last refreshed.",
-            disputed: false, note: "", verified: false
+            disputed: false, note: "", verified: false, approvedBy: ""
           },
           {
             id: "UX-02", pin: 2, x: 68, y: 52, type: "safe",
@@ -73,7 +72,7 @@ const VerityStore = (() => {
             fixAction: "Keep plain-English schedule copy ('Take 1 tablet by mouth every morning').",
             auditor: "H2 check: Medication strength and daily schedule use natural, user-familiar wording.",
             skeptic: "No confusing medical shorthand detected. Cleared.",
-            disputed: false, note: "", verified: false
+            disputed: false, note: "", verified: false, approvedBy: ""
           },
           {
             id: "UX-03", pin: 3, x: 50, y: 82, type: "flag",
@@ -82,7 +81,7 @@ const VerityStore = (() => {
             fixAction: "Change 'Stop Medication' to a secondary outlined button and add a confirmation modal.",
             auditor: "H4/H8 check: Buttons are aligned and meet standard touch-target sizing.",
             skeptic: "DISPUTED (H5 Error Prevention): 'Stop Medication' and 'Request Refill' look identical. High risk of accidental cancellation, requiring human designer fix.",
-            disputed: true, note: "", verified: false
+            disputed: true, note: "", verified: false, approvedBy: ""
           }
         ]
       },
@@ -106,7 +105,7 @@ const VerityStore = (() => {
             fixAction: "Keep pharmacy location, tablet count, and copay visible on the confirmation step.",
             auditor: "H6 check: Users do not need to remember details from the previous screen.",
             skeptic: "All critical order parameters are visible before submission. Cleared.",
-            disputed: false, note: "", verified: false
+            disputed: false, note: "", verified: false, approvedBy: ""
           },
           {
             id: "UX-05", pin: 2, x: 50, y: 82, type: "flag",
@@ -115,20 +114,32 @@ const VerityStore = (() => {
             fixAction: "Add a visible 'Edit Pharmacy' or 'Back' link beside the primary submit action.",
             auditor: "H8 check: Single primary CTA keeps the confirmation screen minimal and focused.",
             skeptic: "DISPUTED (H3 User Control and Freedom): If the wrong pharmacy is selected, there is no visible back or change button on this screen.",
-            disputed: true, note: "", verified: false
+            disputed: true, note: "", verified: false, approvedBy: ""
           }
         ]
       }
     ]
   };
 
+  async function hashPassword(password) {
+    if (window.crypto && window.crypto.subtle) {
+      const msgBuffer = new TextEncoder().encode(password);
+      const hashBuffer = await window.crypto.subtle.digest("SHA-256", msgBuffer);
+      return Array.from(new Uint8Array(hashBuffer)).map(b => b.toString(16).padStart(2, "0")).join("");
+    }
+    return btoa(password);
+  }
+
   function openDB() {
     return new Promise((resolve, reject) => {
-      const req = indexedDB.open(DB_NAME, 1);
+      const req = indexedDB.open(DB_NAME, DB_VERSION);
       req.onupgradeneeded = e => {
         const db = e.target.result;
-        if (!db.objectStoreNames.contains(STORE_NAME)) {
-          db.createObjectStore(STORE_NAME, { keyPath: "id" });
+        if (!db.objectStoreNames.contains(AUDITS_STORE)) {
+          db.createObjectStore(AUDITS_STORE, { keyPath: "id" });
+        }
+        if (!db.objectStoreNames.contains(USERS_STORE)) {
+          db.createObjectStore(USERS_STORE, { keyPath: "email" });
         }
       };
       req.onsuccess = () => resolve(req.result);
@@ -136,12 +147,135 @@ const VerityStore = (() => {
     });
   }
 
+  async function ensureDemoUsers() {
+    const db = await openDB();
+    const demoHash = await hashPassword("demo123");
+    const demos = [
+      { email: "alex@verityux.io", name: "Alex Rivera", role: "designer", passwordHash: demoHash },
+      { email: "sam@verityux.io", name: "Sam Chen", role: "auditor", passwordHash: demoHash },
+      { email: "jordan@verityux.io", name: "Jordan Taylor", role: "viewer", passwordHash: demoHash }
+    ];
+    return new Promise(resolve => {
+      const tx = db.transaction(USERS_STORE, "readwrite");
+      const store = tx.objectStore(USERS_STORE);
+      demos.forEach(d => store.put(d));
+      tx.oncomplete = () => resolve();
+    });
+  }
+
+  function setSession(userObj) {
+    const payload = {
+      name: userObj.name,
+      email: userObj.email,
+      role: ROLES[userObj.role] ? userObj.role : "designer",
+      signedInAt: new Date().toISOString()
+    };
+    localStorage.setItem(SESSION_KEY, JSON.stringify(payload));
+    broadcast("auth_changed", payload);
+  }
+
+  function getCurrentUser() {
+    try {
+      const raw = localStorage.getItem(SESSION_KEY);
+      if (!raw) return null;
+      const parsed = JSON.parse(raw);
+      return { ...parsed, roleObj: ROLES[parsed.role] || ROLES.designer };
+    } catch (e) {
+      return null;
+    }
+  }
+
+  function requireAuth() {
+    const user = getCurrentUser();
+    if (!user) {
+      const page = window.location.pathname.split("/").pop() || "upload.html";
+      window.location.href = `login.html?redirect=${encodeURIComponent(page)}`;
+      return null;
+    }
+    return user;
+  }
+
+  function logoutUser() {
+    localStorage.removeItem(SESSION_KEY);
+    broadcast("auth_changed", null);
+    window.location.href = "index.html";
+  }
+
+  async function registerUser({ name, email, password, role }) {
+    await ensureDemoUsers();
+    const cleanEmail = email.toLowerCase().trim();
+    const db = await openDB();
+
+    const existing = await new Promise(resolve => {
+      const tx = db.transaction(USERS_STORE, "readonly");
+      const req = tx.objectStore(USERS_STORE).get(cleanEmail);
+      req.onsuccess = () => resolve(req.result || null);
+    });
+
+    if (existing) {
+      throw new Error("An account with that email already exists. Please sign in instead.");
+    }
+
+    const passwordHash = await hashPassword(password);
+    const newUser = {
+      email: cleanEmail,
+      name: name.trim(),
+      role: ROLES[role] ? role : "designer",
+      passwordHash
+    };
+
+    await new Promise((resolve, reject) => {
+      const tx = db.transaction(USERS_STORE, "readwrite");
+      tx.objectStore(USERS_STORE).put(newUser);
+      tx.oncomplete = () => resolve();
+      tx.onerror = () => reject(tx.error);
+    });
+
+    setSession(newUser);
+    return getCurrentUser();
+  }
+
+  async function loginUser(email, password) {
+    await ensureDemoUsers();
+    const cleanEmail = email.toLowerCase().trim();
+    const db = await openDB();
+
+    const user = await new Promise(resolve => {
+      const tx = db.transaction(USERS_STORE, "readonly");
+      const req = tx.objectStore(USERS_STORE).get(cleanEmail);
+      req.onsuccess = () => resolve(req.result || null);
+    });
+
+    if (!user) {
+      throw new Error("No account found for that email. Create an account or use a Quick Demo login below.");
+    }
+
+    const inputHash = await hashPassword(password);
+    if (user.passwordHash !== inputHash) {
+      throw new Error("Incorrect password. Please try again.");
+    }
+
+    setSession(user);
+    return getCurrentUser();
+  }
+
+  async function loginDemo(roleId) {
+    await ensureDemoUsers();
+    const map = {
+      designer: "alex@verityux.io",
+      auditor: "sam@verityux.io",
+      viewer: "jordan@verityux.io"
+    };
+    const email = map[roleId] || map.designer;
+    return loginUser(email, "demo123");
+  }
+
   async function saveAudit(auditObj) {
     auditObj.updatedAt = new Date().toISOString();
     const db = await openDB();
     return new Promise((resolve, reject) => {
-      const tx = db.transaction(STORE_NAME, "readwrite");
-      tx.objectStore(STORE_NAME).put(auditObj);
+      const tx = db.transaction(AUDITS_STORE, "readwrite");
+      tx.objectStore(AUDITS_STORE).put(auditObj);
       tx.oncomplete = () => {
         localStorage.setItem(ACTIVE_KEY, auditObj.id);
         broadcast("audit_updated", { id: auditObj.id, title: auditObj.projectTitle });
@@ -154,8 +288,8 @@ const VerityStore = (() => {
   async function getAudit(id) {
     const db = await openDB();
     return new Promise((resolve, reject) => {
-      const tx = db.transaction(STORE_NAME, "readonly");
-      const req = tx.objectStore(STORE_NAME).get(id);
+      const tx = db.transaction(AUDITS_STORE, "readonly");
+      const req = tx.objectStore(AUDITS_STORE).get(id);
       req.onsuccess = () => resolve(req.result || null);
       req.onerror = () => reject(req.error);
     });
@@ -174,8 +308,8 @@ const VerityStore = (() => {
   async function listAudits() {
     const db = await openDB();
     return new Promise((resolve, reject) => {
-      const tx = db.transaction(STORE_NAME, "readonly");
-      const req = tx.objectStore(STORE_NAME).getAll();
+      const tx = db.transaction(AUDITS_STORE, "readonly");
+      const req = tx.objectStore(AUDITS_STORE).getAll();
       req.onsuccess = () => {
         const list = (req.result || []).sort((a, b) => new Date(b.updatedAt) - new Date(a.updatedAt));
         resolve(list);
@@ -187,8 +321,8 @@ const VerityStore = (() => {
   async function deleteAudit(id) {
     const db = await openDB();
     return new Promise((resolve, reject) => {
-      const tx = db.transaction(STORE_NAME, "readwrite");
-      tx.objectStore(STORE_NAME).delete(id);
+      const tx = db.transaction(AUDITS_STORE, "readwrite");
+      tx.objectStore(AUDITS_STORE).delete(id);
       tx.oncomplete = () => {
         if (localStorage.getItem(ACTIVE_KEY) === id) {
           localStorage.removeItem(ACTIVE_KEY);
@@ -205,24 +339,6 @@ const VerityStore = (() => {
     broadcast("active_switched", { id });
   }
 
-  function getUser() {
-    try {
-      const raw = localStorage.getItem(USER_KEY);
-      if (raw) {
-        const parsed = JSON.parse(raw);
-        return { ...parsed, roleObj: ROLES[parsed.role] || ROLES.designer };
-      }
-    } catch (e) {}
-    return { name: "Alex Rivera", role: "designer", roleObj: ROLES.designer };
-  }
-
-  function setUser(name, role) {
-    const cleanName = (name || "Alex Rivera").trim();
-    const validRole = ROLES[role] ? role : "designer";
-    localStorage.setItem(USER_KEY, JSON.stringify({ name: cleanName, role: validRole }));
-    broadcast("role_changed", { name: cleanName, role: validRole });
-  }
-
   function broadcast(type, payload) {
     if (channel) {
       channel.postMessage({ type, payload, ts: Date.now() });
@@ -234,7 +350,7 @@ const VerityStore = (() => {
       channel.onmessage = evt => callback(evt.data);
     }
     window.addEventListener("storage", evt => {
-      if (evt.key === ACTIVE_KEY || evt.key === USER_KEY) {
+      if (evt.key === ACTIVE_KEY || evt.key === SESSION_KEY) {
         callback({ type: "storage_sync", key: evt.key });
       }
     });
@@ -243,13 +359,17 @@ const VerityStore = (() => {
   return {
     ROLES,
     DEFAULT_SAMPLE,
+    getCurrentUser,
+    requireAuth,
+    registerUser,
+    loginUser,
+    loginDemo,
+    logoutUser,
     saveAudit,
     getActiveAudit,
     listAudits,
     deleteAudit,
     setActiveAuditId,
-    getUser,
-    setUser,
     onRealtimeUpdate
   };
 })();
