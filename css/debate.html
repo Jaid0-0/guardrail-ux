@@ -1,0 +1,153 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Step 2: Agent Debate | VerityUX</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Space+Grotesk:wght@600;700&family=JetBrains+Mono:wght@500;600&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="css/styles.css" />
+</head>
+<body>
+  <div id="globalNavbar"></div>
+
+  <div class="container">
+    <div class="step-header">
+      <h1>Step 2: Nielsen 10-Heuristic Audit Findings</h1>
+      <p id="auditModeSubtitle">Click any pin on your screen to inspect Agent 1's heuristic evaluation and Agent 2's risk critique.</p>
+    </div>
+
+    <div class="screen-switcher-bar">
+      <div class="screen-tabs" id="screenTabs"></div>
+      <span class="mono" id="screenCountLabel" style="font-size:0.75rem; color:var(--ink-muted);">1 SCREEN</span>
+    </div>
+
+    <div class="audit-layout">
+      <div>
+        <div class="canvas-card" style="padding:16px;">
+          <div style="position:relative; border-radius:10px; overflow:hidden; background:var(--surface);">
+            <div id="auditBuiltInGraphic" style="padding:24px; color:var(--ink); min-height:260px;"></div>
+            <img id="auditUploadedImg" alt="Uploaded Screen" style="display:none; width:100%; max-height:400px; object-fit:contain; background:var(--surface);" />
+            <div id="auditPinLayer"></div>
+          </div>
+        </div>
+
+        <div class="card" style="margin-top:16px; display:flex; align-items:center; gap:18px; padding:18px 22px;">
+          <svg width="60" height="60" viewBox="0 0 42 42">
+            <circle cx="21" cy="21" r="15.915" fill="transparent" stroke="#ecfdf5" stroke-width="5"></circle>
+            <circle id="donutArc" cx="21" cy="21" r="15.915" fill="transparent" stroke="#f04e23" stroke-width="5" stroke-dasharray="33 67" stroke-dashoffset="25"></circle>
+            <text id="donutPct" x="21" y="23.5" text-anchor="middle" font-size="9" font-weight="700" fill="#111318">33%</text>
+          </svg>
+          <div>
+            <strong style="font-size:0.92rem;">Agent Disagreement Rate (Across Flow)</strong>
+            <p id="disagreementSummary" style="margin:4px 0 0; font-size:0.82rem; color:var(--ink-soft);"></p>
+          </div>
+        </div>
+      </div>
+
+      <div class="card">
+        <div class="pin-tabs" id="pinTabs"></div>
+        <div id="focusedFindingCard"></div>
+      </div>
+    </div>
+
+    <div class="card" style="margin-top:24px;">
+      <div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:8px;">
+        <strong style="font-size:0.95rem;">Jakob Nielsen's 10 Usability Heuristics Rubric</strong>
+        <span class="mono" style="font-size:0.74rem; color:var(--ink-muted);">H1 TO H10 EVALUATION FRAMEWORK</span>
+      </div>
+      <div class="heuristics-grid" id="heuristicsMatrix"></div>
+    </div>
+
+    <div class="step-footer">
+      <a class="btn" href="upload.html">&larr; Change Design</a>
+      <a class="btn btn-primary" href="approve.html">Proceed to Approve Fixes &rarr;</a>
+    </div>
+  </div>
+
+  <script src="js/store.js"></script>
+  <script src="js/nav.js"></script>
+  <script src="js/analyzer.js"></script>
+  <script>
+    let currentAudit = null;
+    let activeScreenIdx = 0;
+    let activePin = 0;
+
+    async function loadAndRender() {
+      currentAudit = await VerityStore.getActiveAudit();
+      if (activeScreenIdx >= currentAudit.screens.length) activeScreenIdx = 0;
+      const screen = currentAudit.screens[activeScreenIdx];
+      if (activePin >= screen.findings.length) activePin = 0;
+
+      document.getElementById("screenTabs").innerHTML = currentAudit.screens.map((s, idx) => `
+        <button class="screen-tab ${idx === activeScreenIdx ? "active" : ""}" onclick="selectScreen(${idx})">${s.name}</button>
+      `).join("");
+      document.getElementById("screenCountLabel").textContent =
+        `${currentAudit.screens.length} SCREEN${currentAudit.screens.length > 1 ? "S" : ""} IN FLOW`;
+
+      const builtIn = document.getElementById("auditBuiltInGraphic");
+      const img = document.getElementById("auditUploadedImg");
+      if (screen.imageUrl) {
+        builtIn.style.display = "none";
+        img.src = screen.imageUrl;
+        img.style.display = "block";
+      } else {
+        builtIn.style.display = "block";
+        img.style.display = "none";
+        builtIn.innerHTML = screen.mockupHtml;
+      }
+
+      document.getElementById("auditModeSubtitle").innerHTML =
+        `Evaluating <strong>${currentAudit.projectTitle}</strong> &middot; Engine: <span class="mono" style="font-size:0.8rem;">${currentAudit.engineMode}</span>`;
+
+      document.getElementById("auditPinLayer").innerHTML = screen.findings.map((f, idx) => `
+        <div class="pin ${f.type} ${idx === activePin ? "active" : ""}" style="left:${f.x}%; top:${f.y}%;" onclick="selectPin(${idx})">${f.pin}</div>
+      `).join("");
+
+      const allFindings = currentAudit.screens.flatMap(s => s.findings);
+      const disputed = allFindings.filter(f => f.disputed).length;
+      const pct = allFindings.length ? Math.round((disputed / allFindings.length) * 100) : 0;
+      document.getElementById("donutArc").setAttribute("stroke-dasharray", `${pct} ${100 - pct}`);
+      document.getElementById("donutPct").textContent = pct + "%";
+      document.getElementById("disagreementSummary").textContent =
+        `${disputed} of ${allFindings.length} findings across ${currentAudit.screens.length} screen(s) disputed by the Risk Skeptic.`;
+
+      document.getElementById("pinTabs").innerHTML = screen.findings.map((f, idx) => `
+        <button class="pin-tab ${idx === activePin ? "active" : ""}" onclick="selectPin(${idx})">Pin #${f.pin} ${f.disputed ? "· Disputed" : ""}</button>
+      `).join("");
+
+      const f = screen.findings[activePin];
+      document.getElementById("focusedFindingCard").innerHTML = `
+        <span class="heuristic-pill">${f.heuristic}</span>
+        <div style="display:flex; justify-content:space-between; align-items:center; gap:8px; flex-wrap:wrap; margin-bottom:10px;">
+          <strong style="font-size:1rem;">${f.id} &middot; ${f.marker}</strong>
+          <span class="badge ${f.disputed ? "flag" : "pass"}">${f.disputed ? "Disputed · Needs Review" : "Agents Agree"}</span>
+        </div>
+        <div class="agent-box auditor"><strong style="color:var(--green-dark);">Agent 1 (UX Auditor):</strong><br/>${f.auditor}</div>
+        <div class="agent-box skeptic ${f.disputed ? "alert" : ""}"><strong style="color:${f.disputed ? "var(--orange)" : "var(--ink)"};">Agent 2 (Risk Skeptic):</strong><br/>${f.skeptic}</div>
+      `;
+
+      document.getElementById("heuristicsMatrix").innerHTML = VerityAnalyzer.NIELSEN_10.map(h => {
+        const matched = allFindings.find(item => item.heuristic.startsWith(h.id + ":"));
+        const cls = matched ? (matched.disputed ? "flagged" : "passed") : "";
+        const statusText = matched ? (matched.disputed ? "Flagged" : "Passed") : "Checked";
+        return `<div class="h-chip ${cls}"><div class="mono" style="font-weight:700;">${h.id} &middot; ${statusText}</div><div style="color:var(--ink-soft); margin-top:2px;">${h.name}</div></div>`;
+      }).join("");
+    }
+
+    function selectScreen(idx) { activeScreenIdx = idx; activePin = 0; loadAndRender(); }
+    function selectPin(idx) { activePin = idx; loadAndRender(); }
+
+    function onPageSync() {
+      renderTopNav(2);
+      loadAndRender();
+      showSyncToast("Synced live update across tabs");
+    }
+
+    renderTopNav(2);
+    loadAndRender();
+    VerityStore.onRealtimeUpdate(onPageSync);
+  </script>
+</body>
+</html>
