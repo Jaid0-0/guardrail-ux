@@ -124,7 +124,7 @@
         <span class="flow-num orange">03</span>
         <div>
           <strong style="display:block; font-size:0.92rem; margin-bottom:4px;">Human Designer Sign-Off</strong>
-          <span style="font-size:0.82rem; color:var(--ink-soft); line-height:1.45;">Role-gated approvals let Lead Designers sign off fixes and export handoffs.</span>
+          <span style="font-size:0.82rem; color:var(--ink-soft); line-height:1.45;">Lead Designers review escalated flaws, sign off fixes, and export handoffs.</span>
         </div>
       </div>
     </div>
@@ -180,12 +180,12 @@
       <div class="debate-panel" id="showcaseDebateBox"></div>
     </div>
 
-    <!-- Persistent IndexedDB Saved Audits Section -->
-    <div style="margin-top:64px;">
+    <!-- Clean Workspace History (Shown Only When Signed In) -->
+    <div id="recentAuditsSection" style="display:none; margin-top:64px;">
       <div class="section-head">
         <div>
-          <h2>Saved Audits (IndexedDB Storage)</h2>
-          <p>Your evaluated flows are persisted locally in your browser database across sessions and pages.</p>
+          <h2>Recent Audits</h2>
+          <p>Resume an in-progress heuristic review or start a new evaluation.</p>
         </div>
         <a class="btn btn-dark" href="upload.html">+ New Audit</a>
       </div>
@@ -274,7 +274,14 @@
       `;
     }
 
-    async function renderSavedAudits() {
+    async function renderRecentAudits() {
+      const user = VerityStore.getCurrentUser();
+      const section = document.getElementById("recentAuditsSection");
+      if (!user) {
+        section.style.display = "none";
+        return;
+      }
+      section.style.display = "block";
       await VerityStore.getActiveAudit();
       const audits = await VerityStore.listAudits();
       const container = document.getElementById("savedAuditsList");
@@ -307,18 +314,18 @@
 
     async function removeSavedAudit(id) {
       await VerityStore.deleteAudit(id);
-      renderSavedAudits();
+      renderRecentAudits();
     }
 
     function onPageSync() {
       renderTopNav(0);
-      renderSavedAudits();
+      renderRecentAudits();
       showSyncToast("Synced live update across tabs");
     }
 
     VerityStore.onRealtimeUpdate(onPageSync);
     selectShowcaseSpot(0);
-    renderSavedAudits();
+    renderRecentAudits();
   </script>
 </body>
 </html>
