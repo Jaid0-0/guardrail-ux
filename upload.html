@@ -12,15 +12,16 @@
 <body>
   <div id="globalNavbar"></div>
 
-  <div class="step-1-wrap">
-    <div class="step-header">
-      <h1>Upload screens or import a Figma file</h1>
-      <p>Evaluate a single screen, upload multiple screens to audit a full user flow, or paste a Figma design link.</p>
+  <div class="container" style="max-width:860px; padding-top:42px; padding-bottom:64px;">
+    <div style="margin-bottom:24px;">
+      <div class="eyebrow" style="margin-bottom:10px;">Step 1 of 4 &middot; Design Input</div>
+      <h1 style="margin:0 0 8px; font-size:2rem;">Upload screens or import a Figma flow</h1>
+      <p style="margin:0; color:var(--ink-soft); font-size:0.95rem;">
+        Add one or more UI screenshots or paste a Figma link. Both agents will inspect your flow against Nielsen's 10 Usability Heuristics.
+      </p>
     </div>
 
-    <div id="roleWarningBanner" style="display:none; background:var(--orange-soft); border:1px solid var(--orange-line); color:var(--orange); padding:12px 16px; border-radius:12px; margin-bottom:20px; font-size:0.84rem;">
-      You are signed in as a <strong>Stakeholder (Read-Only)</strong>. Switch your role in the top navigation bar to <strong>Lead Designer</strong> or <strong>UX Auditor</strong> to run new evaluations.
-    </div>
+    <div id="roleWarningBanner" class="rbac-banner" style="display:none; margin-bottom:20px;"></div>
 
     <div class="card" style="padding:32px;">
       <div class="input-mode-tabs">
@@ -90,13 +91,21 @@
   <script src="js/nav.js"></script>
   <script src="js/analyzer.js"></script>
   <script>
+    const currentUser = VerityStore.requireAuth();
     let inputMode = "upload";
     let uploadedFiles = [];
 
     function enforceRole() {
-      const user = VerityStore.getUser();
-      document.getElementById("roleWarningBanner").style.display = user.roleObj.canAudit ? "none" : "block";
-      document.getElementById("runAuditBtn").disabled = !user.roleObj.canAudit;
+      if (!currentUser) return;
+      const banner = document.getElementById("roleWarningBanner");
+      if (!currentUser.roleObj.canAudit) {
+        banner.style.display = "block";
+        banner.innerHTML = `Signed in as <strong>${currentUser.name} (${currentUser.roleObj.label})</strong>. Stakeholder accounts have read-only access and cannot create new audits. <a href="debate.html" style="text-decoration:underline; font-weight:600;">View active findings &rarr;</a>`;
+        document.getElementById("runAuditBtn").disabled = true;
+      } else {
+        banner.style.display = "none";
+        document.getElementById("runAuditBtn").disabled = false;
+      }
     }
 
     function switchInputMode(mode) {
@@ -129,7 +138,7 @@
         const reader = new FileReader();
         reader.onload = ev => {
           const cleanName = file.name.replace(/\.[^/.]+$/, "");
-          uploadedFiles.push({ name: `${idx + 1}. ${cleanName}`, dataUrl: ev.target.result, mime: file.type || "image/png" });
+          uploadedFiles.push({ name: `${idx + 1}.${cleanName}`, dataUrl: ev.target.result, mime: file.type || "image/png" });
           strip.innerHTML += `<div class="thumb-chip"><img src="${ev.target.result}" alt="${cleanName}" /><span>${cleanName}</span></div>`;
           const titleInput = document.getElementById("screenTitleInput");
           if (!titleInput.value.trim()) {
@@ -147,8 +156,7 @@
     }
 
     async function runAudit() {
-      const user = VerityStore.getUser();
-      if (!user.roleObj.canAudit) return;
+      if (!currentUser || !currentUser.roleObj.canAudit) return;
 
       const typedName = document.getElementById("screenTitleInput").value.trim();
       const statusEl = document.getElementById("loadingStatus");
@@ -169,11 +177,7 @@
 
         const figmaToken = sessionStorage.getItem("verityux_figma_token");
         let screens = null;
-        let engineMode = `Figma Link Flow (${fileKey})`;
-
-        if (figmaToken && match) {
-          try {
-            const fileRes = await fetch(`https://api.figma.com/v1/files/${fileKey}?depth=2`, { headers: { "X-Figma-Token": figmaToken } });
+        let engineMode = `Figma Link Flow (${fileKey})`;  if (figmaToken && match) { try { const fileRes = await fetch(`https://api.figma.com/v1/files/${fileKey}?depth=2`, { headers: { "X-Figma-Token": figmaToken } });
             if (fileRes.ok) {
               const fileJson = await fileRes.json();
               const frames = (fileJson.document.children[0].children || []).filter(n => n.type === "FRAME" || n.type === "COMPONENT").slice(0, 4);
@@ -182,61 +186,29 @@
                 const imgRes = await fetch(`https://api.figma.com/v1/images/${fileKey}?ids=${encodeURIComponent(ids)}&format=png&scale=1`, { headers: { "X-Figma-Token": figmaToken } });
                 const imgJson = await imgRes.json();
                 screens = frames.map((fr, idx) => ({
-                  name: `${idx + 1}. ${fr.name}`,
+                  name: `${idx + 1}.${fr.name}`,
                   imageUrl: imgJson.images ? imgJson.images[fr.id] : null,
                   mockupHtml: imgJson.images && imgJson.images[fr.id] ? "" : VerityAnalyzer.buildFigmaWireframeHtml(fr.name, fileKey),
                   findings: VerityAnalyzer.buildFigmaFindings(fr.name, idx)
                 }));
-                engineMode = `Figma REST API (${frames.length} Frames)`;
-              }
-            }
-          } catch (e) {}
-        }
-
-        if (!screens) {
-          screens = [
-            {
-              name: "1. Primary Entry Frame",
-              imageUrl: null,
-              mockupHtml: VerityAnalyzer.buildFigmaWireframeHtml(`${projectTitle} (Frame 1)`, fileKey),
+                engineMode = `Figma REST API (${frames.length} Frames)`; } } } catch (e) {} }  if (!screens) { screens = [ { name: "1. Primary Entry Frame", imageUrl: null, mockupHtml: VerityAnalyzer.buildFigmaWireframeHtml(`${projectTitle} (Frame 1)`, fileKey),
               findings: VerityAnalyzer.buildFigmaFindings("Primary Entry Frame", 0)
             },
             {
               name: "2. Confirmation Frame",
               imageUrl: null,
-              mockupHtml: VerityAnalyzer.buildFigmaWireframeHtml(`${projectTitle} (Frame 2)`, fileKey),
-              findings: VerityAnalyzer.buildFigmaFindings("Confirmation Frame", 1)
-            }
-          ];
-        }
-
-        await VerityStore.saveAudit({
-          id: "audit-" + Date.now(),
-          projectTitle,
-          engineMode,
-          screens
-        });
-        window.location.href = "debate.html";
-        return;
-      }
-
-      if (!uploadedFiles.length) {
-        await loadSampleAndGo();
-        return;
-      }
-
-      const projectTitle = typedName || (uploadedFiles.length > 1 ? `${uploadedFiles.length}-Screen Flow Audit` : uploadedFiles[0].name);
+              mockupHtml: VerityAnalyzer.buildFigmaWireframeHtml(`${projectTitle} (Frame 2)`, fileKey), findings: VerityAnalyzer.buildFigmaFindings("Confirmation Frame", 1) } ]; }  await VerityStore.saveAudit({ id: "audit-" + Date.now(), projectTitle, engineMode, screens }); window.location.href = "debate.html"; return; }  if (!uploadedFiles.length) { await loadSampleAndGo(); return; }  const projectTitle = typedName \vert{}\vert{} (uploadedFiles.length > 1 ? `${uploadedFiles.length}-Screen Flow Audit` : uploadedFiles[0].name);
       const apiKey = sessionStorage.getItem("verityux_api_key");
       const evaluatedScreens = [];
       let engineMode = "Local Pixel & Heuristic Scan";
 
       for (let i = 0; i < uploadedFiles.length; i++) {
         const item = uploadedFiles[i];
-        statusEl.textContent = `Auditing screen ${i + 1} of ${uploadedFiles.length}: ${item.name}...`;
+        statusEl.textContent = `Auditing screen ${i + 1} of ${uploadedFiles.length}:${item.name}...`;
         let findings = null;
         if (apiKey) {
           try {
-            findings = await VerityAnalyzer.runVisionAPI(apiKey, item.dataUrl, item.mime, `${projectTitle} - ${item.name}`);
+            findings = await VerityAnalyzer.runVisionAPI(apiKey, item.dataUrl, item.mime, `${projectTitle} -${item.name}`);
             engineMode = apiKey.startsWith("sk-") ? "OpenAI Dual-Agent Vision" : "Gemini Dual-Agent Vision";
           } catch (e) {}
         }
@@ -246,23 +218,14 @@
         evaluatedScreens.push({ name: item.name, imageUrl: item.dataUrl, mockupHtml: "", findings });
       }
 
-      await VerityStore.saveAudit({
-        id: "audit-" + Date.now(),
-        projectTitle,
-        engineMode,
-        screens: evaluatedScreens
-      });
+      await VerityStore.saveAudit({ id: "audit-" + Date.now(), projectTitle, engineMode, screens: evaluatedScreens });
       window.location.href = "debate.html";
     }
 
-    function onPageSync() {
+    if (currentUser) {
       renderTopNav(1);
       enforceRole();
     }
-
-    renderTopNav(1);
-    enforceRole();
-    VerityStore.onRealtimeUpdate(onPageSync);
   </script>
 </body>
 </html>
