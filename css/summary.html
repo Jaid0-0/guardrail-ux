@@ -1,0 +1,135 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Step 4: Fix Summary | VerityUX</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Space+Grotesk:wght@600;700&family=JetBrains+Mono:wght@500;600&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="css/styles.css" />
+</head>
+<body>
+  <div id="globalNavbar"></div>
+
+  <div class="container">
+    <div class="summary-banner">
+      <div>
+        <div class="mono" style="font-size:0.74rem; color:#ff9478; letter-spacing:0.06em;">NIELSEN HEURISTIC EVALUATION COMPLETE</div>
+        <h2 id="reportTitle" style="margin:6px 0 4px; font-size:1.75rem;">UX Fix Summary &amp; Handoff</h2>
+        <div id="reportMeta" style="font-size:0.84rem; color:#a3aab9;"></div>
+      </div>
+      <div style="text-align:right;">
+        <div class="mono" style="font-size:0.72rem; color:#ff9478;">FIXES APPROVED</div>
+        <div id="reportScore" style="font-size:1.75rem; font-weight:700;">0/0</div>
+      </div>
+    </div>
+
+    <div class="summary-stats" id="summaryStatsRow"></div>
+    <div class="card" id="reportTable"></div>
+
+    <div class="step-footer">
+      <a class="btn" href="approve.html">&larr; Edit Approvals</a>
+      <div style="display:flex; gap:10px; flex-wrap:wrap;">
+        <button class="btn" onclick="window.print()">Print / Save PDF</button>
+        <button class="btn btn-primary" onclick="exportMarkdown()">Download Fix Checklist (.md)</button>
+        <a class="btn btn-dark" href="index.html">Back to Home</a>
+      </div>
+    </div>
+  </div>
+
+  <script src="js/store.js"></script>
+  <script src="js/nav.js"></script>
+  <script>
+    let currentAudit = null;
+
+    async function renderSummary() {
+      currentAudit = await VerityStore.getActiveAudit();
+      const allItems = [];
+      currentAudit.screens.forEach(s => s.findings.forEach(f => allItems.push({ screenName: s.name, f })));
+
+      const verified = allItems.filter(item => item.f.verified).length;
+      const disputed = allItems.filter(item => item.f.disputed).length;
+
+      document.getElementById("reportTitle").textContent = `UX Fix Summary: ${currentAudit.projectTitle}`;
+      document.getElementById("reportMeta").textContent =
+        `Evaluated ${currentAudit.screens.length} screen(s) against Jakob Nielsen's 10 Usability Heuristics (${currentAudit.engineMode})`;
+      document.getElementById("reportScore").textContent = `${verified}/${allItems.length}`;
+
+      document.getElementById("summaryStatsRow").innerHTML = `
+        <div class="stat-box">
+          <div style="font-size:0.78rem; color:var(--ink-muted); font-weight:600;">Heuristics Flagged</div>
+          <div class="display" style="font-size:1.65rem; font-weight:700; margin-top:4px;">${allItems.length}</div>
+        </div>
+        <div class="stat-box">
+          <div style="font-size:0.78rem; color:var(--ink-muted); font-weight:600;">Skeptic Risk Escalations</div>
+          <div class="display" style="font-size:1.65rem; font-weight:700; color:var(--orange); margin-top:4px;">${disputed}</div>
+        </div>
+        <div class="stat-box">
+          <div style="font-size:0.78rem; color:var(--ink-muted); font-weight:600;">Fixes Approved for Handoff</div>
+          <div class="display" style="font-size:1.65rem; font-weight:700; color:var(--green); margin-top:4px;">${verified}</div>
+        </div>
+      `;
+
+      document.getElementById("reportTable").innerHTML = `
+        <h3 style="margin:0 0 14px; font-size:1.05rem;">Actionable Nielsen Heuristic Fix Checklist</h3>
+        ${allItems.map(({ screenName, f }) => `
+          <div style="padding:14px 0; border-bottom:1px solid var(--line);">
+            <div style="display:flex; gap:8px; flex-wrap:wrap;">
+              <span class="heuristic-pill">${f.heuristic}</span>
+              <span class="heuristic-pill" style="background:var(--surface);">${screenName}</span>
+            </div>
+            <div style="display:flex; justify-content:space-between; align-items:center; gap:8px;">
+              <strong>${f.id}: ${f.marker}</strong>
+              <span class="badge ${f.verified ? "pass" : "flag"}">
+                ${f.verified ? "✓ Approved by " + (f.approvedBy || "Lead Designer") : "Pending Designer Approval"}
+              </span>
+            </div>
+            <div style="margin-top:6px; font-size:0.85rem; color:var(--ink);"><strong>Action Item:</strong> ${f.fixAction}</div>
+            <div style="margin-top:4px; font-size:0.8rem; color:var(--ink-muted);"><strong>Designer Note:</strong> ${f.note || "No extra notes added"}</div>
+          </div>
+        `).join("")}
+      `;
+    }
+
+    function exportMarkdown() {
+      if (!currentAudit) return;
+      const lines = [
+        `# VerityUX: Nielsen 10-Heuristic Evaluation & Fix Summary`,
+        `- **Project Evaluated:** ${currentAudit.projectTitle}`,
+        `- **Screens Evaluated:** ${currentAudit.screens.length}`,
+        `- **Evaluation Engine:** ${currentAudit.engineMode}`,
+        `- **Exported:** ${new Date().toLocaleString()}`,
+        ``,
+        `## Heuristic Findings & Actionable Fixes`
+      ];
+      currentAudit.screens.forEach(s => {
+        lines.push(`### Screen: ${s.name}`);
+        s.findings.forEach(f => {
+          lines.push(`#### ${f.id}: ${f.marker} (${f.heuristic}) [${f.verified ? "APPROVED" : "PENDING"}]`);
+          lines.push(`- **Recommended Fix:** ${f.fixAction}`);
+          lines.push(`- **Agent 1 (UX Auditor):** ${f.auditor}`);
+          lines.push(`- **Agent 2 (Risk Skeptic):** ${f.skeptic}`);
+          lines.push(`- **Designer Note:** ${f.note || "None"}`);
+          lines.push(``);
+        });
+      });
+      const blob = new Blob([lines.join("\n")], { type: "text/markdown" });
+      const a = document.createElement("a");
+      a.href = URL.createObjectURL(blob);
+      a.download = "verityux-nielsen-audit.md";
+      a.click();
+    }
+
+    function onPageSync() {
+      renderTopNav(4);
+      renderSummary();
+      showSyncToast("Synced live update across tabs");
+    }
+
+    renderTopNav(4);
+    renderSummary();
+    VerityStore.onRealtimeUpdate(onPageSync);
+  </script>
+</body>
+</html>
