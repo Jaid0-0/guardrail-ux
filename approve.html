@@ -12,13 +12,16 @@
 <body>
   <div id="globalNavbar"></div>
 
-  <div class="container">
-    <div class="step-header">
-      <h1>Step 3: Review &amp; Approve UX Fixes</h1>
-      <p>Decide which heuristic fixes to apply across your screens and add notes for your team.</p>
+  <div class="container" style="max-width:920px; padding-top:42px; padding-bottom:64px;">
+    <div style="margin-bottom:24px;">
+      <div class="eyebrow" style="margin-bottom:10px;">Step 3 of 4 &middot; Human-in-the-Loop Sign-Off</div>
+      <h1 style="margin:0 0 8px; font-size:2rem;">Approve fixes &amp; resolve disputes</h1>
+      <p style="margin:0; color:var(--ink-soft); font-size:0.95rem;">
+        Review findings flagged by the Risk Skeptic, attach implementation notes, and sign off fixes before engineering handoff.
+      </p>
     </div>
 
-    <div id="rbacNoticeBox" style="display:none; background:var(--orange-soft); border:1px solid var(--orange-line); color:var(--orange); padding:14px 18px; border-radius:12px; margin-bottom:20px; font-size:0.85rem;"></div>
+    <div id="rbacNoticeBox" class="rbac-banner" style="display:none; margin-bottom:20px;"></div>
 
     <div style="display:flex; justify-content:space-between; font-size:0.84rem; font-weight:600; margin-bottom:8px;">
       <span>Approval Progress</span>
@@ -37,16 +40,19 @@
   <script src="js/store.js"></script>
   <script src="js/nav.js"></script>
   <script>
+    const currentUser = VerityStore.requireAuth();
     let currentAudit = null;
 
     async function renderApprovePage() {
+      if (!currentUser) return;
       currentAudit = await VerityStore.getActiveAudit();
-      const user = VerityStore.getUser();
       const notice = document.getElementById("rbacNoticeBox");
 
-      if (!user.roleObj.canApprove) {
+      if (!currentUser.roleObj.canApprove) {
         notice.style.display = "block";
-        notice.innerHTML = `Signed in as <strong>${user.name} (${user.roleObj.label})</strong>. Only a <strong>Lead Designer</strong> can sign off the final human approval gate. Click your role badge in the top bar to switch roles.`;
+        notice.innerHTML = currentUser.role === "auditor"
+          ? `Signed in as <strong>${currentUser.name} (UX Auditor)</strong>. You can add contributor notes below, while final fix sign-off is restricted to a <strong>Lead Designer</strong>.`
+          : `Signed in as <strong>${currentUser.name} (Stakeholder)</strong>. Read-only access: only a <strong>Lead Designer</strong> can approve fixes or edit handoff notes.`;
       } else {
         notice.style.display = "none";
       }
@@ -74,14 +80,14 @@
               </span>
             </div>
             <button class="btn ${f.verified ? "btn-primary" : ""}" style="padding:8px 14px; font-size:0.8rem;"
-                    ${!user.roleObj.canApprove ? "disabled" : ""}
+                    ${!currentUser.roleObj.canApprove ? "disabled" : ""}
                     onclick="toggleVerify(${sIdx}, ${fIdx})">
-              ${f.verified ? "✓ Approved by " + (f.approvedBy || user.name) : "Approve Fix"}
+              ${f.verified ? "✓ Approved by " + (f.approvedBy || currentUser.name) : "Approve Fix"}
             </button>
           </div>
           <p style="margin:0 0 12px; font-size:0.85rem; color:var(--ink-soft);"><strong>Recommended Fix:</strong> ${f.fixAction}</p>
           <input type="text"
-                 ${!user.roleObj.canEditNotes ? "disabled" : ""}
+                 ${!currentUser.roleObj.canEditNotes ? "disabled" : ""}
                  placeholder="Add designer note (e.g., 'Updated component in Figma v2')..."
                  value="${(f.note || "").replace(/"/g, "&quot;")}"
                  onchange="updateNote(${sIdx}, ${fIdx}, this.value)" />
@@ -90,18 +96,16 @@
     }
 
     async function toggleVerify(sIdx, fIdx) {
-      const user = VerityStore.getUser();
-      if (!user.roleObj.canApprove) return;
+      if (!currentUser || !currentUser.roleObj.canApprove) return;
       const item = currentAudit.screens[sIdx].findings[fIdx];
       item.verified = !item.verified;
-      item.approvedBy = item.verified ? user.name : "";
+      item.approvedBy = item.verified ? `${currentUser.name} (${currentUser.roleObj.label})` : "";
       await VerityStore.saveAudit(currentAudit);
       renderApprovePage();
     }
 
     async function updateNote(sIdx, fIdx, val) {
-      const user = VerityStore.getUser();
-      if (!user.roleObj.canEditNotes) return;
+      if (!currentUser || !currentUser.roleObj.canEditNotes) return;
       currentAudit.screens[sIdx].findings[fIdx].note = val;
       await VerityStore.saveAudit(currentAudit);
     }
@@ -112,9 +116,11 @@
       showSyncToast("Synced approval status across tabs");
     }
 
-    renderTopNav(3);
-    renderApprovePage();
-    VerityStore.onRealtimeUpdate(onPageSync);
+    if (currentUser) {
+      renderTopNav(3);
+      renderApprovePage();
+      VerityStore.onRealtimeUpdate(onPageSync);
+    }
   </script>
 </body>
 </html>
