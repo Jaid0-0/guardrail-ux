@@ -12,124 +12,144 @@
 <body>
   <div id="globalNavbar"></div>
 
-  <div class="container">
-    <div class="summary-banner">
+  <div class="container" style="max-width:960px; padding-top:42px; padding-bottom:64px;">
+    <div style="display:flex; justify-content:space-between; align-items:flex-end; gap:16px; flex-wrap:wrap; margin-bottom:24px;">
       <div>
-        <div class="mono" style="font-size:0.74rem; color:#ff9478; letter-spacing:0.06em;">NIELSEN HEURISTIC EVALUATION COMPLETE</div>
-        <h2 id="reportTitle" style="margin:6px 0 4px; font-size:1.75rem;">UX Fix Summary &amp; Handoff</h2>
-        <div id="reportMeta" style="font-size:0.84rem; color:#a3aab9;"></div>
+        <div class="eyebrow" style="margin-bottom:10px;">Step 4 of 4 &middot; Handoff Report</div>
+        <h1 id="summaryProjectTitle" style="margin:0 0 6px; font-size:2rem;">Fix Summary</h1>
+        <p id="summaryMeta" style="margin:0; color:var(--ink-soft); font-size:0.9rem;"></p>
       </div>
-      <div style="text-align:right;">
-        <div class="mono" style="font-size:0.72rem; color:#ff9478;">FIXES APPROVED</div>
-        <div id="reportScore" style="font-size:1.75rem; font-weight:700;">0/0</div>
+      <div style="display:flex; gap:8px; flex-wrap:wrap;">
+        <button type="button" class="btn" onclick="copyMarkdownReport()">Copy Markdown</button>
+        <button type="button" class="btn" onclick="downloadJsonReport()">Export JSON</button>
+        <button type="button" class="btn btn-dark" onclick="window.print()">Print / Save PDF</button>
       </div>
     </div>
 
-    <div class="summary-stats" id="summaryStatsRow"></div>
-    <div class="card" id="reportTable"></div>
+    <div id="summaryMetricsGrid" style="display:grid; grid-template-columns:repeat(auto-fit, minmax(180px, 1fr)); gap:14px; margin-bottom:28px;"></div>
+
+    <div id="summaryScreensContainer" style="display:flex; flex-direction:column; gap:20px;"></div>
 
     <div class="step-footer">
-      <a class="btn" href="approve.html">&larr; Edit Approvals</a>
-      <div style="display:flex; gap:10px; flex-wrap:wrap;">
-        <button class="btn" onclick="window.print()">Print / Save PDF</button>
-        <button class="btn btn-primary" onclick="exportMarkdown()">Download Fix Checklist (.md)</button>
-        <a class="btn btn-dark" href="index.html">Back to Home</a>
-      </div>
+      <a class="btn" href="approve.html">&larr; Back to Approvals</a>
+      <a class="btn btn-primary" href="upload.html">Start New Audit &rarr;</a>
     </div>
   </div>
 
   <script src="js/store.js"></script>
   <script src="js/nav.js"></script>
   <script>
+    const currentUser = VerityStore.requireAuth();
     let currentAudit = null;
 
-    async function renderSummary() {
+    async function renderSummaryPage() {
+      if (!currentUser) return;
       currentAudit = await VerityStore.getActiveAudit();
-      const allItems = [];
-      currentAudit.screens.forEach(s => s.findings.forEach(f => allItems.push({ screenName: s.name, f })));
 
-      const verified = allItems.filter(item => item.f.verified).length;
-      const disputed = allItems.filter(item => item.f.disputed).length;
+      const allFindings = currentAudit.screens.flatMap(s => s.findings);
+      const disputed = allFindings.filter(f => f.disputed).length;
+      const approved = allFindings.filter(f => f.verified).length;
+      const pending = allFindings.length - approved;
 
-      document.getElementById("reportTitle").textContent = `UX Fix Summary: ${currentAudit.projectTitle}`;
-      document.getElementById("reportMeta").textContent =
-        `Evaluated ${currentAudit.screens.length} screen(s) against Jakob Nielsen's 10 Usability Heuristics (${currentAudit.engineMode})`;
-      document.getElementById("reportScore").textContent = `${verified}/${allItems.length}`;
+      document.getElementById("summaryProjectTitle").textContent = currentAudit.projectTitle;
+      document.getElementById("summaryMeta").textContent = `${currentAudit.engineMode} · Generated for ${currentUser.name} (${currentUser.roleObj.label})`;
 
-      document.getElementById("summaryStatsRow").innerHTML = `
-        <div class="stat-box">
-          <div style="font-size:0.78rem; color:var(--ink-muted); font-weight:600;">Heuristics Flagged</div>
-          <div class="display" style="font-size:1.65rem; font-weight:700; margin-top:4px;">${allItems.length}</div>
+      document.getElementById("summaryMetricsGrid").innerHTML = `
+        <div class="card" style="padding:18px;">
+          <div class="mono" style="font-size:0.72rem; color:var(--ink-muted);">TOTAL FINDINGS</div>
+          <div style="font-size:1.8rem; font-weight:700; margin-top:4px;">${allFindings.length}</div>
         </div>
-        <div class="stat-box">
-          <div style="font-size:0.78rem; color:var(--ink-muted); font-weight:600;">Skeptic Risk Escalations</div>
-          <div class="display" style="font-size:1.65rem; font-weight:700; color:var(--orange); margin-top:4px;">${disputed}</div>
+        <div class="card" style="padding:18px;">
+          <div class="mono" style="font-size:0.72rem; color:var(--ink-muted);">SKEPTIC DISPUTED</div>
+          <div style="font-size:1.8rem; font-weight:700; margin-top:4px; color:var(--orange);">${disputed}</div>
         </div>
-        <div class="stat-box">
-          <div style="font-size:0.78rem; color:var(--ink-muted); font-weight:600;">Fixes Approved for Handoff</div>
-          <div class="display" style="font-size:1.65rem; font-weight:700; color:var(--green); margin-top:4px;">${verified}</div>
+        <div class="card" style="padding:18px;">
+          <div class="mono" style="font-size:0.72rem; color:var(--ink-muted);">DESIGNER APPROVED</div>
+          <div style="font-size:1.8rem; font-weight:700; margin-top:4px; color:var(--green-dark);">${approved}</div>
         </div>
-      `;
-
-      document.getElementById("reportTable").innerHTML = `
-        <h3 style="margin:0 0 14px; font-size:1.05rem;">Actionable Nielsen Heuristic Fix Checklist</h3>
-        ${allItems.map(({ screenName, f }) => `
-          <div style="padding:14px 0; border-bottom:1px solid var(--line);">
-            <div style="display:flex; gap:8px; flex-wrap:wrap;">
-              <span class="heuristic-pill">${f.heuristic}</span>
-              <span class="heuristic-pill" style="background:var(--surface);">${screenName}</span>
-            </div>
-            <div style="display:flex; justify-content:space-between; align-items:center; gap:8px;">
-              <strong>${f.id}: ${f.marker}</strong>
-              <span class="badge ${f.verified ? "pass" : "flag"}">
-                ${f.verified ? "✓ Approved by " + (f.approvedBy || "Lead Designer") : "Pending Designer Approval"}
-              </span>
-            </div>
-            <div style="margin-top:6px; font-size:0.85rem; color:var(--ink);"><strong>Action Item:</strong> ${f.fixAction}</div>
-            <div style="margin-top:4px; font-size:0.8rem; color:var(--ink-muted);"><strong>Designer Note:</strong> ${f.note || "No extra notes added"}</div>
+        <div class="card" style="padding:18px;">
+          <div class="mono" style="font-size:0.72rem; color:var(--ink-muted);">HANDOFF STATUS</div>
+          <div style="font-size:1.05rem; font-weight:700; margin-top:10px; color:${pending === 0 ? "var(--green-dark)" : "var(--orange)"};">
+            ${pending === 0 ? "Ready for Engineering" : pending + " Pending Sign-Off"}
           </div>
-        `).join("")}
+        </div>
       `;
+
+      document.getElementById("summaryScreensContainer").innerHTML = currentAudit.screens.map(screen => `
+        <div class="card" style="padding:24px;">
+          <div style="display:flex; justify-content:space-between; align-items:center; gap:12px; border-bottom:1px solid var(--line); padding-bottom:12px; margin-bottom:16px;">
+            <strong style="font-size:1.05rem;">${screen.name}</strong>
+            <span class="mono" style="font-size:0.75rem; color:var(--ink-muted);">${screen.findings.length} HEURISTIC CHECK(S)</span>
+          </div>
+
+          <div style="display:flex; flex-direction:column; gap:14px;">
+            ${screen.findings.map(f => `
+              <div style="padding:14px; border:1px solid var(--line); border-radius:12px; background:var(--bg);">
+                <div style="display:flex; justify-content:space-between; align-items:center; gap:8px; flex-wrap:wrap; margin-bottom:6px;">
+                  <div>
+                    <span class="heuristic-pill" style="margin-right:6px;">${f.heuristic}</span>
+                    <strong>${f.id} &middot; ${f.marker}</strong>
+                  </div>
+                  <span class="badge ${f.verified ? "pass" : "flag"}">
+                    ${f.verified ? "✓ Approved by " + (f.approvedBy || "Lead Designer") : "Pending Approval"}
+                  </span>
+                </div>
+                <div style="font-size:0.85rem; color:var(--ink-soft); margin-bottom:6px;">
+                  <strong>Fix Action:</strong> ${f.fixAction}
+                </div>
+                ${f.note ? `<div style="font-size:0.82rem; color:var(--ink); background:var(--surface); border:1px solid var(--line); padding:8px 10px; border-radius:8px;"><strong>Designer Note:</strong> ${f.note}</div>` : ""}
+              </div>
+            `).join("")}
+          </div>
+        </div>
+      `).join("");
     }
 
-    function exportMarkdown() {
+    function copyMarkdownReport() {
       if (!currentAudit) return;
       const lines = [
-        `# VerityUX: Nielsen 10-Heuristic Evaluation & Fix Summary`,
-        `- **Project Evaluated:** ${currentAudit.projectTitle}`,
-        `- **Screens Evaluated:** ${currentAudit.screens.length}`,
-        `- **Evaluation Engine:** ${currentAudit.engineMode}`,
-        `- **Exported:** ${new Date().toLocaleString()}`,
-        ``,
-        `## Heuristic Findings & Actionable Fixes`
+        `# VerityUX Audit Report: ${currentAudit.projectTitle}`,
+        `Mode: ${currentAudit.engineMode}`,
+        `Exported by: ${currentUser.name} (${currentUser.roleObj.label})`,
+        ""
       ];
       currentAudit.screens.forEach(s => {
-        lines.push(`### Screen: ${s.name}`);
+        lines.push(`## ${s.name}`);
         s.findings.forEach(f => {
-          lines.push(`#### ${f.id}: ${f.marker} (${f.heuristic}) [${f.verified ? "APPROVED" : "PENDING"}]`);
-          lines.push(`- **Recommended Fix:** ${f.fixAction}`);
-          lines.push(`- **Agent 1 (UX Auditor):** ${f.auditor}`);
-          lines.push(`- **Agent 2 (Risk Skeptic):** ${f.skeptic}`);
-          lines.push(`- **Designer Note:** ${f.note || "None"}`);
-          lines.push(``);
+          const status = f.verified ? `[APPROVED by ${f.approvedBy || "Lead Designer"}]` : "[PENDING]";
+          lines.push(`- **${f.id} (${f.heuristic}) — ${f.marker}** ${status}`);
+          lines.push(`  - Recommended Fix: ${f.fixAction}`);
+          if (f.note) lines.push(`  - Designer Note: ${f.note}`);
         });
+        lines.push("");
       });
-      const blob = new Blob([lines.join("\n")], { type: "text/markdown" });
+      navigator.clipboard.writeText(lines.join("\n")).then(() => {
+        showSyncToast("Copied Markdown handoff report to clipboard");
+      });
+    }
+
+    function downloadJsonReport() {
+      if (!currentAudit) return;
+      const blob = new Blob([JSON.stringify(currentAudit, null, 2)], { type: "application/json" });
+      const url = URL.createObjectURL(blob);
       const a = document.createElement("a");
-      a.href = URL.createObjectURL(blob);
-      a.download = "verityux-nielsen-audit.md";
+      a.href = url;
+      a.download = `${currentAudit.id || "verityux-audit"}.json`;
       a.click();
+      URL.revokeObjectURL(url);
     }
 
     function onPageSync() {
       renderTopNav(4);
-      renderSummary();
-      showSyncToast("Synced live update across tabs");
+      renderSummaryPage();
+      showSyncToast("Synced report updates across tabs");
     }
 
-    renderTopNav(4);
-    renderSummary();
-    VerityStore.onRealtimeUpdate(onPageSync);
+    if (currentUser) {
+      renderTopNav(4);
+      renderSummaryPage();
+      VerityStore.onRealtimeUpdate(onPageSync);
+    }
   </script>
 </body>
 </html>
