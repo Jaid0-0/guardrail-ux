@@ -1,0 +1,120 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Step 3: Approve Fixes | VerityUX</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Space+Grotesk:wght@600;700&family=JetBrains+Mono:wght@500;600&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="css/styles.css" />
+</head>
+<body>
+  <div id="globalNavbar"></div>
+
+  <div class="container">
+    <div class="step-header">
+      <h1>Step 3: Review &amp; Approve UX Fixes</h1>
+      <p>Decide which heuristic fixes to apply across your screens and add notes for your team.</p>
+    </div>
+
+    <div id="rbacNoticeBox" style="display:none; background:var(--orange-soft); border:1px solid var(--orange-line); color:var(--orange); padding:14px 18px; border-radius:12px; margin-bottom:20px; font-size:0.85rem;"></div>
+
+    <div style="display:flex; justify-content:space-between; font-size:0.84rem; font-weight:600; margin-bottom:8px;">
+      <span>Approval Progress</span>
+      <span id="signoffProgressLabel">0 of 0 Approved</span>
+    </div>
+    <div class="progress-track"><div class="progress-fill" id="signoffProgressBar" style="width:0%;"></div></div>
+
+    <div id="signoffList"></div>
+
+    <div class="step-footer">
+      <a class="btn" href="debate.html">&larr; Back to Findings</a>
+      <a class="btn btn-primary" href="summary.html">View Fix Summary &rarr;</a>
+    </div>
+  </div>
+
+  <script src="js/store.js"></script>
+  <script src="js/nav.js"></script>
+  <script>
+    let currentAudit = null;
+
+    async function renderApprovePage() {
+      currentAudit = await VerityStore.getActiveAudit();
+      const user = VerityStore.getUser();
+      const notice = document.getElementById("rbacNoticeBox");
+
+      if (!user.roleObj.canApprove) {
+        notice.style.display = "block";
+        notice.innerHTML = `Signed in as <strong>${user.name} (${user.roleObj.label})</strong>. Only a <strong>Lead Designer</strong> can sign off the final human approval gate. Click your role badge in the top bar to switch roles.`;
+      } else {
+        notice.style.display = "none";
+      }
+
+      const allItems = [];
+      currentAudit.screens.forEach((s, sIdx) => {
+        s.findings.forEach((f, fIdx) => allItems.push({ screenName: s.name, sIdx, fIdx, f }));
+      });
+
+      const verified = allItems.filter(item => item.f.verified).length;
+      document.getElementById("signoffProgressLabel").textContent = `${verified} of ${allItems.length} Approved`;
+      document.getElementById("signoffProgressBar").style.width = `${allItems.length ? Math.round((verified / allItems.length) * 100) : 0}%`;
+
+      document.getElementById("signoffList").innerHTML = allItems.map(({ screenName, sIdx, fIdx, f }) => `
+        <div class="signoff-card ${f.verified ? "verified" : ""}">
+          <div style="display:flex; gap:8px; flex-wrap:wrap; align-items:center;">
+            <span class="heuristic-pill">${f.heuristic}</span>
+            <span class="heuristic-pill" style="background:var(--surface);">${screenName}</span>
+          </div>
+          <div style="display:flex; justify-content:space-between; align-items:center; gap:12px; flex-wrap:wrap; margin-bottom:8px;">
+            <div>
+              <strong>${f.id} &middot; ${f.marker}</strong>
+              <span style="margin-left:8px;" class="badge ${f.disputed ? "flag" : "pass"}">
+                ${f.disputed ? "Skeptic Disputed" : "Agreement"}
+              </span>
+            </div>
+            <button class="btn ${f.verified ? "btn-primary" : ""}" style="padding:8px 14px; font-size:0.8rem;"
+                    ${!user.roleObj.canApprove ? "disabled" : ""}
+                    onclick="toggleVerify(${sIdx}, ${fIdx})">
+              ${f.verified ? "✓ Approved by " + (f.approvedBy || user.name) : "Approve Fix"}
+            </button>
+          </div>
+          <p style="margin:0 0 12px; font-size:0.85rem; color:var(--ink-soft);"><strong>Recommended Fix:</strong> ${f.fixAction}</p>
+          <input type="text"
+                 ${!user.roleObj.canEditNotes ? "disabled" : ""}
+                 placeholder="Add designer note (e.g., 'Updated component in Figma v2')..."
+                 value="${(f.note || "").replace(/"/g, "&quot;")}"
+                 onchange="updateNote(${sIdx}, ${fIdx}, this.value)" />
+        </div>
+      `).join("");
+    }
+
+    async function toggleVerify(sIdx, fIdx) {
+      const user = VerityStore.getUser();
+      if (!user.roleObj.canApprove) return;
+      const item = currentAudit.screens[sIdx].findings[fIdx];
+      item.verified = !item.verified;
+      item.approvedBy = item.verified ? user.name : "";
+      await VerityStore.saveAudit(currentAudit);
+      renderApprovePage();
+    }
+
+    async function updateNote(sIdx, fIdx, val) {
+      const user = VerityStore.getUser();
+      if (!user.roleObj.canEditNotes) return;
+      currentAudit.screens[sIdx].findings[fIdx].note = val;
+      await VerityStore.saveAudit(currentAudit);
+    }
+
+    function onPageSync() {
+      renderTopNav(3);
+      renderApprovePage();
+      showSyncToast("Synced approval status across tabs");
+    }
+
+    renderTopNav(3);
+    renderApprovePage();
+    VerityStore.onRealtimeUpdate(onPageSync);
+  </script>
+</body>
+</html>
