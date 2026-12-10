@@ -39,16 +39,13 @@
       </div>
     </div>
 
-    <!-- All Heuristic Evaluation Boxes at the Bottom -->
-    <div style="margin-top:36px;">
-      <div style="display:flex; justify-content:space-between; align-items:flex-end; gap:12px; flex-wrap:wrap; margin-bottom:16px;">
-        <div>
-          <h2 style="margin:0 0 4px; font-size:1.35rem;">All Heuristic Evaluations on This Screen</h2>
-          <p style="margin:0; font-size:0.86rem; color:var(--ink-soft);">Scan all flagged and passed checks below, or click any card to highlight its pin above.</p>
-        </div>
+    <!-- Compact Heuristic Index at the Bottom -->
+    <div style="margin-top:34px;">
+      <div style="display:flex; justify-content:space-between; align-items:center; gap:12px; flex-wrap:wrap; margin-bottom:14px;">
+        <h2 style="margin:0; font-size:1.2rem;">Screen Heuristic Index</h2>
         <span class="mono" id="bottomSummaryCount" style="font-size:0.75rem; color:var(--ink-muted);"></span>
       </div>
-      <div id="bottomHeuristicGrid" style="display:grid; grid-template-columns:repeat(auto-fill, minmax(310px, 1fr)); gap:16px;"></div>
+      <div id="bottomHeuristicGrid" style="display:grid; grid-template-columns:repeat(auto-fill, minmax(270px, 1fr)); gap:14px;"></div>
     </div>
 
     <div class="step-footer">
@@ -156,23 +153,21 @@
         const accentColor = item.disputed ? "var(--orange)" : "var(--green)";
         return `
           <div class="card" onclick="selectFinding(${idx})"
-               style="cursor:pointer; border-left:4px solid ${accentColor}; ${isSelected ? `outline:2px solid ${accentColor}; outline-offset:1px;` : ""} display:flex; flex-direction:column; justify-content:space-between;">
-            <div>
-              <div style="display:flex; justify-content:space-between; align-items:center; gap:8px; flex-wrap:wrap; margin-bottom:8px;">
-                <span class="heuristic-pill" style="margin-bottom:0;">${item.heuristic}</span>
-                <span class="badge ${item.disputed ? "flag" : "pass"}">
-                  ${item.disputed ? "Skeptic Disputed" : "Agreement"}
-                </span>
-              </div>
-              <strong style="display:block; font-size:0.98rem; margin-bottom:6px;">
-                ${item.pin || idx + 1}. ${item.id} &middot; ${item.marker}
-              </strong>
-              <p style="margin:0 0 10px; font-size:0.83rem; color:var(--ink-soft); line-height:1.45;">
-                ${item.skeptic}
-              </p>
+               style="padding:16px 18px; cursor:pointer; border-left:4px solid ${accentColor}; ${isSelected ? `outline:2px solid ${accentColor}; outline-offset:1px; background:var(--surface);` : ""}">
+            <div style="display:flex; justify-content:space-between; align-items:center; gap:8px; margin-bottom:8px;">
+              <span class="heuristic-pill" style="margin-bottom:0;">${item.heuristic.split(":")[0]}</span>
+              <span class="badge ${item.disputed ? "flag" : "pass"}">
+                ${item.disputed ? "Skeptic Disputed" : "Agreement"}
+              </span>
             </div>
-            <div style="padding-top:10px; border-top:1px solid var(--line); font-size:0.78rem; color:var(--ink-muted);">
-              <strong style="color:var(--ink);">Fix:</strong> ${item.fixAction}
+            <strong style="display:block; font-size:0.94rem; margin-bottom:6px;">
+              ${item.pin || idx + 1}. ${item.id} &middot; ${item.marker}
+            </strong>
+            <div style="display:flex; justify-content:space-between; align-items:center; font-size:0.76rem; color:var(--ink-muted);">
+              <span>${item.heuristic.split(":")[1] ? item.heuristic.split(":")[1].trim() : ""}</span>
+              <span style="font-weight:600; color:${isSelected ? accentColor : "var(--ink-soft)"};">
+                ${isSelected ? "Inspecting above" : "Inspect &uarr;"}
+              </span>
             </div>
           </div>
         `;
