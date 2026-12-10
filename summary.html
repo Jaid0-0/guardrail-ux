@@ -13,25 +13,24 @@
   <div id="globalNavbar"></div>
 
   <div class="container" style="max-width:960px; padding-top:42px; padding-bottom:64px;">
-    <div style="display:flex; justify-content:space-between; align-items:flex-end; gap:16px; flex-wrap:wrap; margin-bottom:24px;">
+    <div style="display:flex; justify-content:space-between; align-items:flex-start; gap:16px; flex-wrap:wrap; margin-bottom:24px;">
       <div>
         <div class="eyebrow" style="margin-bottom:10px;">Step 4 of 4 &middot; Handoff Report</div>
         <h1 id="summaryProjectTitle" style="margin:0 0 6px; font-size:2rem;">Fix Summary</h1>
         <p id="summaryMeta" style="margin:0; color:var(--ink-soft); font-size:0.9rem;"></p>
       </div>
-      <div style="display:flex; gap:8px; flex-wrap:wrap;">
-        <button type="button" class="btn" onclick="copyMarkdownReport()">Copy Markdown</button>
-        <button type="button" class="btn" onclick="downloadJsonReport()">Export JSON</button>
-        <button type="button" class="btn btn-dark" onclick="window.print()">Print / Save PDF</button>
-      </div>
+      <a class="btn" href="approve.html">&larr; Back to Approvals</a>
     </div>
 
     <div id="summaryMetricsGrid" style="display:grid; grid-template-columns:repeat(auto-fit, minmax(180px, 1fr)); gap:14px; margin-bottom:28px;"></div>
 
     <div id="summaryScreensContainer" style="display:flex; flex-direction:column; gap:20px;"></div>
 
-    <div class="step-footer">
-      <a class="btn" href="approve.html">&larr; Back to Approvals</a>
+    <div class="step-footer" style="flex-wrap:wrap;">
+      <div style="display:flex; gap:10px; flex-wrap:wrap;">
+        <button type="button" class="btn" onclick="downloadMarkdownReport()">Download .md File</button>
+        <button type="button" class="btn btn-dark" onclick="window.print()">Print / Save PDF</button>
+      </div>
       <a class="btn btn-primary" href="upload.html">Start New Audit &rarr;</a>
     </div>
   </div>
@@ -105,7 +104,7 @@
       `).join("");
     }
 
-    function copyMarkdownReport() {
+    function downloadMarkdownReport() {
       if (!currentAudit) return;
       const lines = [
         `# VerityUX Audit Report: ${currentAudit.projectTitle}`,
@@ -123,20 +122,15 @@
         });
         lines.push("");
       });
-      navigator.clipboard.writeText(lines.join("\n")).then(() => {
-        showSyncToast("Copied Markdown handoff report to clipboard");
-      });
-    }
-
-    function downloadJsonReport() {
-      if (!currentAudit) return;
-      const blob = new Blob([JSON.stringify(currentAudit, null, 2)], { type: "application/json" });
+      const blob = new Blob([lines.join("\n")], { type: "text/markdown;charset=utf-8" });
       const url = URL.createObjectURL(blob);
       const a = document.createElement("a");
       a.href = url;
-      a.download = `${currentAudit.id || "verityux-audit"}.json`;
+      const slug = (currentAudit.projectTitle || "verityux-report").toLowerCase().replace(/[^a-z0-9]+/g, "-").replace(/^-|-$/g, "");
+      a.download = `${slug || "verityux-report"}.md`;
       a.click();
       URL.revokeObjectURL(url);
+      showSyncToast("Downloaded Markdown (.md) report");
     }
 
     function onPageSync() {
