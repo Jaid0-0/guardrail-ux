@@ -19,13 +19,11 @@ function renderTopNav(activeStep) {
     <nav class="topbar">
       <a class="logo" href="index.html">
         <div class="logo-emblem" aria-hidden="true">
-          <svg width="20" height="20" viewBox="0 0 24 24" fill="none">
-            <path d="M4.5 5.5L12 19.5" stroke="#ffffff" stroke-width="2.6" stroke-linecap="round"/>
-            <path d="M19.5 5.5L12 19.5" stroke="#f04e23" stroke-width="2.6" stroke-linecap="round"/>
-            <path d="M8.5 11.5L15.5 11.5" stroke="#10b981" stroke-width="2.2" stroke-linecap="round"/>
+          <svg width="16" height="16" viewBox="0 0 24 24" fill="none">
+            <path d="M6.5 7.5L12 17.5L17.5 7.5" stroke="#ffffff" stroke-width="2.8" stroke-linecap="round" stroke-linejoin="round"/>
           </svg>
         </div>
-        <span>Verity<span class="logo-ux">UX</span></span>
+        <span>VerityUX</span>
       </a>
 
       <div class="stepper">
