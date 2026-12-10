@@ -35,24 +35,25 @@
 
       <div id="panelUploadMode">
         <div class="dropzone" id="dropzoneArea"
+             style="min-height:230px; padding:56px 24px;"
              onclick="document.getElementById('fileInput').click()"
              ondragover="handleDragOver(event)"
              ondragleave="handleDragLeave(event)"
              ondrop="handleDrop(event)">
-          <svg width="32" height="32" viewBox="0 0 24 24" fill="none" stroke="var(--orange)" stroke-width="2" style="margin-bottom:10px;">
+          <svg width="36" height="36" viewBox="0 0 24 24" fill="none" stroke="var(--orange)" stroke-width="2" style="margin-bottom:12px;">
             <path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/>
             <polyline points="17 8 12 3 7 8"/>
             <line x1="12" y1="3" x2="12" y2="15"/>
           </svg>
-          <div style="font-weight:600; font-size:0.95rem;">Drag &amp; drop screenshots here, or click to select files</div>
-          <div style="font-size:0.8rem; color:var(--ink-muted); margin-top:6px;">Select one screen or multiple PNG/JPG frames to audit an entire flow</div>
+          <div style="font-weight:600; font-size:0.98rem;">Drag &amp; drop screenshots here, or click to select files</div>
+          <div style="font-size:0.82rem; color:var(--ink-muted); margin-top:8px;">Select one screen or multiple PNG/JPG frames to audit an entire flow</div>
         </div>
         <input type="file" id="fileInput" accept="image/*" multiple style="position:absolute; width:1px; height:1px; opacity:0; pointer-events:none;" onchange="handleUpload(event)" />
         <div id="uploadThumbStrip" class="thumb-strip"></div>
       </div>
 
       <div id="panelFigmaMode" style="display:none;">
-        <div style="background:var(--bg); border:1px solid var(--line); border-radius:14px; padding:22px;">
+        <div style="background:var(--bg); border:1px solid var(--line); border-radius:14px; padding:26px 22px; min-height:230px; display:flex; flex-direction:column; justify-content:center;">
           <label class="field-label" for="figmaUrlInput" style="margin-top:0;">Figma File or Frame Link</label>
           <input type="url" id="figmaUrlInput" placeholder="https://www.figma.com/design/abc123XYZ/Patient-Portal-Flow?node-id=0-1" />
           <p style="margin:10px 0 0; font-size:0.78rem; color:var(--ink-muted); line-height:1.45;">
