@@ -36,12 +36,19 @@
 
       <div class="debate-panel" style="display:flex; flex-direction:column; justify-content:space-between;">
         <div id="activeFindingDetail"></div>
-
-        <div style="margin-top:22px; padding-top:16px; border-top:1px solid var(--line);">
-          <div class="mono" style="font-size:0.72rem; color:var(--ink-muted); margin-bottom:10px;">ALL FINDINGS ON THIS SCREEN</div>
-          <div id="screenFindingPills" style="display:flex; flex-direction:column; gap:8px;"></div>
-        </div>
       </div>
+    </div>
+
+    <!-- All Heuristic Evaluation Boxes at the Bottom -->
+    <div style="margin-top:36px;">
+      <div style="display:flex; justify-content:space-between; align-items:flex-end; gap:12px; flex-wrap:wrap; margin-bottom:16px;">
+        <div>
+          <h2 style="margin:0 0 4px; font-size:1.35rem;">All Heuristic Evaluations on This Screen</h2>
+          <p style="margin:0; font-size:0.86rem; color:var(--ink-soft);">Scan all flagged and passed checks below, or click any card to highlight its pin above.</p>
+        </div>
+        <span class="mono" id="bottomSummaryCount" style="font-size:0.75rem; color:var(--ink-muted);"></span>
+      </div>
+      <div id="bottomHeuristicGrid" style="display:grid; grid-template-columns:repeat(auto-fill, minmax(310px, 1fr)); gap:16px;"></div>
     </div>
 
     <div class="step-footer">
@@ -114,39 +121,62 @@
         <span>${agreedCount} heuristic(s) in agreement</span>
         <span style="color:#ff9478; font-weight:600;">${disputedCount} disputed &middot; escalated to designer</span>
       `;
+      document.getElementById("bottomSummaryCount").textContent = `${screen.findings.length} CHECK(S) · ${disputedCount} FLAGGED`;
 
       const f = screen.findings[activeFindingIdx];
       document.getElementById("activeFindingDetail").innerHTML = `
-        <span class="heuristic-pill">${f.heuristic}</span>
-        <div style="display:flex; justify-content:space-between; align-items:center; gap:8px; flex-wrap:wrap; margin-bottom:12px;">
-          <strong style="font-size:1.08rem;">${f.id} &middot; ${f.marker}</strong>
-          <span class="badge ${f.disputed ? "flag" : "pass"}">
-            ${f.disputed ? "Skeptic Disputed" : "Agent Agreement"}
-          </span>
-        </div>
+        <div>
+          <span class="heuristic-pill">${f.heuristic}</span>
+          <div style="display:flex; justify-content:space-between; align-items:center; gap:8px; flex-wrap:wrap; margin-bottom:12px;">
+            <strong style="font-size:1.08rem;">${f.id} &middot; ${f.marker}</strong>
+            <span class="badge ${f.disputed ? "flag" : "pass"}">
+              ${f.disputed ? "Skeptic Disputed" : "Agent Agreement"}
+            </span>
+          </div>
 
-        <div class="agent-box auditor">
-          <strong style="color:var(--green-dark);">Agent 1 &middot; UX Auditor</strong><br/>
-          ${f.auditor}
-        </div>
+          <div class="agent-box auditor">
+            <strong style="color:var(--green-dark);">Agent 1 &middot; UX Auditor</strong><br/>
+            ${f.auditor}
+          </div>
 
-        <div class="agent-box skeptic ${f.disputed ? "alert" : ""}">
-          <strong style="color:${f.disputed ? "var(--orange)" : "var(--ink)"};">Agent 2 &middot; Risk Skeptic</strong><br/>
-          ${f.skeptic}
-        </div>
+          <div class="agent-box skeptic ${f.disputed ? "alert" : ""}">
+            <strong style="color:${f.disputed ? "var(--orange)" : "var(--ink)"};">Agent 2 &middot; Risk Skeptic</strong><br/>
+            ${f.skeptic}
+          </div>
 
-        <div style="margin-top:14px; padding:12px 14px; background:var(--bg); border:1px solid var(--line); border-radius:10px; font-size:0.84rem;">
-          <strong style="display:block; margin-bottom:3px;">Recommended Fix Action</strong>
-          <span style="color:var(--ink-soft);">${f.fixAction}</span>
+          <div style="margin-top:14px; padding:12px 14px; background:var(--bg); border:1px solid var(--line); border-radius:10px; font-size:0.84rem;">
+            <strong style="display:block; margin-bottom:3px;">Recommended Fix Action</strong>
+            <span style="color:var(--ink-soft);">${f.fixAction}</span>
+          </div>
         </div>
       `;
 
-      document.getElementById("screenFindingPills").innerHTML = screen.findings.map((item, idx) => `
-        <button type="button" onclick="selectFinding(${idx})" style="display:flex; justify-content:space-between; align-items:center; width:100%; text-align:left; padding:10px 12px; border-radius:10px; border:1px solid ${idx === activeFindingIdx ? "var(--orange)" : "var(--line)"}; background:${idx === activeFindingIdx ? "var(--orange-soft)" : "var(--surface)"}; cursor:pointer;">
-          <span style="font-size:0.82rem; font-weight:600; color:var(--ink);">${item.pin || idx + 1}. ${item.marker}</span>
-          <span class="badge ${item.disputed ? "flag" : "pass"}" style="font-size:0.7rem;">${item.disputed ? "Disputed" : "Agreed"}</span>
-        </button>
-      `).join("");
+      document.getElementById("bottomHeuristicGrid").innerHTML = screen.findings.map((item, idx) => {
+        const isSelected = idx === activeFindingIdx;
+        const accentColor = item.disputed ? "var(--orange)" : "var(--green)";
+        return `
+          <div class="card" onclick="selectFinding(${idx})"
+               style="cursor:pointer; border-left:4px solid ${accentColor}; ${isSelected ? `outline:2px solid ${accentColor}; outline-offset:1px;` : ""} display:flex; flex-direction:column; justify-content:space-between;">
+            <div>
+              <div style="display:flex; justify-content:space-between; align-items:center; gap:8px; flex-wrap:wrap; margin-bottom:8px;">
+                <span class="heuristic-pill" style="margin-bottom:0;">${item.heuristic}</span>
+                <span class="badge ${item.disputed ? "flag" : "pass"}">
+                  ${item.disputed ? "Skeptic Disputed" : "Agreement"}
+                </span>
+              </div>
+              <strong style="display:block; font-size:0.98rem; margin-bottom:6px;">
+                ${item.pin || idx + 1}. ${item.id} &middot; ${item.marker}
+              </strong>
+              <p style="margin:0 0 10px; font-size:0.83rem; color:var(--ink-soft); line-height:1.45;">
+                ${item.skeptic}
+              </p>
+            </div>
+            <div style="padding-top:10px; border-top:1px solid var(--line); font-size:0.78rem; color:var(--ink-muted);">
+              <strong style="color:var(--ink);">Fix:</strong> ${item.fixAction}
+            </div>
+          </div>
+        `;
+      }).join("");
     }
 
     function onPageSync() {
