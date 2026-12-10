@@ -32,7 +32,7 @@
       <!-- Sign In Form -->
       <form id="signInForm" onsubmit="handleSignIn(event)">
         <label class="field-label" for="loginEmail" style="margin-top:0;">Work Email</label>
-        <input type="email" id="loginEmail" required placeholder="alex@verityux.io" />
+        <input type="email" id="loginEmail" required placeholder="name@company.com" />
 
         <label class="field-label" for="loginPassword">Password</label>
         <input type="password" id="loginPassword" required placeholder="Enter your password" />
@@ -64,40 +64,6 @@
           Create Account &amp; Continue &rarr;
         </button>
       </form>
-
-      <!-- Instant Demo Accounts for Testing Roles -->
-      <div style="margin-top:28px; padding-top:22px; border-top:1px solid var(--line);">
-        <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:10px;">
-          <span style="font-size:0.78rem; font-weight:700; color:var(--ink);">Quick Demo Sign-In (Test Roles)</span>
-          <span class="mono" style="font-size:0.7rem; color:var(--ink-muted);">1-CLICK ACCESS</span>
-        </div>
-
-        <div class="demo-accounts">
-          <button type="button" class="demo-btn" onclick="quickDemoLogin('designer')">
-            <div>
-              <strong>Alex Rivera &middot; Lead Designer</strong>
-              <span>Can run audits, approve disputed fixes &amp; export reports</span>
-            </div>
-            <span class="badge pass">Approver</span>
-          </button>
-
-          <button type="button" class="demo-btn" onclick="quickDemoLogin('auditor')">
-            <div>
-              <strong>Sam Chen &middot; UX Auditor</strong>
-              <span>Can run audits &amp; leave notes; final approvals locked</span>
-            </div>
-            <span class="badge" style="background:#e0f2fe; color:#0369a1;">Contributor</span>
-          </button>
-
-          <button type="button" class="demo-btn" onclick="quickDemoLogin('viewer')">
-            <div>
-              <strong>Jordan Taylor &middot; Stakeholder</strong>
-              <span>Read-only access to agent debates &amp; fix summaries</span>
-            </div>
-            <span class="badge" style="background:var(--surface-subtle); color:var(--ink-soft);">Read-Only</span>
-          </button>
-        </div>
-      </div>
     </div>
   </div>
 
@@ -110,7 +76,7 @@
       const params = new URLSearchParams(window.location.search);
       const target = params.get("redirect");
       if (target && /^[a-z0-9_-]+\.html$/i.test(target)) return target;
-      return "index.html";
+      return "upload.html";
     }
 
     function switchAuthTab(tab) {
@@ -151,11 +117,6 @@
       } catch (err) {
         showAuthError(err.message);
       }
-    }
-
-    async function quickDemoLogin(roleId) {
-      await VerityStore.loginDemo(roleId);
-      window.location.href = getRedirectTarget();
     }
   </script>
 </body>
