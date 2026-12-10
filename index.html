@@ -25,13 +25,13 @@
         </p>
         <div class="hero-actions">
           <a class="btn btn-primary" href="upload.html">Start Free Audit &rarr;</a>
-          <button class="btn btn-ghost-dark" onclick="document.getElementById('debateShowcase').scrollIntoView({behavior:'smooth'})">
+          <button type="button" class="btn btn-ghost-dark" onclick="document.getElementById('debateShowcase').scrollIntoView({behavior:'smooth'})">
             See Live Debate
           </button>
         </div>
       </div>
 
-      <!-- Spacious Interactive Split-Lens Card -->
+      <!-- Interactive Split-Lens Card -->
       <div class="lens-showcase">
         <div class="lens-header-bar">
           <span class="mono" style="color:#6ee7b7;">&larr; UX AUDITOR</span>
@@ -166,9 +166,9 @@
             <div style="flex:1; text-align:center; padding:9px; border-radius:8px; background:var(--obsidian); color:#fff; font-size:0.78rem; font-weight:600;">Request Refill</div>
           </div>
 
-          <button class="hotspot pass active" id="spot-0" style="left:28%; top:24%;" onclick="selectShowcaseSpot(0)">1. H1 Visibility</button>
-          <button class="hotspot pass" id="spot-1" style="left:70%; top:53%;" onclick="selectShowcaseSpot(1)">2. H2 Real World</button>
-          <button class="hotspot flag" id="spot-2" style="left:48%; top:84%;" onclick="selectShowcaseSpot(2)">3. H5 Error Prevention</button>
+          <button type="button" class="hotspot pass active" id="spot-0" style="left:28%; top:24%;" onclick="selectShowcaseSpot(0)">1. H1 Visibility</button>
+          <button type="button" class="hotspot pass" id="spot-1" style="left:70%; top:53%;" onclick="selectShowcaseSpot(1)">2. H2 Real World</button>
+          <button type="button" class="hotspot flag" id="spot-2" style="left:48%; top:84%;" onclick="selectShowcaseSpot(2)">3. H5 Error Prevention</button>
         </div>
 
         <div style="display:flex; justify-content:space-between; font-size:0.76rem; color:#9ca3af;">
@@ -178,18 +178,6 @@
       </div>
 
       <div class="debate-panel" id="showcaseDebateBox"></div>
-    </div>
-
-    <!-- Clean Workspace History (Shown Only When Signed In) -->
-    <div id="recentAuditsSection" style="display:none; margin-top:64px;">
-      <div class="section-head">
-        <div>
-          <h2>Recent Audits</h2>
-          <p>Resume an in-progress heuristic review or start a new evaluation.</p>
-        </div>
-        <a class="btn btn-dark" href="upload.html">+ New Audit</a>
-      </div>
-      <div id="savedAuditsList" style="display:grid; grid-template-columns:repeat(auto-fill, minmax(300px, 1fr)); gap:16px;"></div>
     </div>
   </div>
 
@@ -211,10 +199,12 @@
       document.getElementById("lensSkepticLayer").style.clipPath = `inset(0 0 0 ${clamped}%)`;
       document.getElementById("lensDivider").style.left = clamped + "%";
     }
+
     function slideLens(e) {
       const rect = document.getElementById("lensStage").getBoundingClientRect();
       updateLensPercent(((e.clientX - rect.left) / rect.width) * 100);
     }
+
     function slideLensTouch(e) {
       if (!e.touches || !e.touches.length) return;
       const rect = document.getElementById("lensStage").getBoundingClientRect();
@@ -274,58 +264,13 @@
       `;
     }
 
-    async function renderRecentAudits() {
-      const user = VerityStore.getCurrentUser();
-      const section = document.getElementById("recentAuditsSection");
-      if (!user) {
-        section.style.display = "none";
-        return;
-      }
-      section.style.display = "block";
-      await VerityStore.getActiveAudit();
-      const audits = await VerityStore.listAudits();
-      const container = document.getElementById("savedAuditsList");
-      container.innerHTML = audits.map(a => {
-        const allF = a.screens.flatMap(s => s.findings);
-        const approved = allF.filter(f => f.verified).length;
-        return `
-          <div class="card" style="display:flex; flex-direction:column; justify-content:space-between;">
-            <div>
-              <div style="display:flex; justify-content:space-between; align-items:center; gap:8px; margin-bottom:8px;">
-                <span class="mono" style="font-size:0.7rem; color:var(--ink-muted);">${a.screens.length} SCREEN(S)</span>
-                <span class="badge ${approved === allF.length ? "pass" : "flag"}">${approved}/${allF.length} Approved</span>
-              </div>
-              <strong style="font-size:1rem; display:block; margin-bottom:4px;">${a.projectTitle}</strong>
-              <div style="font-size:0.78rem; color:var(--ink-muted);">${a.engineMode}</div>
-            </div>
-            <div style="display:flex; gap:8px; margin-top:18px;">
-              <button class="btn btn-primary" style="flex:1; padding:8px 12px; font-size:0.8rem;" onclick="openSavedAudit('${a.id}')">Open Audit</button>
-              ${a.id !== "sample-clinical-flow" ? `<button class="btn" style="padding:8px 12px; font-size:0.8rem;" onclick="removeSavedAudit('${a.id}')">Delete</button>` : ""}
-            </div>
-          </div>
-        `;
-      }).join("");
-    }
-
-    function openSavedAudit(id) {
-      VerityStore.setActiveAuditId(id);
-      window.location.href = "debate.html";
-    }
-
-    async function removeSavedAudit(id) {
-      await VerityStore.deleteAudit(id);
-      renderRecentAudits();
-    }
-
     function onPageSync() {
       renderTopNav(0);
-      renderRecentAudits();
       showSyncToast("Synced live update across tabs");
     }
 
     VerityStore.onRealtimeUpdate(onPageSync);
     selectShowcaseSpot(0);
-    renderRecentAudits();
   </script>
 </body>
 </html>
